@@ -29,7 +29,7 @@
         {!! $metaPixel->getBaseScript() !!}
     @endif
 </head>
-<body class="min-h-screen flex flex-col bg-white" x-data="{ locale: '{{ app()->getLocale() }}', switchLocale(locale) { fetch('{{ route('locale.switch') }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }, body: JSON.stringify({ locale }) }).then(() => { this.locale = locale; location.reload(); }); } }">
+<body class="min-h-screen flex flex-col bg-white">
     <script>
         window.__alpineInitCount = 0;
         document.addEventListener('alpine:init', () => { window.__alpineInitCount++; });

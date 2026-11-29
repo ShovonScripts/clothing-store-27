@@ -5,7 +5,7 @@ use App\Http\Controllers\OrderExportController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CategoryController;
 use App\Http\Controllers\Storefront\HomeController;
-use App\Http\Controllers\Storefront\LocaleController;
+
 use App\Http\Controllers\Storefront\PageController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\RobotsController;
@@ -28,8 +28,6 @@ Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('pages.sh
 
 Route::get('/search', [ProductController::class, 'search'])->name('search');
 Route::get('/search/suggestions', [ProductController::class, 'suggestions'])->name('search.suggestions');
-
-Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 
 Route::get('/cart', CartPage::class)->name('cart.page');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');

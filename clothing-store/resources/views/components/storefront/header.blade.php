@@ -33,20 +33,7 @@
             </nav>
 
             <div class="flex items-center gap-4">
-                <div class="hidden sm:flex items-center gap-2">
-                    <button 
-                        @click="switchLocale('bn')" 
-                        :class="['px-2 py-1 text-xs font-medium rounded', locale === 'bn' ? 'bg-primary text-white' : 'text-gray-600 hover:text-gray-900']"
-                        aria-label="{{ __('global.bengali') }}">
-                        {{ __('global.bengali') }}
-                    </button>
-                    <button 
-                        @click="switchLocale('en')" 
-                        :class="['px-2 py-1 text-xs font-medium rounded', locale === 'en' ? 'bg-primary text-white' : 'text-gray-600 hover:text-gray-900']"
-                        aria-label="{{ __('global.english') }}">
-                        {{ __('global.english') }}
-                    </button>
-                </div>
+                
 
                 <a href="{{ route('cart.page') }}" class="relative p-2 text-gray-600 hover:text-gray-900" aria-label="{{ __('global.cart') }}">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -55,20 +42,7 @@
                     <span id="cart-count" aria-live="polite" class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center {{ $cartCount > 0 ? '' : 'hidden' }}">{{ $cartCount }}</span>
                 </a>
 
-                <div class="sm:hidden flex items-center gap-2">
-                    <button 
-                        @click="switchLocale('bn')" 
-                        :class="['px-2 py-1 text-xs font-medium rounded', locale === 'bn' ? 'bg-primary text-white' : 'text-gray-600 hover:text-gray-900']"
-                        aria-label="{{ __('global.bengali') }}">
-                        {{ __('global.bengali') }}
-                    </button>
-                    <button 
-                        @click="switchLocale('en')" 
-                        :class="['px-2 py-1 text-xs font-medium rounded', locale === 'en' ? 'bg-primary text-white' : 'text-gray-600 hover:text-gray-900']"
-                        aria-label="{{ __('global.english') }}">
-                        {{ __('global.english') }}
-                    </button>
-                </div>
+                
             </div>
         </div>
 

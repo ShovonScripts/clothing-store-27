@@ -7,7 +7,7 @@ return [
     'description' => env('STORE_DESCRIPTION', 'Men\'s fashion store for Bangladesh'),
     'currency' => 'BDT',
     'currency_symbol' => '৳',
-    'locale' => 'bn',
+    'locale' => 'en',
     'fallback_locale' => 'en',
     'timezone' => 'Asia/Dhaka',
     'phone_format' => '01XXXXXXXXX',
