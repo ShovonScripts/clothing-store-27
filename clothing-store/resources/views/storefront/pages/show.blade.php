@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $page->getDisplayNameAttribute() . ' - ' . config('store.name'))
+@section('title', $page->getDisplayNameAttribute() . ' - ' . settings('store_name', config('store.name')))
 
 @section('content')
 <div class="min-h-screen bg-gray-50">

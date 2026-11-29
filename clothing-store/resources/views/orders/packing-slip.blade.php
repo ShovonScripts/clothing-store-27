@@ -137,9 +137,9 @@
     <div class="slip-container">
         <div class="header">
             <div class="company-info">
-                <h1>{{ config('store.name') }}</h1>
+                <h1>{{ settings('store_name', config('store.name')) }}</h1>
                 <p>{{ config('store.address') }}</p>
-                <p>{{ config('store.phone') }}</p>
+                <p>{{ settings('store_phone', config('store.phone')) }}</p>
             </div>
             <div class="slip-details">
                 <h2>{{ __('Packing Slip') }}</h2>
@@ -206,7 +206,7 @@
         </div>
 
         <div class="footer">
-            <p>{{ config('store.name') }} - {{ config('store.phone') }} - {{ config('store.email') }}</p>
+            <p>{{ settings('store_name', config('store.name')) }} - {{ settings('store_phone', config('store.phone')) }} - {{ settings('store_email', config('store.email')) }}</p>
             <p>{{ __('This packing slip is for internal use only.') }}</p>
         </div>
     </div>

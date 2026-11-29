@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             MensFashionDemoProductSeeder::class,
             RolePermissionSeeder::class,
             AdminUserSeeder::class,
+            SeoSettingsSeeder::class,
         ]);
     }
 }

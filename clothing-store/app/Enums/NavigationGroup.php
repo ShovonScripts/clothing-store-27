@@ -13,4 +13,5 @@ enum NavigationGroup: string
     case Content = 'Content';
     case Delivery = 'Delivery';
     case Settings = 'Settings';
+    case SEO = 'SEO';
 }

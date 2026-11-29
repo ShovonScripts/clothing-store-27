@@ -189,4 +189,139 @@ class SettingsService
     {
         return $this->get('maintenance_orders_paused', false);
     }
+
+    // SEO Settings - General
+    public function seoTitle(): string
+    {
+        return $this->get('seo_title', '');
+    }
+
+    public function seoDescription(): string
+    {
+        return $this->get('seo_description', '');
+    }
+
+    public function seoKeywords(): string
+    {
+        return $this->get('seo_keywords', '');
+    }
+
+    public function seoAuthor(): string
+    {
+        return $this->get('seo_author', '');
+    }
+
+    public function seoWebsiteName(): string
+    {
+        return $this->get('seo_website_name', '');
+    }
+
+    public function canonicalBaseUrl(): string
+    {
+        return $this->get('canonical_base_url', config('app.url'));
+    }
+
+    public function defaultMetaRobots(): string
+    {
+        return $this->get('default_meta_robots', 'index, follow');
+    }
+
+    public function defaultSeoImage(): string
+    {
+        return $this->get('default_seo_image', '');
+    }
+
+    public function faviconUrl(): string
+    {
+        return $this->get('favicon_url', '');
+    }
+
+    // SEO Settings - Homepage
+    public function homepageSeoTitle(): string
+    {
+        return $this->get('homepage_seo_title', '');
+    }
+
+    public function homepageSeoDescription(): string
+    {
+        return $this->get('homepage_seo_description', '');
+    }
+
+    public function homepageSeoKeywords(): string
+    {
+        return $this->get('homepage_seo_keywords', '');
+    }
+
+    public function homepageCanonicalUrl(): string
+    {
+        return $this->get('homepage_canonical_url', '');
+    }
+
+    public function homepageOgImage(): string
+    {
+        return $this->get('homepage_og_image', '');
+    }
+
+    public function homepageRobots(): string
+    {
+        return $this->get('homepage_robots', 'index, follow');
+    }
+
+    // SEO Settings - Social Media
+    public function facebookUrl(): string
+    {
+        return $this->get('facebook_url', '');
+    }
+
+    public function instagramUrl(): string
+    {
+        return $this->get('instagram_url', '');
+    }
+
+    public function youtubeUrl(): string
+    {
+        return $this->get('youtube_url', '');
+    }
+
+    public function tiktokUrl(): string
+    {
+        return $this->get('tiktok_url', '');
+    }
+
+    public function twitterUrl(): string
+    {
+        return $this->get('twitter_url', '');
+    }
+
+    public function defaultOgTitle(): string
+    {
+        return $this->get('default_og_title', '');
+    }
+
+    public function defaultOgDescription(): string
+    {
+        return $this->get('default_og_description', '');
+    }
+
+    public function defaultOgImage(): string
+    {
+        return $this->get('default_og_image', '');
+    }
+
+    public function twitterCardType(): string
+    {
+        return $this->get('twitter_card_type', 'summary_large_image');
+    }
+
+    // SEO Settings - Robots.txt
+    public function robotsTxt(): string
+    {
+        return $this->get('robots_txt', '');
+    }
+
+    // SEO Settings - Sitemap
+    public function sitemapEnabled(): bool
+    {
+        return $this->get('sitemap_enabled', true);
+    }
 }

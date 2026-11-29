@@ -1,14 +1,20 @@
 <footer class="bg-gray-50 border-t border-gray-100 mt-auto">
+    @php($storeName = settings('store_name', config('store.name', '{BRAND}')))
+    @php($storeLogo = settings('store_logo'))
     <div class="container mx-auto px-4 py-12">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div class="lg:col-span-1">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 mb-4" aria-label="{{ config('store.name', '{BRAND}') }} - Home">
-                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                        </svg>
-                    </div>
-                    <span class="text-xl font-bold text-primary">{{ config('store.name', '{BRAND}') }}</span>
+                <a href="{{ route('home') }}" class="flex items-center gap-2 mb-4" aria-label="{{ $storeName }} - Home">
+                    @if($storeLogo)
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($storeLogo) }}" alt="" class="max-h-10 max-w-40 object-contain">
+                    @else
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                            </svg>
+                        </div>
+                    @endif
+                    <span class="text-xl font-bold text-primary">{{ $storeName }}</span>
                 </a>
                 <p class="text-sm text-gray-600 mb-4">{{ __('Men\'s fashion for the modern Bangladeshi gentleman. Quality clothing, fair prices, delivered to your door.') }}</p>
                 <div class="flex gap-4">
@@ -60,6 +66,12 @@
                             <a href="tel:{{ settings('store_phone') }}" class="hover:text-primary transition-colors">{{ settings('store_phone') }}</a>
                         </li>
                     @endif
+                    @if(settings('store_email'))
+                        <li><a href="mailto:{{ settings('store_email') }}" class="hover:text-primary transition-colors">{{ settings('store_email') }}</a></li>
+                    @endif
+                    @if(settings('store_website'))
+                        <li><a href="{{ settings('store_website') }}" class="hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">{{ __('Visit our website') }}</a></li>
+                    @endif
                     @if(settings('store_address'))
                         <li class="flex items-start gap-2">
                             <svg class="w-5 h-5 text-gray-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -79,7 +91,7 @@
         <div class="mt-8 pt-8 border-t border-gray-200">
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
                 <p class="text-sm text-gray-500 text-center md:text-left">
-                    &copy; {{ date('Y') }} {{ config('store.name', '{BRAND}') }}. {{ __('All rights reserved.') }}
+                    &copy; {{ date('Y') }} {{ $storeName }}. {{ __('All rights reserved.') }}
                 </p>
                 <div class="flex items-center gap-4 text-sm text-gray-500">
                     <a href="{{ route('pages.show', 'privacy-policy') }}" class="hover:text-primary transition-colors">{{ __('Privacy Policy') }}</a>

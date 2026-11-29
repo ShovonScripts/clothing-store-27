@@ -1,5 +1,7 @@
 <header class="bg-white border-b border-gray-100 sticky top-0 z-40">
     @php($cartCount = app(\App\Services\CartService::class)->count())
+    @php($storeName = settings('store_name', config('store.name', '{BRAND}')))
+    @php($storeLogo = settings('store_logo'))
     <div class="container mx-auto px-4">
         <div class="flex items-center justify-between h-16 lg:h-14">
             <div class="flex items-center gap-4">
@@ -14,13 +16,17 @@
                     </svg>
                 </button>
 
-                <a href="{{ route('home') }}" class="flex items-center gap-2" aria-label="{{ config('store.name', '{BRAND}') }} - Home">
-                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                        </svg>
-                    </div>
-                    <span class="text-xl font-bold text-primary hidden sm:block">{{ config('store.name', '{BRAND}') }}</span>
+                <a href="{{ route('home') }}" class="flex items-center gap-2" aria-label="{{ $storeName }} - Home">
+                    @if($storeLogo)
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($storeLogo) }}" alt="" class="max-h-10 max-w-40 object-contain">
+                    @else
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                            </svg>
+                        </div>
+                    @endif
+                    <span class="text-xl font-bold text-primary hidden sm:block">{{ $storeName }}</span>
                 </a>
             </div>
 

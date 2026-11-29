@@ -15,6 +15,11 @@ class SettingsSeeder extends Seeder
         $settings = [
             ['key' => 'store_name', 'value' => '{BRAND}', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_phone', 'value' => '', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_email', 'value' => '', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_website', 'value' => '', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_description', 'value' => '', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_logo', 'value' => '', 'type' => 'string', 'group' => 'branding'],
+            ['key' => 'store_favicon', 'value' => '', 'type' => 'string', 'group' => 'branding'],
             ['key' => 'whatsapp_number', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'facebook_url', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'instagram_url', 'value' => '', 'type' => 'string', 'group' => 'store'],

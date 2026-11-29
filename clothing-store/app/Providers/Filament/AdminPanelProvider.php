@@ -15,6 +15,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -31,6 +32,14 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
+            ->brandName(fn () => settings('store_name', config('app.name')))
+            ->brandLogo(fn () => settings('store_logo')
+                ? Storage::disk('public')->url(settings('store_logo'))
+                : null)
+            ->brandLogoHeight('2rem')
+            ->favicon(fn () => settings('store_favicon')
+                ? Storage::disk('public')->url(settings('store_favicon'))
+                : null)
             ->colors([
                 'primary' => Color::Amber,
             ])

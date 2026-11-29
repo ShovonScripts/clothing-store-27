@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('Order Confirmed') . ' - ' . config('store.name'))
+@section('title', __('Order Confirmed') . ' - ' . settings('store_name', config('store.name')))
 
 @section('content')
 <div class="min-h-screen bg-gray-50">

@@ -163,10 +163,10 @@
     <div class="invoice-container">
         <div class="header">
             <div class="company-info">
-                <h1>{{ config('store.name') }}</h1>
+                <h1>{{ settings('store_name', config('store.name')) }}</h1>
                 <p>{{ config('store.address') }}</p>
-                <p>{{ config('store.phone') }}</p>
-                <p>{{ config('store.email') }}</p>
+                <p>{{ settings('store_phone', config('store.phone')) }}</p>
+                <p>{{ settings('store_email', config('store.email')) }}</p>
             </div>
             <div class="invoice-details">
                 <h2>{{ __('Invoice') }}</h2>
@@ -268,7 +268,7 @@
 
         <div class="footer">
             <p>{{ __('Thank you for your order!') }}</p>
-            <p>{{ config('store.name') }} - {{ config('store.phone') }} - {{ config('store.email') }}</p>
+            <p>{{ settings('store_name', config('store.name')) }} - {{ settings('store_phone', config('store.phone')) }} - {{ settings('store_email', config('store.email')) }}</p>
             <p>{{ __('This is a computer-generated invoice. No signature required.') }}</p>
         </div>
     </div>

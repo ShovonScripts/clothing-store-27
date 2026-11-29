@@ -61,12 +61,16 @@
                 @if($isLoginPage)
                     <div class="bg-white rounded-2xl shadow-xl p-8 sm:p-10 border border-gray-100">
                         <div class="text-center mb-8">
-                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-100 text-primary-600 mb-4">
-                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                                </svg>
-                            </div>
-                            <h1 class="text-2xl font-bold text-gray-900">{{ $heading ?? config('store.name', '{BRAND}') }}</h1>
+                            @if(settings('store_logo'))
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(settings('store_logo')) }}" alt="" class="mx-auto mb-4 max-h-16 max-w-48 object-contain">
+                            @else
+                                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-100 text-primary-600 mb-4">
+                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                                    </svg>
+                                </div>
+                            @endif
+                            <h1 class="text-2xl font-bold text-gray-900">{{ $heading ?? settings('store_name', config('store.name', '{BRAND}')) }}</h1>
                             @if($subheading)
                                 <p class="text-gray-600 mt-2">{{ $subheading }}</p>
                             @endif

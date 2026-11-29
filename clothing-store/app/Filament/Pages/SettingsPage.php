@@ -7,6 +7,7 @@ namespace App\Filament\Pages;
 use App\Enums\NavigationGroup;
 use App\Models\Setting;
 use App\Services\SettingsService;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -18,6 +19,8 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class SettingsPage extends Page implements HasForms
 {
@@ -49,6 +52,7 @@ class SettingsPage extends Page implements HasForms
     {
         return $schema
             ->statePath('data')
+            ->disabled(fn (): bool => ! auth()->user()?->can('manage_settings'))
             ->schema([
                 Tabs::make('settings_tabs')
                     ->tabs([
@@ -65,6 +69,14 @@ class SettingsPage extends Page implements HasForms
                                             ->label(__('Store Phone'))
                                             ->tel()
                                             ->maxLength(20),
+                                        TextInput::make('store_email')
+                                            ->label(__('Store Email'))
+                                            ->email()
+                                            ->maxLength(255),
+                                        TextInput::make('store_website')
+                                            ->label(__('Website URL'))
+                                            ->url()
+                                            ->maxLength(255),
                                         TextInput::make('whatsapp_number')
                                             ->label(__('WhatsApp Number'))
                                             ->tel()
@@ -89,6 +101,37 @@ class SettingsPage extends Page implements HasForms
                                         Textarea::make('store_address')
                                             ->label(__('Store Address'))
                                             ->rows(3)
+                                            ->columnSpanFull(),
+                                    ])->columns(2),
+
+                                Section::make(__('Branding'))
+                                    ->description(__('Upload the images customers see in your storefront and browser tab.'))
+                                    ->schema([
+                                        FileUpload::make('store_logo')
+                                            ->label(__('Store Logo'))
+                                            ->image()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->maxSize(2048)
+                                            ->disk('public')
+                                            ->directory('branding')
+                                            ->visibility('public')
+                                            ->imagePreviewHeight('100')
+                                            ->helperText(__('PNG, JPG, or WebP. Transparent PNG works best. Maximum 2 MB.')),
+                                        FileUpload::make('store_favicon')
+                                            ->label(__('Favicon'))
+                                            ->image()
+                                            ->acceptedFileTypes(['image/png'])
+                                            ->maxSize(512)
+                                            ->disk('public')
+                                            ->directory('branding')
+                                            ->visibility('public')
+                                            ->imagePreviewHeight('64')
+                                            ->helperText(__('Square PNG, ideally 32 × 32 or 48 × 48 pixels. Maximum 512 KB.')),
+                                        Textarea::make('store_description')
+                                            ->label(__('Store Description'))
+                                            ->rows(3)
+                                            ->maxLength(500)
+                                            ->helperText(__('Used as the default search and link preview description.'))
                                             ->columnSpanFull(),
                                     ])->columns(2),
 
@@ -204,6 +247,8 @@ class SettingsPage extends Page implements HasForms
 
     public function save(SettingsService $settingsService): void
     {
+        Gate::authorize('manage_settings');
+
         $data = $this->form->getState();
 
         foreach ($data as $key => $value) {
@@ -213,9 +258,16 @@ class SettingsPage extends Page implements HasForms
 
             $setting = Setting::where('key', $key)->first();
             $type = $setting?->type ?? 'string';
-            $group = $setting?->group ?? 'general';
+            $group = $setting?->group ?? (in_array($key, ['store_logo', 'store_favicon'], true) ? 'branding' : 'store');
+            $oldFilePath = in_array($key, ['store_logo', 'store_favicon'], true)
+                ? $settingsService->get($key)
+                : null;
 
             $settingsService->set($key, $value, $type, $group);
+
+            if (filled($oldFilePath) && $oldFilePath !== $value) {
+                Storage::disk('public')->delete($oldFilePath);
+            }
         }
 
         $settingsService->clearCache();

@@ -13,9 +13,7 @@ use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -25,6 +23,9 @@ class ProductionSeeder extends Seeder
     {
         // 1. Settings defaults
         $this->seedSettings();
+
+        // 1b. SEO defaults (never overwrites existing SEO values)
+        $this->call(SeoSettingsSeeder::class);
 
         // 2. Districts & Areas (Bangladesh)
         $this->seedDistrictsAndAreas();
@@ -120,8 +121,8 @@ class ProductionSeeder extends Seeder
             // Add a default area for each district
             Area::create([
                 'district_id' => $district->id,
-                'name' => $d['name'] . ' Sadar',
-                'name_bn' => $d['name_bn'] . ' সদর',
+                'name' => $d['name'].' Sadar',
+                'name_bn' => $d['name_bn'].' সদর',
                 'is_active' => true,
             ]);
         }
@@ -269,12 +270,14 @@ class ProductionSeeder extends Seeder
 
         if (empty($email) || empty($password)) {
             $this->command?->warn('ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env to create owner user. Skipping.');
+
             return;
         }
 
         // Refuse default/empty password
         if ($password === 'password' || strlen($password) < 8) {
             $this->command?->error('ADMIN_PASSWORD must not be "password" or less than 8 characters. Owner user NOT created.');
+
             return;
         }
 

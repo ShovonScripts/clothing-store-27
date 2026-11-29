@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('Search') . ': ' . $query . ' - ' . config('store.name'))
+@section('title', __('Search') . ': ' . $query . ' - ' . settings('store_name', config('store.name')))
 
 @section('content')
 <div class="min-h-screen bg-gray-50">

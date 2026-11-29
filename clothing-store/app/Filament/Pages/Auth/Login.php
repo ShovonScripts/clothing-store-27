@@ -119,7 +119,7 @@ class Login extends BaseLogin
 
     private function getConfiguredBrandName(): string
     {
-        $name = trim((string) config('store.name'));
+        $name = trim((string) settings('store_name', config('store.name')));
 
         return $name !== '' && $name !== '{BRAND}' ? $name : __('Admin Portal');
     }

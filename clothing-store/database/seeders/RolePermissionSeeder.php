@@ -77,6 +77,10 @@ class RolePermissionSeeder extends Seeder
             'manage_payment_settings' => 'Manage Payment Settings',
             'manage_delivery_settings' => 'Manage Delivery Settings',
 
+            // SEO
+            'view_seo' => 'View SEO',
+            'manage_seo' => 'Manage SEO',
+
             // Delivery
             'view_delivery_zones' => 'View Delivery Zones',
             'manage_delivery_zones' => 'Manage Delivery Zones',
@@ -148,6 +152,8 @@ class RolePermissionSeeder extends Seeder
             'view_districts',
             'manage_districts',
             'view_reports',
+            'view_seo',
+            'manage_seo',
         ];
         $manager->givePermissionTo($managerPermissions);
 
@@ -166,6 +172,7 @@ class RolePermissionSeeder extends Seeder
             'manage_product_stock',
             'view_customers',
             'blacklist_customers',
+            'view_seo',
         ];
         $staff->givePermissionTo($staffPermissions);
 
