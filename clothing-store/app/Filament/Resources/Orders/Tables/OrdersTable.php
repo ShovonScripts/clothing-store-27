@@ -61,7 +61,7 @@ class OrdersTable
                 TextColumn::make('status')
                     ->label(__('Status'))
                     ->badge()
-                    ->colors([
+->colors([
                         'warning' => OrderStatus::Pending,
                         'info' => OrderStatus::Confirmed,
                         'primary' => OrderStatus::Processing,
@@ -69,7 +69,7 @@ class OrdersTable
                         'success' => OrderStatus::Delivered,
                         'danger' => OrderStatus::Cancelled,
                         'orange' => OrderStatus::Returned,
-                        'red' => OrderStatus::FailedDelivery,
+                        'gray' => OrderStatus::FailedDelivery,
                     ])
                     ->formatStateUsing(fn (OrderStatus $state) => $state->label())
                     ->sortable(),

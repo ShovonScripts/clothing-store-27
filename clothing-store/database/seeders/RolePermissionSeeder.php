@@ -105,47 +105,13 @@ class RolePermissionSeeder extends Seeder
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
 
-        // Create owner role with all permissions
-        $owner = Role::firstOrCreate(['name' => 'owner', 'guard_name' => 'web']);
-        $owner->syncPermissions(Permission::all());
+        // Create single admin role with all permissions
+        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $admin->syncPermissions(Permission::all());
 
-        // Create manager role with subset of permissions
-        $manager = Role::firstOrCreate(['name' => 'manager', 'guard_name' => 'web']);
-        $manager->syncPermissions([
-            'view_dashboard',
-            'view_orders', 'view_order_details', 'approve_orders', 'verify_bkash_payments', 'payments.verify',
-            'change_order_status', 'manage_order_courier', 'mark_cod_collected',
-            'print_invoices', 'print_packing_slips', 'export_orders', 'cancel_orders',
-            'view_products', 'create_products', 'edit_products', 'manage_product_stock', 'view_cost_price',
-            'view_categories', 'manage_categories',
-            'view_colors', 'manage_colors',
-            'view_size_charts', 'manage_size_charts',
-            'view_banners', 'manage_banners',
-            'view_pages', 'manage_pages',
-            'view_customers', 'manage_customers', 'blacklist_customers',
-            'view_coupons', 'manage_coupons',
-            'view_settings', 'manage_settings', 'manage_payment_settings', 'manage_delivery_settings',
-            'view_seo', 'manage_seo',
-            'view_delivery_zones', 'manage_delivery_zones',
-            'view_districts', 'manage_districts',
-            'view_reports',
-        ]);
+        // Remove old roles if they exist
+        Role::whereIn('name', ['owner', 'manager', 'staff'])->delete();
 
-        // Create staff role with minimal permissions
-        $staff = Role::firstOrCreate(['name' => 'staff', 'guard_name' => 'web']);
-        $staff->syncPermissions([
-            'view_dashboard',
-            'view_orders', 'view_order_details',
-            'view_products',
-            'view_categories',
-            'view_customers',
-            'view_banners',
-            'view_pages',
-        ]);
-
-        // Remove old admin role if exists
-        Role::where('name', 'admin')->delete();
-
-        $this->command?->info('Owner, Manager, and Staff roles with permissions seeded.');
+        $this->command?->info('Admin role with all permissions seeded.');
     }
 }

@@ -71,16 +71,16 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
 // Print routes
 Route::get('/orders/{order}/invoice', function (Order $order) {
     return view('orders.invoice', compact('order'));
-})->name('orders.invoice')->middleware('role:owner|manager|staff');
+})->name('orders.invoice')->middleware('role:admin');
 
 Route::get('/orders/{order}/packing-slip', function (Order $order) {
     return view('orders.packing-slip', compact('order'));
-})->name('orders.packing-slip')->middleware('role:owner|manager|staff');
+})->name('orders.packing-slip')->middleware('role:admin');
 
 // CSV Export
 Route::get('/admin/orders/export', [OrderExportController::class, 'csv'])
     ->name('orders.export.csv')
-    ->middleware('role:owner|manager|staff');
+    ->middleware('role:admin');
 
 // API for performance measurement
 Route::get('/api/product-slug', function () {

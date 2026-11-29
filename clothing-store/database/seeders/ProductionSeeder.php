@@ -291,8 +291,8 @@ class ProductionSeeder extends Seeder
             ]
         );
 
-        if (! $user->hasRole('owner')) {
-            $user->assignRole('owner');
+        if (! $user->hasRole('admin')) {
+            $user->assignRole('admin');
         }
     }
 }

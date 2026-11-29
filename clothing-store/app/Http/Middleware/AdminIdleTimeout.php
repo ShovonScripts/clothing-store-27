@@ -32,7 +32,7 @@ class AdminIdleTimeout
 
         $user = Auth::guard('web')->user();
 
-        if (! $user || ! $user->hasRole(['owner', 'manager', 'staff'])) {
+        if (! $user || ! $user->hasRole('admin')) {
             return $next($request);
         }
 
