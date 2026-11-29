@@ -16,8 +16,7 @@ class ColorsTable
         return $table
             ->columns([
                 ColorColumn::make('hex')
-                    ->label(__('Color'))
-                    ->size(40),
+                    ->label(__('Color')),
 
                 TextColumn::make('name')
                     ->label(__('Name (EN)'))
