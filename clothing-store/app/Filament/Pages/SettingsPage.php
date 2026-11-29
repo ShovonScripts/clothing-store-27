@@ -7,7 +7,6 @@ namespace App\Filament\Pages;
 use App\Enums\NavigationGroup;
 use App\Models\Setting;
 use App\Services\SettingsService;
-use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -36,12 +35,9 @@ class SettingsPage extends Page implements HasForms
 
     public ?array $data = [];
 
-    protected SettingsService $settingsService;
-
     public function mount(SettingsService $settingsService): void
     {
-        $this->settingsService = $settingsService;
-        $this->form->fill($this->settingsService->getAll());
+        $this->form->fill($settingsService->getAll());
     }
 
     public static function canAccess(): bool
@@ -114,10 +110,9 @@ class SettingsPage extends Page implements HasForms
                                     ->schema([
                                         TextInput::make('bkash_number')
                                             ->label(__('bKash Number'))
-                                            ->required()
                                             ->tel()
                                             ->maxLength(20)
-                                            ->helperText(__('Personal bKash number to receive payments')),
+                                            ->helperText(__('Personal bKash number to receive payments. bKash checkout is available only when this is a valid number.')),
                                         Textarea::make('bkash_instructions_bn')
                                             ->label(__('bKash Instructions (Bengali)'))
                                             ->rows(4)
@@ -207,7 +202,7 @@ class SettingsPage extends Page implements HasForms
             ]);
     }
 
-    public function save(): void
+    public function save(SettingsService $settingsService): void
     {
         $data = $this->form->getState();
 
@@ -218,11 +213,12 @@ class SettingsPage extends Page implements HasForms
 
             $setting = Setting::where('key', $key)->first();
             $type = $setting?->type ?? 'string';
+            $group = $setting?->group ?? 'general';
 
-            $this->settingsService->set($key, $value, $type);
+            $settingsService->set($key, $value, $type, $group);
         }
 
-        $this->settingsService->clearCache();
+        $settingsService->clearCache();
 
         Notification::make()
             ->title(__('Settings saved successfully'))
@@ -230,14 +226,4 @@ class SettingsPage extends Page implements HasForms
             ->send();
     }
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            Action::make('save')
-                ->label(__('Save Settings'))
-                ->submit('save')
-                ->icon('heroicon-o-check')
-                ->color('primary'),
-        ];
-    }
 }
