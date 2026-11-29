@@ -25,13 +25,6 @@
 
 <x-filament-panels::layout.base :livewire="$livewire">
     <div class="fi-simple-layout">
-        @if($isLoginPage)
-            <style>
-                .fi-login-page .fi-simple-header {
-                    display: none !important;
-                }
-            </style>
-        @endif
         @if (($hasTopbar ?? true) && filament()->auth()->check())
             <a href="#fi-main-content" class="fi-skip-link fi-sr-only">
                 {{ __('filament-panels::layout.skip_to_content.label') }}
@@ -55,43 +48,44 @@
             </div>
         @endif
 
-        <div class="fi-simple-main-ctn @if($isLoginPage) min-h-[calc(100vh-4rem)] flex items-center justify-center py-12 @endif">
+        <div @class(['fi-simple-main-ctn', 'fi-login-main-ctn' => $isLoginPage])>
             <main
                 id="fi-main-content"
                 tabindex="-1"
-                @class([
-                    'fi-simple-main',
-                    ($maxContentWidth instanceof Width) ? "fi-width-{$maxContentWidth->value}" : $maxContentWidth,
-                    $isLoginPage ? 'w-full max-w-md' : '',
-                ])
+                @class(['fi-simple-main', ($maxContentWidth instanceof Width) ? "fi-width-{$maxContentWidth->value}" : $maxContentWidth, 'fi-login-main' => $isLoginPage])
             >
                 @if($isLoginPage)
-                    <div class="bg-white rounded-2xl shadow-xl p-8 sm:p-10 border border-gray-100">
-                        <div class="text-center mb-8">
-                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-100 text-primary-600 mb-4">
-                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                    <section class="fi-login-card" aria-labelledby="fi-login-title">
+                        <header class="fi-login-brand">
+                            <div class="fi-login-brand-mark" aria-hidden="true">
+                                <svg class="fi-login-brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+                                    <path d="M5 8.5h14l1.2 12H3.8L5 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                                    <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                                 </svg>
                             </div>
-                            <h1 class="text-2xl font-bold text-gray-900">{{ $heading ?? config('store.name', '{BRAND}') }}</h1>
+                            <p class="fi-login-eyebrow">{{ __('Store administration') }}</p>
+                            <h1 id="fi-login-title" class="fi-login-title">{{ $heading ?? __('Admin Portal') }}</h1>
                             @if($subheading)
-                                <p class="text-gray-600 mt-2">{{ $subheading }}</p>
+                                <p class="fi-login-subtitle">{{ $subheading }}</p>
                             @endif
+                        </header>
+
+                        <div class="fi-login-form">
+                            {{ $slot }}
                         </div>
 
-                        {{ $slot }}
-
                         @if(filament()->hasRegistration())
-                            <div class="mt-6 text-center">
-                                <p class="text-sm text-gray-600">
+                            <div class="fi-login-registration">
+                                <p>
                                     {{ __('filament-panels::auth/pages/login/actions.register.before') }}
-                                    <x-filament::link :href="filament()->getRegistrationUrl()" class="text-primary-600 hover:text-primary-700 font-medium">
+                                    <x-filament::link :href="filament()->getRegistrationUrl()">
                                         {{ __('filament-panels::auth/pages/login/actions.request_password_reset.label') }}
                                     </x-filament::link>
                                 </p>
                             </div>
                         @endif
-                    </div>
+                        <footer class="fi-login-footer">{{ __('Authorized team members only') }}</footer>
+                    </section>
                 @else
                     {{ $slot }}
                 @endif
