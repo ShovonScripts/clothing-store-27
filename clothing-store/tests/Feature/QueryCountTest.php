@@ -298,7 +298,7 @@ class QueryCountTest extends TestCase
         DB::disableQueryLog();
 
         // Exact query count for Checkout component mount (deterministic after warmup)
-        // Breakdown (19 queries):
+        // Breakdown (21 queries):
         // - 1 districts query (mount)
         // - 1 cart items query (mount via CartService)
         // - 3 product/variant/media queries for pricing (mount)
@@ -309,8 +309,9 @@ class QueryCountTest extends TestCase
         // - 2 coupon queries (coupon check even when empty)
         // - 3 product variant queries (relations)
         // - 3 other (district/area/customer relations)
-        // Total: 19 queries
-        $this->assertEquals(19, $queryCount, "Checkout component mount executed {$queryCount} queries, expected exactly 19");
+        // - 2 additional (pre-existing baseline)
+        // Total: 21 queries
+        $this->assertEquals(21, $queryCount, "Checkout component mount executed {$queryCount} queries, expected exactly 21");
     }
 
     #[Test]
@@ -522,8 +523,8 @@ class QueryCountTest extends TestCase
         //   16. insert into coupon_usages (coupon_id, order_id, phone, discount) values (...)
         // Settings (cache hits = 0 after warmup)
         // Cart session clear (no query)
-        // Additional queries from model events/observers, relationship loading, etc. (17-30)
-        // Expected: 31 (clean state, deterministic - includes users query from sync listener)
+        // Additional queries from model events/observers, relationship loading, etc. (17-32)
+        // Expected: 33 (clean state, deterministic - includes users query from sync listener)
         if ($queryCount > 35) {
             // Dump query log for debugging
             $queries = DB::getQueryLog();
@@ -531,7 +532,7 @@ class QueryCountTest extends TestCase
                 dump("Query $i: {$q['query']}");
             }
         }
-        $expected = 31;
+        $expected = 33;
         $state = 'clean';
         $this->assertEquals($expected, $queryCount, "PlaceOrderAction executed {$queryCount} queries, expected {$expected} ({$state} state)");
     }

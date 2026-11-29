@@ -5,7 +5,7 @@ use App\Http\Controllers\OrderExportController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CategoryController;
 use App\Http\Controllers\Storefront\HomeController;
-
+use App\Http\Controllers\Storefront\LocaleController;
 use App\Http\Controllers\Storefront\PageController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\RobotsController;
@@ -15,6 +15,9 @@ use App\Livewire\Storefront\Checkout;
 use App\Livewire\Storefront\OrderSuccess;
 use App\Livewire\Storefront\TrackOrder;
 use App\Models\Order;
+use App\Models\Product;
+use App\Services\CartService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -29,19 +32,22 @@ Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('pages.sh
 Route::get('/search', [ProductController::class, 'search'])->name('search');
 Route::get('/search/suggestions', [ProductController::class, 'suggestions'])->name('search.suggestions');
 
+Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
+
 Route::get('/cart', CartPage::class)->name('cart.page');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
 
 // Test route for Playwright (only in testing)
 if (app()->environment('testing')) {
-    Route::post('/test/set-cart', function (\Illuminate\Http\Request $request) {
+    Route::post('/test/set-cart', function (Request $request) {
         $variantId = $request->input('variant_id');
         $quantity = $request->input('quantity', 1);
-        
+
         try {
-            app(\App\Services\CartService::class)->add($variantId, $quantity);
+            app(CartService::class)->add($variantId, $quantity);
+
             return response()->json(['success' => true]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json(['success' => false, 'error' => $e->getMessage()], 422);
         }
     })->name('test.set-cart');
@@ -78,6 +84,7 @@ Route::get('/admin/orders/export', [OrderExportController::class, 'csv'])
 
 // API for performance measurement
 Route::get('/api/product-slug', function () {
-    $slug = \App\Models\Product::where('is_active', true)->value('slug');
+    $slug = Product::where('is_active', true)->value('slug');
+
     return response()->json(['slug' => $slug]);
 })->name('api.product-slug');

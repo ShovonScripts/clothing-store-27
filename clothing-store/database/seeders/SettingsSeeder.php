@@ -14,7 +14,7 @@ class SettingsSeeder extends Seeder
     {
         $settings = [
             ['key' => 'store_name', 'value' => '{BRAND}', 'type' => 'string', 'group' => 'store'],
-            ['key' => 'store_phone', 'value' => '', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_phone', 'value' => '01XXXXXXXXX', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_email', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_website', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_description', 'value' => '', 'type' => 'string', 'group' => 'store'],
@@ -26,7 +26,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'tiktok_url', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'messenger_url', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_address', 'value' => '', 'type' => 'string', 'group' => 'store'],
-            ['key' => 'bkash_number', 'value' => '', 'type' => 'string', 'group' => 'payments'],
+            ['key' => 'bkash_number', 'value' => '01XXXXXXXXX', 'type' => 'string', 'group' => 'payments'],
             ['key' => 'bkash_instructions_bn', 'value' => 'বিকাশ পেমেন্টের জন্য ০১XXXXXXXXX নম্বরে টাকা পাঠান। তারপর TrxID এবং 보낸 নম্বর দিন।', 'type' => 'string', 'group' => 'payments'],
             ['key' => 'bkash_instructions_en', 'value' => 'Send money to 01XXXXXXXXX via bKash. Then enter TrxID and sender number.', 'type' => 'string', 'group' => 'payments'],
             ['key' => 'bkash_verify_hours', 'value' => '24', 'type' => 'int', 'group' => 'payments'],
