@@ -49,8 +49,9 @@ class CategorySeeder extends Seeder
                     ['name' => 'Loafers', 'slug' => 'loafers', 'description' => 'Slip-on loafers and moccasins', 'sort_order' => 3, 'show_on_home' => false],
                     ['name' => 'Casual Shoes', 'slug' => 'casual-shoes', 'description' => 'Everyday casual footwear', 'sort_order' => 4, 'show_on_home' => false],
                     ['name' => 'Boots', 'slug' => 'boots', 'description' => 'Ankle boots, Chelsea boots, work boots', 'sort_order' => 5, 'show_on_home' => false],
-                    ['name' => 'Sandals & Slippers', 'slug' => 'sandals-slippers', 'description' => 'Open footwear for casual wear', 'sort_order' => 6, 'show_on_home' => false],
-                    ['name' => 'Sports Shoes', 'slug' => 'sports-shoes', 'description' => 'Running, training and gym shoes', 'sort_order' => 7, 'show_on_home' => false],
+                    ['name' => 'Sandals', 'slug' => 'sandals', 'description' => 'Open sandals for casual wear', 'sort_order' => 6, 'show_on_home' => false],
+                    ['name' => 'Slippers', 'slug' => 'slippers', 'description' => 'Comfortable slippers for everyday wear', 'sort_order' => 7, 'show_on_home' => false],
+                    ['name' => 'Sports Shoes', 'slug' => 'sports-shoes', 'description' => 'Running, training and gym shoes', 'sort_order' => 8, 'show_on_home' => false],
                 ],
             ],
             // 3. Accessories
@@ -82,10 +83,13 @@ class CategorySeeder extends Seeder
                 'show_on_home' => true,
                 'is_active' => true,
                 'children' => [
-                    ['name' => 'Boxers & Briefs', 'slug' => 'boxers-briefs', 'description' => 'Men\'s underwear', 'sort_order' => 1, 'show_on_home' => false],
-                    ['name' => 'Vests & Undershirts', 'slug' => 'vests-undershirts', 'description' => 'Innerwear vests and undershirts', 'sort_order' => 2, 'show_on_home' => false],
-                    ['name' => 'Socks', 'slug' => 'socks', 'description' => 'Cotton, wool and dress socks', 'sort_order' => 3, 'show_on_home' => false],
-                    ['name' => 'Pajamas & Nightwear', 'slug' => 'pajamas-nightwear', 'description' => 'Sleepwear and loungewear', 'sort_order' => 4, 'show_on_home' => false],
+                    ['name' => 'Boxers', 'slug' => 'boxers', 'description' => 'Men\'s boxers', 'sort_order' => 1, 'show_on_home' => false],
+                    ['name' => 'Briefs', 'slug' => 'briefs', 'description' => 'Men\'s briefs', 'sort_order' => 2, 'show_on_home' => false],
+                    ['name' => 'Vests', 'slug' => 'vests', 'description' => 'Men\'s innerwear vests', 'sort_order' => 3, 'show_on_home' => false],
+                    ['name' => 'Undershirts', 'slug' => 'undershirts', 'description' => 'Men\'s undershirts', 'sort_order' => 4, 'show_on_home' => false],
+                    ['name' => 'Socks', 'slug' => 'socks', 'description' => 'Cotton, wool and dress socks', 'sort_order' => 5, 'show_on_home' => false],
+                    ['name' => 'Pajamas', 'slug' => 'pajamas', 'description' => 'Men\'s pajamas', 'sort_order' => 6, 'show_on_home' => false],
+                    ['name' => 'Nightwear', 'slug' => 'nightwear', 'description' => 'Men\'s sleepwear and nightwear', 'sort_order' => 7, 'show_on_home' => false],
                 ],
             ],
             // 5. Grooming & Fragrance
@@ -99,7 +103,7 @@ class CategorySeeder extends Seeder
                 'children' => [
                     ['name' => 'Perfumes', 'slug' => 'perfumes', 'description' => 'Men\'s fragrances and colognes', 'sort_order' => 1, 'show_on_home' => false],
                     ['name' => 'Deodorants', 'slug' => 'deodorants', 'description' => 'Body sprays and roll-ons', 'sort_order' => 2, 'show_on_home' => false],
-                    ['name' => 'Face Care', 'slug' => 'face-care', 'description' => 'Cleansers, moisturizers, scrubs', 'sort_order' => 3, 'show_on_home' => false],
+                    ['name' => 'Face Wash', 'slug' => 'face-wash', 'description' => 'Face washes and facial cleansers', 'sort_order' => 3, 'show_on_home' => false],
                     ['name' => 'Beard Care', 'slug' => 'beard-care', 'description' => 'Beard oils, balms, trimmers', 'sort_order' => 4, 'show_on_home' => false],
                     ['name' => 'Hair Styling', 'slug' => 'hair-styling', 'description' => 'Gels, waxes, pomades, sprays', 'sort_order' => 5, 'show_on_home' => false],
                     ['name' => 'Skincare', 'slug' => 'skincare', 'description' => 'Body lotions, sunscreen, treatments', 'sort_order' => 6, 'show_on_home' => false],
