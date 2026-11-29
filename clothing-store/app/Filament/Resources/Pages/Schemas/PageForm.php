@@ -20,7 +20,7 @@ class PageForm
             ->components([
                 Tabs::make('Tabs')
                     ->tabs([
-                        Tab::make(__('Content (EN)'))
+                        Tab::make(__('Content'))
                             ->icon('heroicon-o-document-text')
                             ->schema([
                                 Section::make(__('Page Content'))
@@ -48,21 +48,6 @@ class PageForm
                                             ->label(__('Meta Description'))
                                             ->maxLength(500)
                                             ->helperText(__('Max 160 characters')),
-                                    ])->columns(1),
-                            ]),
-
-                        Tab::make(__('Content (BN)'))
-                            ->icon('heroicon-o-globe-alt')
-                            ->schema([
-                                Section::make(__('Page Content (Bengali)'))
-                                    ->schema([
-                                        TextInput::make('title_bn')
-                                            ->label(__('Title (Bengali)'))
-                                            ->maxLength(255),
-                                        Textarea::make('body_bn')
-                                            ->label(__('Body (Bengali)'))
-                                            ->columnSpanFull()
-                                            ->rows(15),
                                     ])->columns(1),
                             ]),
 

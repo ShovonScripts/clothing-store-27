@@ -15,9 +15,7 @@ class Page extends Model
     protected $fillable = [
         'slug',
         'title',
-        'title_bn',
         'body',
-        'body_bn',
         'is_active',
         'meta_title',
         'meta_description',
@@ -42,25 +40,21 @@ class Page extends Model
 
     public function getDisplayTitleAttribute(): string
     {
-        return app()->getLocale() === 'bn' && $this->title_bn
-            ? $this->title_bn
-            : $this->title;
+        return $this->title;
     }
 
     public function getDisplayBodyAttribute(): string
     {
-        return app()->getLocale() === 'bn' && $this->body_bn
-            ? $this->body_bn
-            : $this->body;
+        return $this->body;
     }
 
     public function getDisplayNameAttribute(): string
     {
-        return $this->getDisplayTitleAttribute();
+        return $this->title;
     }
 
     public function getDisplayContentAttribute(): string
     {
-        return $this->getDisplayBodyAttribute();
+        return $this->body;
     }
 }

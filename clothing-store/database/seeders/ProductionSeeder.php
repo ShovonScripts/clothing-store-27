@@ -197,13 +197,13 @@ class ProductionSeeder extends Seeder
         }
 
         $pages = [
-            ['slug' => 'about', 'title' => 'About Us', 'title_bn' => 'আমাদের সম্পর্কে', 'body' => '', 'body_bn' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
-            ['slug' => 'contact', 'title' => 'Contact Us', 'title_bn' => 'যোগাযোগ করুন', 'body' => '', 'body_bn' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
-            ['slug' => 'delivery-info', 'title' => 'Delivery Information', 'title_bn' => 'ডেলিভারি তথ্য', 'body' => '', 'body_bn' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
-            ['slug' => 'return-exchange', 'title' => 'Return & Exchange', 'title_bn' => 'রিটার্ন ও এক্সচেঞ্জ', 'body' => '', 'body_bn' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
-            ['slug' => 'privacy-policy', 'title' => 'Privacy Policy', 'title_bn' => 'গোপনীয়তা নীতি', 'body' => '', 'body_bn' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
-            ['slug' => 'terms', 'title' => 'Terms of Service', 'title_bn' => 'সেবার শর্তাবলী', 'body' => '', 'body_bn' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
-            ['slug' => 'size-guide', 'title' => 'Size Guide', 'title_bn' => 'সাইজ গাইড', 'body' => '', 'body_bn' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
+            ['slug' => 'about', 'title' => 'About Us', 'body' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
+            ['slug' => 'contact', 'title' => 'Contact Us', 'body' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
+            ['slug' => 'delivery-info', 'title' => 'Delivery Information', 'body' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
+            ['slug' => 'return-exchange', 'title' => 'Return & Exchange', 'body' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
+            ['slug' => 'privacy-policy', 'title' => 'Privacy Policy', 'body' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
+            ['slug' => 'terms', 'title' => 'Terms of Service', 'body' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
+            ['slug' => 'size-guide', 'title' => 'Size Guide', 'body' => '', 'is_active' => true, 'meta_title' => '', 'meta_description' => ''],
         ];
 
         foreach ($pages as $p) {

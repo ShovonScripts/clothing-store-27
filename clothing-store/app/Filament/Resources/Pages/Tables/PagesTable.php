@@ -24,18 +24,11 @@ class PagesTable
                     ->width(200),
 
                 TextColumn::make('title')
-                    ->label(__('Title (EN)'))
+                    ->label(__('Title'))
                     ->searchable()
                     ->sortable()
                     ->weight('medium')
                     ->limit(50),
-
-                TextColumn::make('title_bn')
-                    ->label(__('Title (BN)'))
-                    ->searchable()
-                    ->sortable()
-                    ->limit(50)
-                    ->toggleable(isToggledHiddenByDefault: true),
 
                 IconColumn::make('is_active')
                     ->label(__('Active'))
