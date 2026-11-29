@@ -17,7 +17,7 @@ class DeliveryChargeService
         $district = District::find($districtId);
         $area = Area::find($areaId);
 
-        if (! $district || ! $area) {
+        if (! $district || ! $area || (int) $area->district_id !== (int) $district->id) {
             return $this->settings->deliveryOutsideDhaka() * 100;
         }
 

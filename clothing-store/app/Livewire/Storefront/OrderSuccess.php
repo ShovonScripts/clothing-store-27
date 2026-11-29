@@ -15,7 +15,8 @@ class OrderSuccess extends Component
 
     public function mount(Order $order): void
     {
-        // Verify session access (simple guard - in production use signed URLs or session)
+        abort_unless((int) session('order_success_id') === (int) $order->getKey(), 404);
+
         $this->order = $order->load(['items', 'customer', 'shippingDistrict', 'shippingArea']);
 
         // Clear cart session

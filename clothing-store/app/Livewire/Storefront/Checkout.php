@@ -259,6 +259,10 @@ class Checkout extends Component
 
             $order = app(PlaceOrderAction::class)->execute($data);
 
+            // The success page is public-facing, so grant access only to the
+            // browser session that just completed this checkout.
+            session()->put('order_success_id', $order->getKey());
+
             // Fire Meta Pixel Lead event (order placed)
             $this->dispatch('meta-pixel:lead', params: [
                 'content_type' => 'product',

@@ -114,6 +114,12 @@ class PlaceOrderAction
                 throw new \InvalidArgumentException("Daily order limit reached (max {$maxPending})");
             }
 
+            // Serialize coupon redemption so usage and per-phone limits cannot
+            // be passed by two checkouts at the same time.
+            $lockedCoupon = $data->couponCode
+                ? Coupon::where('code', strtoupper($data->couponCode))->lockForUpdate()->first()
+                : null;
+
             $pricing = $this->pricingService->calculate(
                 $data->districtId,
                 $data->areaId,
@@ -137,7 +143,7 @@ class PlaceOrderAction
             }
 
             if ($data->couponCode) {
-                $coupon = Coupon::where('code', strtoupper($data->couponCode))->first();
+                $coupon = $lockedCoupon;
                 if (! $coupon || ! $coupon->isValidFor($pricing['subtotal'], $method, $phone)) {
                     throw new \InvalidArgumentException('Invalid or expired coupon code');
                 }

@@ -73,6 +73,15 @@ class PricingService
             $subtotal
         );
 
+        $district = \App\Models\District::whereKey($districtId)->where('is_active', true)->exists();
+        $area = \App\Models\Area::whereKey($areaId)
+            ->where('district_id', $districtId)
+            ->where('is_active', true)
+            ->exists();
+        if (! $district || ! $area) {
+            throw new \InvalidArgumentException('Please select a valid area for the selected district');
+        }
+
         $discount = 0;
         $coupon = null;
 
