@@ -107,7 +107,6 @@ class OrdersTable
                     ->label(__('Ordered'))
                     ->dateTime('M d, Y H:i')
                     ->sortable()
-                    ->defaultSort('desc')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')

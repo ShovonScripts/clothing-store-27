@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Widgets\BkashConfigBanner;
+use App\Filament\Widgets\RecentOrders;
+use App\Filament\Widgets\StatsOverview;
 use App\Http\Middleware\AdminIdleTimeout;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -41,6 +43,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
+                StatsOverview::class,
+                RecentOrders::class,
                 AccountWidget::class,
                 FilamentInfoWidget::class,
                 BkashConfigBanner::class,

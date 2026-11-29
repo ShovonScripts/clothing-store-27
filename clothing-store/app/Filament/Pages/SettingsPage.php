@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Enums\NavigationGroup;
 use App\Models\Setting;
 use App\Services\SettingsService;
 use Filament\Forms\Components\Textarea;
@@ -23,6 +24,8 @@ class SettingsPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $navigationLabel = 'Settings';
+
+    protected static string | \UnitEnum | null $navigationGroup = NavigationGroup::Settings;
 
     protected static ?string $title = 'Settings';
 

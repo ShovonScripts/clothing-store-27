@@ -7,11 +7,16 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! Role::where('name', 'owner')->where('guard_name', 'web')->exists()) {
+            $this->call(RolePermissionSeeder::class);
+        }
+
         $email = env('ADMIN_EMAIL');
         $password = env('ADMIN_PASSWORD');
 
@@ -27,7 +32,7 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
-        User::updateOrCreate(
+        $user = User::updateOrCreate(
             ['email' => $email],
             [
                 'name' => env('ADMIN_NAME', 'Admin'),
@@ -36,6 +41,10 @@ class AdminUserSeeder extends Seeder
                 'is_active' => true,
             ]
         );
+
+        if (! $user->hasRole('owner')) {
+            $user->assignRole('owner');
+        }
 
         $this->command?->info("Admin user created/updated: {$email}");
     }
