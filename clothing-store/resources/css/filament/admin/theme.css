@@ -1,0 +1,103 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*.php';
+@source '../../../../resources/views/filament/**/*.blade.php';
+
+.fi-bkash-widget {
+    grid-column: 1 / -1;
+}
+
+.fi-bkash-alert {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    border: 1px solid #fcd34d;
+    border-radius: 0.75rem;
+    background: #fffbeb;
+    padding: 1rem 1.25rem;
+    color: #78350f;
+}
+
+.fi-bkash-alert-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    color: #d97706;
+}
+
+.fi-bkash-alert-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.fi-bkash-alert-title {
+    margin-bottom: 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+}
+
+.fi-bkash-alert-content p {
+    color: #92400e;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+}
+
+.fi-bkash-alert-link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    background: #fbbf24;
+    padding: 0.625rem 0.875rem;
+    color: #451a03;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 150ms ease;
+}
+
+.fi-bkash-alert-link:hover {
+    background: #f59e0b;
+}
+
+.fi-bkash-alert-link:focus-visible {
+    outline: 2px solid #b45309;
+    outline-offset: 2px;
+}
+
+.fi-bkash-alert-link-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.dark .fi-bkash-alert {
+    border-color: rgb(251 191 36 / 30%);
+    background: rgb(251 191 36 / 8%);
+    color: #fde68a;
+}
+
+.dark .fi-bkash-alert-icon {
+    color: #fbbf24;
+}
+
+.dark .fi-bkash-alert-content p {
+    color: #fcd34d;
+}
+
+@media (max-width: 640px) {
+    .fi-bkash-alert {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .fi-bkash-alert-content {
+        flex-basis: calc(100% - 3rem);
+    }
+
+    .fi-bkash-alert-link {
+        margin-left: 2.5rem;
+    }
+}

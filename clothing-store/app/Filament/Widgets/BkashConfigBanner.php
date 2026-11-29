@@ -13,6 +13,8 @@ class BkashConfigBanner extends Widget
 
     protected int | string | array $columnSpan = 'full';
 
+    protected static ?int $sort = 1;
+
     public function getViewData(): array
     {
         $settings = app(SettingsService::class);

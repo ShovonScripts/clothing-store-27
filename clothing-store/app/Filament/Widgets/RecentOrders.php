@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Widgets;
 
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Models\Order;
 use Filament\Actions\Action;
-use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 
@@ -23,60 +25,45 @@ class RecentOrders extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(
-                Order::query()
-                    ->latest()
-                    ->limit(5)
-                    ->with(['user'])
-            )
+            ->query(Order::query()->latest()->limit(5))
             ->columns([
-                Tables\Columns\TextColumn::make('order_number')
+                TextColumn::make('order_number')
                     ->label('Order #')
                     ->searchable()
                     ->weight('medium')
-                    ->url(fn (Order $record) => route('filament.admin.resources.orders.view', $record), true),
+                    ->url(fn (Order $record): string => route('filament.admin.resources.orders.view', $record)),
 
-                Tables\Columns\TextColumn::make('user.name')
+                TextColumn::make('shipping_name')
                     ->label('Customer')
-                    ->searchable()
+                    ->searchable(['shipping_name', 'shipping_phone'])
                     ->placeholder('Guest'),
 
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'pending' => 'warning',
-                        'confirmed' => 'info',
-                        'processing' => 'primary',
-                        'shipped' => 'success',
-                        'delivered' => 'success',
-                        'cancelled' => 'danger',
-                        'returned' => 'danger',
-                        default => 'gray',
-                    })
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
+                    ->color(fn (OrderStatus $state): string => $state->color())
+                    ->formatStateUsing(fn (OrderStatus $state): string => $state->label()),
 
-                Tables\Columns\TextColumn::make('payment_method')
+                TextColumn::make('payment_method')
                     ->label('Payment')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'cod' => 'gray',
-                        'bkash' => 'success',
-                        default => 'gray',
-                    })
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
+                    ->color(fn (PaymentMethod $state): string => $state === PaymentMethod::Cod ? 'gray' : 'success')
+                    ->formatStateUsing(fn (PaymentMethod $state): string => $state->label()),
 
-                Tables\Columns\TextColumn::make('total')
+                TextColumn::make('total')
                     ->label('Total')
-                    ->money('BDT', locale: 'bn')
+                    ->formatStateUsing(fn (int $state): string => "\u{09F3} " . number_format($state / 100, 2))
                     ->weight('bold'),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Date')
                     ->dateTime('M d, Y H:i')
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->paginated(false)
+            ->emptyStateHeading('No orders yet')
+            ->emptyStateDescription('New customer orders will appear here.')
+            ->emptyStateIcon('heroicon-o-shopping-bag')
             ->headerActions([
                 Action::make('view_all')
                     ->label('View All Orders')
