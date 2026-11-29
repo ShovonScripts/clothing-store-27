@@ -19,6 +19,8 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class ProductForm
 {
@@ -35,11 +37,22 @@ class ProductForm
                                     ->schema([
                                         Select::make('category_id')
                                             ->label(__('Category'))
-                                            ->relationship('category', 'name')
+                                            ->relationship(
+                                                'category',
+                                                'name',
+                                                modifyQueryUsing: fn (Builder $query, ?Product $record) => $query->where(function (Builder $query) use ($record): void {
+                                                    $query->where('is_active', true);
+                                                    if ($record) {
+                                                        $query->orWhereKey($record->category_id);
+                                                    }
+                                                }),
+                                            )
                                             ->searchable()
                                             ->preload()
                                             ->required()
-                                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->getDisplayNameAttribute()),
+                                            ->getOptionLabelFromRecordUsing(fn ($record) => ($record->parent
+                                                ? $record->parent->getDisplayNameAttribute() . ' / '
+                                                : '') . $record->getDisplayNameAttribute()),
                                         TextInput::make('name')
                                             ->label(__('Name (English)'))
                                             ->required()
@@ -49,7 +62,11 @@ class ProductForm
                                             ->maxLength(255),
                                         TextInput::make('slug')
                                             ->label(__('Slug'))
-                                            ->required()
+                                            ->placeholder(__('Generated from product name if left blank'))
+                                            ->helperText(__('Leave blank to generate a unique slug from the product name.'))
+                                            ->dehydrateStateUsing(fn (?string $state, ?Product $record): string => filled($state)
+                                                ? Str::slug($state)
+                                                : ($record?->slug ?? ''))
                                             ->maxLength(255)
                                             ->unique(Product::class, 'slug', ignoreRecord: true),
                                         TextInput::make('sku')
@@ -60,16 +77,20 @@ class ProductForm
                                             ->label(__('Price (৳)'))
                                             ->required()
                                             ->numeric()
+                                            ->integer()
                                             ->minValue(0)
                                             ->prefix('৳'),
                                         TextInput::make('compare_at_price')
                                             ->label(__('Compare At Price (৳)'))
                                             ->numeric()
+                                            ->integer()
+                                            ->gt('price')
                                             ->minValue(0)
                                             ->prefix('৳'),
                                         TextInput::make('cost_price')
                                             ->label(__('Cost Price (৳)'))
                                             ->numeric()
+                                            ->integer()
                                             ->minValue(0)
                                             ->prefix('৳')
                                             ->visible(fn () => auth()->user()?->hasRole('owner')),
@@ -97,23 +118,6 @@ class ProductForm
                                             ->rows(3),
                                     ])->columns(2),
 
-                                Section::make(__('Display'))
-                                    ->schema([
-                                        Toggle::make('is_active')
-                                            ->label(__('Active'))
-                                            ->default(true),
-                                        Toggle::make('is_featured')
-                                            ->label(__('Featured'))
-                                            ->default(false),
-                                        Toggle::make('is_new')
-                                            ->label(__('New Arrival'))
-                                            ->default(false),
-                                        Select::make('size_chart_id')
-                                            ->label(__('Size Chart'))
-                                            ->relationship('sizeChart', 'name')
-                                            ->searchable()
-                                            ->preload(),
-                                    ])->columns(4),
                             ]),
 
                         Tab::make(__('Images'))
@@ -121,10 +125,13 @@ class ProductForm
                             ->schema([
                                 FileUpload::make('gallery')
                                     ->label(__('Product Images'))
+                                    ->helperText(__('Upload up to 10 product photos. The first image is used as the main product image.'))
                                     ->multiple()
                                     ->reorderable()
                                     ->image()
                                     ->directory('products')
+                                    ->disk('public')
+                                    ->visibility('public')
                                     ->imagePreviewHeight('150')
                                     ->maxSize(5120)
                                     ->maxFiles(10)
@@ -143,6 +150,8 @@ class ProductForm
                                     ->schema([
                                         Repeater::make('variants')
                                             ->label('')
+                                            ->minItems(1)
+                                            ->helperText(__('Add one row for each size and color combination you sell. At least one variant is required.'))
                                             ->schema([
                                                 Grid::make(4)
                                                     ->schema([
@@ -157,13 +166,19 @@ class ProductForm
                                                             ->native(false),
                                                         Select::make('color_id')
                                                             ->label(__('Color'))
-                                                            ->options(Color::all()->pluck('name', 'id')->toArray())
+                                                            ->options(fn () => Color::query()
+                                                                ->where('is_active', true)
+                                                                ->orderBy('sort_order')
+                                                                ->get()
+                                                                ->mapWithKeys(fn (Color $color): array => [$color->id => $color->getDisplayNameAttribute()])
+                                                                ->all())
                                                             ->searchable()
                                                             ->preload()
                                                             ->required(),
                                                         TextInput::make('price')
                                                             ->label(__('Price Override (৳)'))
                                                             ->numeric()
+                                                            ->integer()
                                                             ->minValue(0)
                                                             ->prefix('৳')
                                                             ->helperText(__('Leave empty to use product price')),
@@ -171,11 +186,13 @@ class ProductForm
                                                             ->label(__('Stock'))
                                                             ->required()
                                                             ->numeric()
+                                                            ->integer()
                                                             ->minValue(0)
                                                             ->default(0),
                                                         TextInput::make('sku')
                                                             ->label(__('SKU'))
                                                             ->maxLength(100)
+                                                            ->helperText(__('Optional. A unique SKU is generated if left blank.'))
                                                             ->unique(ProductVariant::class, 'sku', ignoreRecord: true),
                                                         Toggle::make('is_active')
                                                             ->label(__('Active'))
@@ -185,7 +202,9 @@ class ProductForm
                                             ->addActionLabel(__('Add Variant'))
                                             ->reorderable()
                                             ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => ($state['size'] ?? '').' / '.($state['color_id'] ? Color::find($state['color_id'])?->getDisplayNameAttribute() : '')
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['size'] ?? '') . ' / ' . (filled($state['color_id'] ?? null)
+                                                ? Color::find($state['color_id'])?->getDisplayNameAttribute()
+                                                : ''))
                                             )
                                             ->columns(1),
                                     ])
@@ -223,6 +242,11 @@ class ProductForm
                                         Toggle::make('is_new')
                                             ->label(__('New Arrival'))
                                             ->default(false),
+                                        Select::make('size_chart_id')
+                                            ->label(__('Size Chart'))
+                                            ->relationship('sizeChart', 'name')
+                                            ->searchable()
+                                            ->preload(),
                                         DateTimePicker::make('published_at')
                                             ->label(__('Published At'))
                                             ->native(false),
