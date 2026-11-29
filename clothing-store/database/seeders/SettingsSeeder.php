@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Services\SettingsService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -46,5 +47,7 @@ class SettingsSeeder extends Seeder
                 $setting
             );
         }
+
+        app(SettingsService::class)->clearCache();
     }
 }

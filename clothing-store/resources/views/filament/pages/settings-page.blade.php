@@ -1,3 +1,5 @@
 <x-filament-panels::page>
-    <x-filament-panels::form :livewire="$livewire" schemaKey="form" />
+    <form id="save" wire:submit="save" class="space-y-6">
+        {{ $this->form }}
+    </form>
 </x-filament-panels::page>

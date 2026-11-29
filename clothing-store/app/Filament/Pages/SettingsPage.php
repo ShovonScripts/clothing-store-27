@@ -24,6 +24,8 @@ class SettingsPage extends Page implements HasForms
 {
     use InteractsWithForms;
 
+    protected string $view = 'filament.pages.settings-page';
+
     protected static ?string $navigationLabel = 'Settings';
 
     protected static string | \UnitEnum | null $navigationGroup = NavigationGroup::Settings;
@@ -50,6 +52,7 @@ class SettingsPage extends Page implements HasForms
     public function form(Schema $schema): Schema
     {
         return $schema
+            ->statePath('data')
             ->schema([
                 Tabs::make('settings_tabs')
                     ->tabs([
