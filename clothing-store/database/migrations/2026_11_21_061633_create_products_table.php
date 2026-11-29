@@ -28,7 +28,12 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->boolean('is_featured')->default(false);
             $table->boolean('is_new')->default(false);
-            $table->foreignId('size_chart_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('size_chart_id')->nullable();
+            // SQLite permits references to a table created later. MySQL does not,
+            // so its foreign key is added by a migration after size_charts exists.
+            if (config('database.default') === 'sqlite') {
+                $table->foreign('size_chart_id')->references('id')->on('size_charts')->nullOnDelete();
+            }
             $table->string('meta_title')->nullable();
             $table->string('meta_description')->nullable();
             $table->unsignedInteger('sold_count')->default(0);
