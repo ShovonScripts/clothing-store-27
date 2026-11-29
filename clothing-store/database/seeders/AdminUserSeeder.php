@@ -13,7 +13,7 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! Role::where('name', 'owner')->where('guard_name', 'web')->exists()) {
+        if (! Role::where('name', 'admin')->where('guard_name', 'web')->exists()) {
             $this->call(RolePermissionSeeder::class);
         }
 
@@ -32,6 +32,11 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
+        // Delete all existing admin users except the one we're creating
+        User::whereHas('roles', fn ($q) => $q->where('name', 'admin'))
+            ->where('email', '!=', $email)
+            ->delete();
+
         $user = User::updateOrCreate(
             ['email' => $email],
             [
@@ -42,8 +47,8 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
-        if (! $user->hasRole('owner')) {
-            $user->assignRole('owner');
+        if (! $user->hasRole('admin')) {
+            $user->assignRole('admin');
         }
 
         $this->command?->info("Admin user created/updated: {$email}");

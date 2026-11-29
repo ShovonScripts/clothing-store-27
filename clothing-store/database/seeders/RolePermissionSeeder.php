@@ -105,77 +105,13 @@ class RolePermissionSeeder extends Seeder
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
 
-        // Create roles
-        $owner = Role::firstOrCreate(['name' => 'owner', 'guard_name' => 'web']);
-        $manager = Role::firstOrCreate(['name' => 'manager', 'guard_name' => 'web']);
-        $staff = Role::firstOrCreate(['name' => 'staff', 'guard_name' => 'web']);
+        // Create single admin role with all permissions
+        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $admin->givePermissionTo(Permission::all());
 
-        // Owner gets all permissions
-        $owner->givePermissionTo(Permission::all());
+        // Remove old roles if they exist
+        Role::whereIn('name', ['owner', 'manager', 'staff'])->delete();
 
-        // Manager permissions
-        $managerPermissions = [
-            'view_dashboard',
-            'view_orders',
-            'view_order_details',
-            'approve_orders',
-            'verify_bkash_payments',
-            'payments.verify',
-            'change_order_status',
-            'manage_order_courier',
-            'mark_cod_collected',
-            'print_invoices',
-            'print_packing_slips',
-            'export_orders',
-            'cancel_orders',
-            'view_products',
-            'create_products',
-            'edit_products',
-            'manage_product_stock',
-            'view_categories',
-            'manage_categories',
-            'view_colors',
-            'manage_colors',
-            'view_size_charts',
-            'manage_size_charts',
-            'view_banners',
-            'manage_banners',
-            'view_pages',
-            'manage_pages',
-            'view_customers',
-            'manage_customers',
-            'blacklist_customers',
-            'view_coupons',
-            'manage_coupons',
-            'view_delivery_zones',
-            'manage_delivery_zones',
-            'view_districts',
-            'manage_districts',
-            'view_reports',
-            'view_seo',
-            'manage_seo',
-        ];
-        $manager->givePermissionTo($managerPermissions);
-
-        // Staff permissions
-        $staffPermissions = [
-            'view_dashboard',
-            'view_orders',
-            'view_order_details',
-            'approve_orders', // setting-controlled
-            'change_order_status',
-            'manage_order_courier',
-            'mark_cod_collected',
-            'print_invoices',
-            'print_packing_slips',
-            'view_products',
-            'manage_product_stock',
-            'view_customers',
-            'blacklist_customers',
-            'view_seo',
-        ];
-        $staff->givePermissionTo($staffPermissions);
-
-        $this->command?->info('Roles and permissions seeded.');
+        $this->command?->info('Admin role with all permissions seeded.');
     }
 }
