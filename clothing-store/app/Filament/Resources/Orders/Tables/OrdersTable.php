@@ -22,6 +22,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\URL;
 
 class OrdersTable
 {
@@ -68,7 +69,7 @@ class OrdersTable
                         'success' => OrderStatus::Delivered,
                         'danger' => OrderStatus::Cancelled,
                         'orange' => OrderStatus::Returned,
-                        'orange' => OrderStatus::FailedDelivery,
+                        'red' => OrderStatus::FailedDelivery,
                     ])
                     ->formatStateUsing(fn (OrderStatus $state) => $state->label())
                     ->sortable(),
@@ -190,7 +191,9 @@ class OrdersTable
                         ->label(__('Export CSV'))
                         ->icon('heroicon-o-arrow-down-tray')
                         ->action(function (Collection $records) {
-                            // Export logic will be implemented
+                            $ids = $records->pluck('id')->implode(',');
+                            $url = URL::signedRoute('orders.export.csv', ['ids' => $ids]);
+                            return redirect($url);
                         })
                         ->deselectRecordsAfterCompletion(),
                 ]),

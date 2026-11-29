@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\URL;
 use League\Csv\Writer;
 
 class OrderExportController extends Controller
@@ -21,10 +22,15 @@ class OrderExportController extends Controller
             ->when($request->filled('payment_method'), fn ($q) => $q->where('payment_method', $request->payment_method))
             ->when($request->filled('payment_status'), fn ($q) => $q->where('payment_status', $request->payment_status))
             ->when($request->filled('date_from'), fn ($q) => $q->whereDate('created_at', '>=', $request->date_from))
-            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('created_at', '<=', $request->date_to))
-            ->orderBy('created_at', 'desc');
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('created_at', '<=', $request->date_to));
 
-        $orders = $query->get();
+        // Handle bulk export from Filament table
+        if ($request->has('ids')) {
+            $ids = explode(',', $request->ids);
+            $query->whereIn('id', $ids);
+        }
+
+        $orders = $query->orderBy('created_at', 'desc')->get();
 
         $csv = Writer::createFromFileObject(new \SplTempFileObject);
         $csv->insertOne([

@@ -30,9 +30,9 @@ class SeoManagerTest extends TestCase
     #[Test]
     public function admin_can_access_seo_manager(): void
     {
-        $admin = User::factory()->create()->assignRole('admin');
+        $owner = User::factory()->create()->assignRole('owner');
 
-        $this->actingAs($admin, 'web')
+        $this->actingAs($owner, 'web')
             ->get('/admin/seo-manager')
             ->assertOk()
             ->assertSee('SEO Manager');
@@ -41,9 +41,9 @@ class SeoManagerTest extends TestCase
     #[Test]
     public function admin_can_save_seo_settings_from_the_admin_page(): void
     {
-        $admin = User::factory()->create()->assignRole('admin');
+        $owner = User::factory()->create()->assignRole('owner');
 
-        $this->actingAs($admin, 'web');
+        $this->actingAs($owner, 'web');
 
         Livewire::test(SeoManager::class)
             ->set('data.seo_title', 'Saved Global Title')
@@ -67,9 +67,9 @@ class SeoManagerTest extends TestCase
     #[Test]
     public function robots_txt_rejects_html_content(): void
     {
-        $admin = User::factory()->create()->assignRole('admin');
+        $owner = User::factory()->create()->assignRole('owner');
 
-        $this->actingAs($admin, 'web');
+        $this->actingAs($owner, 'web');
 
         Livewire::test(SeoManager::class)
             ->set('data.robots_txt', '<p>User-agent: *</p>')
@@ -82,10 +82,10 @@ class SeoManagerTest extends TestCase
     #[Test]
     public function reset_robots_action_loads_the_dynamic_default_template(): void
     {
-        $admin = User::factory()->create()->assignRole('admin');
+        $owner = User::factory()->create()->assignRole('owner');
         app(SettingsService::class)->set('canonical_base_url', 'https://shop.test');
 
-        $this->actingAs($admin, 'web');
+        $this->actingAs($owner, 'web');
 
         Livewire::test(SeoManager::class)
             ->call('resetRobotsTxt')

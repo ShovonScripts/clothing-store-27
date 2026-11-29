@@ -28,7 +28,7 @@ class FilamentAdminTest extends TestCase
         $this->seed(ColorSeeder::class);
         $this->seed(SizeChartSeeder::class);
 
-        $this->admin = User::factory()->create()->assignRole('admin');
+        $this->admin = User::factory()->create()->assignRole('owner');
     }
 
     /** @test */
@@ -76,20 +76,20 @@ class FilamentAdminTest extends TestCase
     /** @test */
     public function users_resource_access_control(): void
     {
-        // Admin can access (200)
+        // Owner can access (200)
         $response = $this->actingAs($this->admin)->get('/admin/users');
         $this->assertEquals(200, $response->getStatusCode());
     }
 
     /** @test */
-    public function admin_can_verify_bkash_payments(): void
+    public function owner_can_verify_bkash_payments(): void
     {
         $this->assertTrue($this->admin->can('verify_bkash_payments'));
         $this->assertTrue($this->admin->can('payments.verify'));
     }
 
     /** @test */
-    public function admin_can_view_cost_price(): void
+    public function owner_can_view_cost_price(): void
     {
         $this->assertTrue($this->admin->can('view_cost_price'));
     }

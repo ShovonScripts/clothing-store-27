@@ -64,7 +64,7 @@ Route::prefix('api')->group(function () {
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
 
-Route::prefix('admin')->middleware(['auth', 'role:owner|manager|staff'])->group(function () {
+Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     // Filament will handle admin routes
 });
 

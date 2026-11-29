@@ -12,29 +12,29 @@ use Tests\TestCase;
 
 class PermissionTest extends TestCase
 {
-    protected User $admin;
+    protected User $owner;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
 
-        $this->admin = User::factory()->create()->assignRole('admin');
+        $this->owner = User::factory()->create()->assignRole('owner');
     }
 
-    public function test_admin_has_all_permissions(): void
+    public function test_owner_has_all_permissions(): void
     {
         $allPermissions = Permission::all()->pluck('name')->toArray();
 
         foreach ($allPermissions as $permission) {
-            $this->assertTrue($this->admin->can($permission), "Admin should have permission: {$permission}");
+            $this->assertTrue($this->owner->can($permission), "Owner should have permission: {$permission}");
         }
     }
 
-    public function test_admin_role_has_all_permissions(): void
+    public function test_owner_role_has_all_permissions(): void
     {
-        $adminRole = Role::where('name', 'admin')->first();
-        $this->assertNotNull($adminRole);
-        $this->assertEquals(Permission::count(), $adminRole->permissions->count());
+        $ownerRole = Role::where('name', 'owner')->first();
+        $this->assertNotNull($ownerRole);
+        $this->assertEquals(Permission::count(), $ownerRole->permissions->count());
     }
 }

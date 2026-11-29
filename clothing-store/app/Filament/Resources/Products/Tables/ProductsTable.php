@@ -51,9 +51,9 @@ class ProductsTable
                     ->sortable()
                     ->alignEnd(),
 
-                TextColumn::make('total_stock')
+                TextColumn::make('variants_sum_stock')
                     ->label(__('Total Stock'))
-                    ->formatStateUsing(fn (Product $record) => $record->variants()->sum('stock'))
+                    ->formatStateUsing(fn (int $state) => $state)
                     ->numeric()
                     ->sortable()
                     ->alignCenter()

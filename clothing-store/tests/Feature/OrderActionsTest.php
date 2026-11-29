@@ -61,7 +61,9 @@ protected function setUp(): void
             ]
         );
 
-$this->admin = User::factory()->create()->assignRole('admin');
+        $this->owner = User::factory()->create()->assignRole('owner');
+        $this->manager = User::factory()->create()->assignRole('manager');
+        $this->staff = User::factory()->create()->assignRole('staff');
 
         // Create a COD order directly (avoid factory issues)
         $this->codOrder = Order::create([
@@ -135,7 +137,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
     #[Test]
     public function approve_order_action_transitions_cod_order_to_confirmed(): void
     {
-        $order = app(ApproveOrderAction::class)->execute($this->codOrder, $this->admin);
+        $order = app(ApproveOrderAction::class)->execute($this->codOrder, $this->owner);
 
         $this->assertEquals(OrderStatus::Confirmed, $order->status);
         $this->assertEquals(PaymentStatus::Unpaid, $order->payment_status); // COD stays unpaid
@@ -145,7 +147,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
             ->where('to_status', OrderStatus::Confirmed)
             ->first();
         $this->assertNotNull($history);
-        $this->assertEquals($this->admin->id, $history->changed_by);
+        $this->assertEquals($this->owner->id, $history->changed_by);
     }
 
     #[Test]
@@ -154,7 +156,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('bKash orders must be verified through the payment verification flow');
 
-        app(ApproveOrderAction::class)->execute($this->bkashOrder, $this->admin);
+        app(ApproveOrderAction::class)->execute($this->bkashOrder, $this->owner);
     }
 
     #[Test]
@@ -169,7 +171,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Only pending orders can be approved');
 
-        app(ApproveOrderAction::class)->execute($confirmedOrder, $this->admin);
+        app(ApproveOrderAction::class)->execute($confirmedOrder, $this->owner);
     }
 
     // ==================== VerifyBkashPaymentAction ====================
@@ -177,7 +179,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
     #[Test]
     public function verify_bkash_payment_action_transitions_to_paid_and_confirmed(): void
     {
-        $order = app(VerifyBkashPaymentAction::class)->execute($this->bkashOrder, $this->admin);
+        $order = app(VerifyBkashPaymentAction::class)->execute($this->bkashOrder, $this->owner);
 
         $this->assertEquals(OrderStatus::Confirmed, $order->status);
         $this->assertEquals(PaymentStatus::Paid, $order->payment_status);
@@ -185,7 +187,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         // Check payment record updated
         $payment = $order->payment;
         $this->assertEquals(PaymentStatus::Paid, $payment->status);
-        $this->assertEquals($this->admin->id, $payment->verified_by);
+        $this->assertEquals($this->owner->id, $payment->verified_by);
         $this->assertNotNull($payment->verified_at);
 
         // Check status history - should have two records:
@@ -196,14 +198,14 @@ $this->admin = User::factory()->create()->assignRole('admin');
             ->where('to_payment_status', PaymentStatus::Paid)
             ->first();
         $this->assertNotNull($paymentHistory);
-        $this->assertEquals($this->admin->id, $paymentHistory->changed_by);
+        $this->assertEquals($this->owner->id, $paymentHistory->changed_by);
 
         $orderHistory = OrderStatusHistory::where('order_id', $order->id)
             ->where('type', 'order')
             ->where('to_status', OrderStatus::Confirmed)
             ->first();
         $this->assertNotNull($orderHistory);
-        $this->assertEquals($this->admin->id, $orderHistory->changed_by);
+        $this->assertEquals($this->owner->id, $orderHistory->changed_by);
     }
 
     #[Test]
@@ -212,7 +214,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Order is not a bKash order');
 
-        app(VerifyBkashPaymentAction::class)->execute($this->codOrder, $this->admin);
+        app(VerifyBkashPaymentAction::class)->execute($this->codOrder, $this->owner);
     }
 
     #[Test]
@@ -232,7 +234,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Only pending bKash orders can be verified');
 
-        app(VerifyBkashPaymentAction::class)->execute($confirmedBkash, $this->admin);
+        app(VerifyBkashPaymentAction::class)->execute($confirmedBkash, $this->owner);
     }
 
     #[Test]
@@ -252,7 +254,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Payment is not awaiting verification');
 
-        app(VerifyBkashPaymentAction::class)->execute($wrongStatusOrder, $this->admin);
+        app(VerifyBkashPaymentAction::class)->execute($wrongStatusOrder, $this->owner);
     }
 
     // ==================== RejectBkashPaymentAction ====================
@@ -262,7 +264,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
     {
         $reason = 'Invalid TrxID';
 
-        $order = app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->admin, $reason);
+        $order = app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->owner, $reason);
 
         $this->assertEquals(OrderStatus::Cancelled, $order->status);
         $this->assertEquals(PaymentStatus::Rejected, $order->payment_status);
@@ -286,7 +288,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('A rejection reason is required');
 
-        app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->admin, '');
+        app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->owner, '');
     }
 
     #[Test]
@@ -295,7 +297,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Order is not a bKash order');
 
-        app(RejectBkashPaymentAction::class)->execute($this->codOrder, $this->admin, 'Test reason');
+        app(RejectBkashPaymentAction::class)->execute($this->codOrder, $this->owner, 'Test reason');
     }
 
     // ==================== CancelOrderAction ====================
@@ -305,7 +307,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
     {
         $reason = 'Customer requested cancellation';
 
-        $order = app(CancelOrderAction::class)->execute($this->codOrder, $this->admin, $reason);
+        $order = app(CancelOrderAction::class)->execute($this->codOrder, $this->owner, $reason);
 
         $this->assertEquals(OrderStatus::Cancelled, $order->status);
 
@@ -322,7 +324,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('A cancellation reason is required');
 
-        app(CancelOrderAction::class)->execute($this->codOrder, $this->admin, '');
+        app(CancelOrderAction::class)->execute($this->codOrder, $this->owner, '');
     }
 
     // ==================== ProcessOrderAction ====================
@@ -336,7 +338,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(ProcessOrderAction::class)->execute($confirmedOrder, $this->admin);
+        $order = app(ProcessOrderAction::class)->execute($confirmedOrder, $this->owner);
 
         $this->assertEquals(OrderStatus::Processing, $order->status);
 
@@ -359,7 +361,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
 
         $order = app(ShipOrderAction::class)->execute(
             $processingOrder,
-            $this->admin,
+            $this->owner,
             'RedX',
             'RX123456789',
             'https://track.redx.com/RX123456789'
@@ -388,7 +390,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Courier and consignment ID are required');
 
-        app(ShipOrderAction::class)->execute($processingOrder, $this->admin, '', 'RX123456789');
+        app(ShipOrderAction::class)->execute($processingOrder, $this->owner, '', 'RX123456789');
     }
 
     // ==================== MarkDeliveredAction ====================
@@ -402,7 +404,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(MarkDeliveredAction::class)->execute($shippedOrder, $this->admin);
+        $order = app(MarkDeliveredAction::class)->execute($shippedOrder, $this->owner);
 
         $this->assertEquals(OrderStatus::Delivered, $order->status);
 
@@ -423,7 +425,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(MarkFailedDeliveryAction::class)->execute($shippedOrder, $this->admin);
+        $order = app(MarkFailedDeliveryAction::class)->execute($shippedOrder, $this->owner);
 
         $this->assertEquals(OrderStatus::FailedDelivery, $order->status);
 
@@ -444,7 +446,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->admin, false, 'Customer not satisfied');
+        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->owner, false, 'Customer not satisfied');
 
         $this->assertEquals(OrderStatus::Returned, $order->status);
 
@@ -463,7 +465,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->admin, true);
+        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->owner, true);
 
         $this->assertEquals(OrderStatus::Returned, $order->status);
 
@@ -491,14 +493,14 @@ $this->admin = User::factory()->create()->assignRole('admin');
             'amount' => 100000,
         ]);
 
-        $order = app(MarkCodCollectedAction::class)->execute($deliveredCodOrder, $this->admin);
+        $order = app(MarkCodCollectedAction::class)->execute($deliveredCodOrder, $this->owner);
 
         $this->assertEquals(PaymentStatus::Paid, $order->payment_status);
 
         $payment = $order->payment;
         $this->assertEquals(PaymentStatus::Paid, $payment->status);
         $this->assertNotNull($payment->collected_at);
-        $this->assertEquals($this->admin->id, $payment->verified_by);
+        $this->assertEquals($this->owner->id, $payment->verified_by);
     }
 
     #[Test]
@@ -507,7 +509,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Only COD orders can have cash collected');
 
-        app(MarkCodCollectedAction::class)->execute($this->bkashOrder, $this->admin);
+        app(MarkCodCollectedAction::class)->execute($this->bkashOrder, $this->owner);
     }
 
     #[Test]
@@ -516,7 +518,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('COD can only be collected after delivery');
 
-        app(MarkCodCollectedAction::class)->execute($this->codOrder, $this->admin);
+        app(MarkCodCollectedAction::class)->execute($this->codOrder, $this->owner);
     }
 
     #[Test]
@@ -537,7 +539,7 @@ $this->admin = User::factory()->create()->assignRole('admin');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('COD is already marked as collected');
 
-        app(MarkCodCollectedAction::class)->execute($deliveredPaidCodOrder, $this->admin);
+        app(MarkCodCollectedAction::class)->execute($deliveredPaidCodOrder, $this->owner);
     }
 }
 

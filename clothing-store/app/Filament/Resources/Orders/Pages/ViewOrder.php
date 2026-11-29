@@ -213,7 +213,7 @@ class ViewOrder extends ViewRecord
                                         'success' => OrderStatus::Delivered,
                                         'danger' => OrderStatus::Cancelled,
                                         'orange' => OrderStatus::Returned,
-                                        'orange' => OrderStatus::FailedDelivery,
+                                        'red' => OrderStatus::FailedDelivery,
                                     ])
                                     ->formatStateUsing(fn (OrderStatus $state) => $state->label()),
                                 TextEntry::make('payment_method')
@@ -353,7 +353,7 @@ class ViewOrder extends ViewRecord
                                                 'success' => OrderStatus::Delivered,
                                                 'danger' => OrderStatus::Cancelled,
                                                 'orange' => OrderStatus::Returned,
-                                                'orange' => OrderStatus::FailedDelivery,
+                                                'red' => OrderStatus::FailedDelivery,
                                             ])
                                             ->formatStateUsing(fn (OrderStatus $state) => $state->label()),
                                         TextEntry::make('created_at')

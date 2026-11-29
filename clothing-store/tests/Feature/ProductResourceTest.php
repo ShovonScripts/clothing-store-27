@@ -22,7 +22,7 @@ class ProductResourceTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+protected function setUp(): void
     {
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
@@ -30,9 +30,7 @@ class ProductResourceTest extends TestCase
         $this->seed(ColorSeeder::class);
         $this->seed(SizeChartSeeder::class);
 
-        $this->admin = User::factory()->create()->assignRole('admin');
-        $this->admin = User::factory()->create()->assignRole('admin');
-        $this->admin = User::factory()->create()->assignRole('admin');
+        $this->owner = User::factory()->create()->assignRole('owner');
     }
 
     /** @test */
@@ -47,7 +45,7 @@ class ProductResourceTest extends TestCase
         $color2 = Color::where('name', 'White')->first();
         $sizeChart = SizeChart::where('name', 'T-Shirt / Polo (inches)')->first();
 
-        $this->actingAs($this->admin, 'web');
+        $this->actingAs($this->owner, 'web');
 
         $component = Livewire::test(CreateProduct::class)
             ->set('data.name', 'Test T-Shirt')
@@ -104,7 +102,7 @@ class ProductResourceTest extends TestCase
         $color = Color::where('name', 'Black')->first();
         $sizeChart = SizeChart::where('name', 'T-Shirt / Polo (inches)')->first();
 
-        $this->actingAs($this->admin, 'web');
+        $this->actingAs($this->owner, 'web');
 
         $component = Livewire::test(CreateProduct::class)
             ->set('data.name', 'Test T-Shirt with Image')

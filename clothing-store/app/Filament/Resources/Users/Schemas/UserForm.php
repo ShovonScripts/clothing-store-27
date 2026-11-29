@@ -45,6 +45,16 @@ class UserForm
                         ->dehydrateStateUsing(fn ($state) => filled($state) ? bcrypt($state) : null)
                         ->dehydrated(fn ($state) => filled($state))
                         ->maxLength(255)
+                        ->autocomplete('new-password')
+                        ->same('password_confirmation'),
+
+                    TextInput::make('password_confirmation')
+                        ->label(__('Password Confirmation'))
+                        ->password()
+                        ->revealable()
+                        ->required(fn (string $context) => $context === 'create')
+                        ->dehydrated(false)
+                        ->maxLength(255)
                         ->autocomplete('new-password'),
 
                     Select::make('roles')

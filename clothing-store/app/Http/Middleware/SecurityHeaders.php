@@ -28,8 +28,8 @@ class SecurityHeaders
 
         // CSP in report-only mode (allow Meta Pixel/GA domains)
         $csp = "default-src 'self'; ".
-               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://www.googletagmanager.com; ".
-               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; ".
+               "script-src 'self' https://connect.facebook.net https://www.googletagmanager.com; ".
+               "style-src 'self' https://fonts.googleapis.com; ".
                "font-src 'self' https://fonts.gstatic.com data:; ".
                "img-src 'self' data: https:; ".
                "connect-src 'self' https://connect.facebook.net https://www.google-analytics.com; ".
@@ -38,7 +38,7 @@ class SecurityHeaders
                "base-uri 'self'; ".
                "form-action 'self';";
 
-        $response->headers->set('Content-Security-Policy-Report-Only', $csp);
+        $response->headers->set('Content-Security-Policy', $csp);
 
         // HSTS in production only
         if (app()->environment('production') && $request->isSecure()) {
