@@ -43,7 +43,7 @@ class ProductForm
                                                 modifyQueryUsing: fn (Builder $query, ?Product $record) => $query->where(function (Builder $query) use ($record): void {
                                                     $query->where('is_active', true);
                                                     if ($record) {
-                                                        $query->orWhereKey($record->category_id);
+                                                        $query->orWhere('id', $record->category_id);
                                                     }
                                                 }),
                                             )
