@@ -30,9 +30,9 @@ class ProductResourceTest extends TestCase
         $this->seed(ColorSeeder::class);
         $this->seed(SizeChartSeeder::class);
 
-        $this->owner = User::factory()->create()->assignRole('owner');
-        $this->manager = User::factory()->create()->assignRole('manager');
-        $this->staff = User::factory()->create()->assignRole('staff');
+        $this->admin = User::factory()->create()->assignRole('admin');
+        $this->admin = User::factory()->create()->assignRole('admin');
+        $this->admin = User::factory()->create()->assignRole('admin');
     }
 
     /** @test */
@@ -47,7 +47,7 @@ class ProductResourceTest extends TestCase
         $color2 = Color::where('name', 'White')->first();
         $sizeChart = SizeChart::where('name', 'T-Shirt / Polo (inches)')->first();
 
-        $this->actingAs($this->owner, 'web');
+        $this->actingAs($this->admin, 'web');
 
         $component = Livewire::test(CreateProduct::class)
             ->set('data.name', 'Test T-Shirt')
@@ -104,7 +104,7 @@ class ProductResourceTest extends TestCase
         $color = Color::where('name', 'Black')->first();
         $sizeChart = SizeChart::where('name', 'T-Shirt / Polo (inches)')->first();
 
-        $this->actingAs($this->owner, 'web');
+        $this->actingAs($this->admin, 'web');
 
         $component = Livewire::test(CreateProduct::class)
             ->set('data.name', 'Test T-Shirt with Image')
@@ -140,3 +140,4 @@ class ProductResourceTest extends TestCase
         $this->assertEquals(3, $product->variants()->count());
     }
 }
+

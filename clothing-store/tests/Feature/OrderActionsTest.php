@@ -41,11 +41,13 @@ class OrderActionsTest extends TestCase
 
     protected Order $bkashOrder;
 
-    protected function setUp(): void
+protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(RolePermissionSeeder::class);
+        $this->seed(\Database\Seeders\DistrictSeeder::class);
+        $this->seed(\Database\Seeders\AreaSeeder::class);
 
         // Ensure a customer exists for order factory
         $this->customer = Customer::firstOrCreate(
@@ -59,9 +61,7 @@ class OrderActionsTest extends TestCase
             ]
         );
 
-        $this->owner = User::factory()->create()->assignRole('owner');
-        $this->manager = User::factory()->create()->assignRole('manager');
-        $this->staff = User::factory()->create()->assignRole('staff');
+$this->admin = User::factory()->create()->assignRole('admin');
 
         // Create a COD order directly (avoid factory issues)
         $this->codOrder = Order::create([
@@ -135,7 +135,7 @@ class OrderActionsTest extends TestCase
     #[Test]
     public function approve_order_action_transitions_cod_order_to_confirmed(): void
     {
-        $order = app(ApproveOrderAction::class)->execute($this->codOrder, $this->owner);
+        $order = app(ApproveOrderAction::class)->execute($this->codOrder, $this->admin);
 
         $this->assertEquals(OrderStatus::Confirmed, $order->status);
         $this->assertEquals(PaymentStatus::Unpaid, $order->payment_status); // COD stays unpaid
@@ -145,7 +145,7 @@ class OrderActionsTest extends TestCase
             ->where('to_status', OrderStatus::Confirmed)
             ->first();
         $this->assertNotNull($history);
-        $this->assertEquals($this->owner->id, $history->changed_by);
+        $this->assertEquals($this->admin->id, $history->changed_by);
     }
 
     #[Test]
@@ -154,7 +154,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('bKash orders must be verified through the payment verification flow');
 
-        app(ApproveOrderAction::class)->execute($this->bkashOrder, $this->owner);
+        app(ApproveOrderAction::class)->execute($this->bkashOrder, $this->admin);
     }
 
     #[Test]
@@ -169,7 +169,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Only pending orders can be approved');
 
-        app(ApproveOrderAction::class)->execute($confirmedOrder, $this->owner);
+        app(ApproveOrderAction::class)->execute($confirmedOrder, $this->admin);
     }
 
     // ==================== VerifyBkashPaymentAction ====================
@@ -177,7 +177,7 @@ class OrderActionsTest extends TestCase
     #[Test]
     public function verify_bkash_payment_action_transitions_to_paid_and_confirmed(): void
     {
-        $order = app(VerifyBkashPaymentAction::class)->execute($this->bkashOrder, $this->owner);
+        $order = app(VerifyBkashPaymentAction::class)->execute($this->bkashOrder, $this->admin);
 
         $this->assertEquals(OrderStatus::Confirmed, $order->status);
         $this->assertEquals(PaymentStatus::Paid, $order->payment_status);
@@ -185,7 +185,7 @@ class OrderActionsTest extends TestCase
         // Check payment record updated
         $payment = $order->payment;
         $this->assertEquals(PaymentStatus::Paid, $payment->status);
-        $this->assertEquals($this->owner->id, $payment->verified_by);
+        $this->assertEquals($this->admin->id, $payment->verified_by);
         $this->assertNotNull($payment->verified_at);
 
         // Check status history - should have two records:
@@ -196,14 +196,14 @@ class OrderActionsTest extends TestCase
             ->where('to_payment_status', PaymentStatus::Paid)
             ->first();
         $this->assertNotNull($paymentHistory);
-        $this->assertEquals($this->owner->id, $paymentHistory->changed_by);
+        $this->assertEquals($this->admin->id, $paymentHistory->changed_by);
 
         $orderHistory = OrderStatusHistory::where('order_id', $order->id)
             ->where('type', 'order')
             ->where('to_status', OrderStatus::Confirmed)
             ->first();
         $this->assertNotNull($orderHistory);
-        $this->assertEquals($this->owner->id, $orderHistory->changed_by);
+        $this->assertEquals($this->admin->id, $orderHistory->changed_by);
     }
 
     #[Test]
@@ -212,7 +212,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Order is not a bKash order');
 
-        app(VerifyBkashPaymentAction::class)->execute($this->codOrder, $this->owner);
+        app(VerifyBkashPaymentAction::class)->execute($this->codOrder, $this->admin);
     }
 
     #[Test]
@@ -232,7 +232,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Only pending bKash orders can be verified');
 
-        app(VerifyBkashPaymentAction::class)->execute($confirmedBkash, $this->owner);
+        app(VerifyBkashPaymentAction::class)->execute($confirmedBkash, $this->admin);
     }
 
     #[Test]
@@ -252,7 +252,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Payment is not awaiting verification');
 
-        app(VerifyBkashPaymentAction::class)->execute($wrongStatusOrder, $this->owner);
+        app(VerifyBkashPaymentAction::class)->execute($wrongStatusOrder, $this->admin);
     }
 
     // ==================== RejectBkashPaymentAction ====================
@@ -262,7 +262,7 @@ class OrderActionsTest extends TestCase
     {
         $reason = 'Invalid TrxID';
 
-        $order = app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->owner, $reason);
+        $order = app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->admin, $reason);
 
         $this->assertEquals(OrderStatus::Cancelled, $order->status);
         $this->assertEquals(PaymentStatus::Rejected, $order->payment_status);
@@ -286,7 +286,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('A rejection reason is required');
 
-        app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->owner, '');
+        app(RejectBkashPaymentAction::class)->execute($this->bkashOrder, $this->admin, '');
     }
 
     #[Test]
@@ -295,7 +295,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Order is not a bKash order');
 
-        app(RejectBkashPaymentAction::class)->execute($this->codOrder, $this->owner, 'Test reason');
+        app(RejectBkashPaymentAction::class)->execute($this->codOrder, $this->admin, 'Test reason');
     }
 
     // ==================== CancelOrderAction ====================
@@ -305,7 +305,7 @@ class OrderActionsTest extends TestCase
     {
         $reason = 'Customer requested cancellation';
 
-        $order = app(CancelOrderAction::class)->execute($this->codOrder, $this->owner, $reason);
+        $order = app(CancelOrderAction::class)->execute($this->codOrder, $this->admin, $reason);
 
         $this->assertEquals(OrderStatus::Cancelled, $order->status);
 
@@ -322,7 +322,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('A cancellation reason is required');
 
-        app(CancelOrderAction::class)->execute($this->codOrder, $this->owner, '');
+        app(CancelOrderAction::class)->execute($this->codOrder, $this->admin, '');
     }
 
     // ==================== ProcessOrderAction ====================
@@ -336,7 +336,7 @@ class OrderActionsTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(ProcessOrderAction::class)->execute($confirmedOrder, $this->owner);
+        $order = app(ProcessOrderAction::class)->execute($confirmedOrder, $this->admin);
 
         $this->assertEquals(OrderStatus::Processing, $order->status);
 
@@ -359,7 +359,7 @@ class OrderActionsTest extends TestCase
 
         $order = app(ShipOrderAction::class)->execute(
             $processingOrder,
-            $this->owner,
+            $this->admin,
             'RedX',
             'RX123456789',
             'https://track.redx.com/RX123456789'
@@ -388,7 +388,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Courier and consignment ID are required');
 
-        app(ShipOrderAction::class)->execute($processingOrder, $this->owner, '', 'RX123456789');
+        app(ShipOrderAction::class)->execute($processingOrder, $this->admin, '', 'RX123456789');
     }
 
     // ==================== MarkDeliveredAction ====================
@@ -402,7 +402,7 @@ class OrderActionsTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(MarkDeliveredAction::class)->execute($shippedOrder, $this->owner);
+        $order = app(MarkDeliveredAction::class)->execute($shippedOrder, $this->admin);
 
         $this->assertEquals(OrderStatus::Delivered, $order->status);
 
@@ -423,7 +423,7 @@ class OrderActionsTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(MarkFailedDeliveryAction::class)->execute($shippedOrder, $this->owner);
+        $order = app(MarkFailedDeliveryAction::class)->execute($shippedOrder, $this->admin);
 
         $this->assertEquals(OrderStatus::FailedDelivery, $order->status);
 
@@ -444,7 +444,7 @@ class OrderActionsTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->owner, false, 'Customer not satisfied');
+        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->admin, false, 'Customer not satisfied');
 
         $this->assertEquals(OrderStatus::Returned, $order->status);
 
@@ -463,7 +463,7 @@ class OrderActionsTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->owner, true);
+        $order = app(ReturnOrderAction::class)->execute($deliveredOrder, $this->admin, true);
 
         $this->assertEquals(OrderStatus::Returned, $order->status);
 
@@ -491,14 +491,14 @@ class OrderActionsTest extends TestCase
             'amount' => 100000,
         ]);
 
-        $order = app(MarkCodCollectedAction::class)->execute($deliveredCodOrder, $this->owner);
+        $order = app(MarkCodCollectedAction::class)->execute($deliveredCodOrder, $this->admin);
 
         $this->assertEquals(PaymentStatus::Paid, $order->payment_status);
 
         $payment = $order->payment;
         $this->assertEquals(PaymentStatus::Paid, $payment->status);
         $this->assertNotNull($payment->collected_at);
-        $this->assertEquals($this->owner->id, $payment->verified_by);
+        $this->assertEquals($this->admin->id, $payment->verified_by);
     }
 
     #[Test]
@@ -507,7 +507,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Only COD orders can have cash collected');
 
-        app(MarkCodCollectedAction::class)->execute($this->bkashOrder, $this->owner);
+        app(MarkCodCollectedAction::class)->execute($this->bkashOrder, $this->admin);
     }
 
     #[Test]
@@ -516,7 +516,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('COD can only be collected after delivery');
 
-        app(MarkCodCollectedAction::class)->execute($this->codOrder, $this->owner);
+        app(MarkCodCollectedAction::class)->execute($this->codOrder, $this->admin);
     }
 
     #[Test]
@@ -537,6 +537,7 @@ class OrderActionsTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('COD is already marked as collected');
 
-        app(MarkCodCollectedAction::class)->execute($deliveredPaidCodOrder, $this->owner);
+        app(MarkCodCollectedAction::class)->execute($deliveredPaidCodOrder, $this->admin);
     }
 }
+

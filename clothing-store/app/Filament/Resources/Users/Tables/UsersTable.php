@@ -42,9 +42,7 @@ class UsersTable
                     ->badge()
                     ->separator(', ')
                     ->color(fn (string $state): string => match ($state) {
-                        'owner' => 'danger',
-                        'manager' => 'warning',
-                        'staff' => 'info',
+                        'admin' => 'danger',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state) => ucfirst($state))

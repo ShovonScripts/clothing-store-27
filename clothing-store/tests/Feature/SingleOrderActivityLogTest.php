@@ -89,9 +89,9 @@ class SingleOrderActivityLogTest extends TestCase
     #[Test]
     public function single_cod_order_creates_exactly_one_activity_log_and_one_notification_per_admin(): void
     {
-        $owner = User::factory()->create()->assignRole('owner');
-        $manager = User::factory()->create()->assignRole('manager');
-        $staff = User::factory()->create()->assignRole('staff');
+        $owner = User::factory()->create()->assignRole('admin');
+        $manager = User::factory()->create()->assignRole('admin');
+        $staff = User::factory()->create()->assignRole('admin');
 
         // Verify our 3 admins have the view_orders permission
         $this->assertTrue($owner->hasPermissionTo('view_orders'));
@@ -146,9 +146,9 @@ class SingleOrderActivityLogTest extends TestCase
     #[Test]
     public function single_bkash_order_creates_exactly_one_activity_log_and_one_notification_per_admin(): void
     {
-        $owner = User::factory()->create()->assignRole('owner');
-        $manager = User::factory()->create()->assignRole('manager');
-        $staff = User::factory()->create()->assignRole('staff');
+        $owner = User::factory()->create()->assignRole('admin');
+        $manager = User::factory()->create()->assignRole('admin');
+        $staff = User::factory()->create()->assignRole('admin');
 
         $lines = collect([new CartLineData(variantId: $this->variant->id, qty: 2)]);
 
@@ -197,3 +197,4 @@ class SingleOrderActivityLogTest extends TestCase
         }
     }
 }
+

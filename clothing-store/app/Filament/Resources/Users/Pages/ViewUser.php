@@ -61,9 +61,7 @@ class ViewUser extends ViewRecord
                                             ->formatStateUsing(fn (string $state) => ucfirst($state))
                                             ->badge()
                                             ->colors([
-                                                'danger' => 'owner',
-                                                'warning' => 'manager',
-                                                'info' => 'staff',
+                                                'danger' => 'admin',
                                             ]),
                                     ]),
                                 ])

@@ -28,36 +28,81 @@ class SeoManagerTest extends TestCase
     }
 
     #[Test]
-    public function owner_can_access_seo_manager(): void
+    public function admin_can_access_seo_manager(): void
     {
-        $owner = User::factory()->create()->assignRole('owner');
+        $admin = User::factory()->create()->assignRole('admin');
 
-        $this->actingAs($owner, 'web')
+        $this->actingAs($admin, 'web')
             ->get('/admin/seo-manager')
             ->assertOk()
             ->assertSee('SEO Manager');
     }
 
     #[Test]
-    public function manager_can_access_seo_manager(): void
+    public function admin_can_save_seo_settings_from_the_admin_page(): void
     {
-        $manager = User::factory()->create()->assignRole('manager');
+        $admin = User::factory()->create()->assignRole('admin');
 
-        $this->actingAs($manager, 'web')
-            ->get('/admin/seo-manager')
-            ->assertOk();
+        $this->actingAs($admin, 'web');
+
+        Livewire::test(SeoManager::class)
+            ->set('data.seo_title', 'Saved Global Title')
+            ->set('data.seo_description', 'Saved global description')
+            ->set('data.seo_website_name', 'Saved Store')
+            ->set('data.canonical_base_url', 'https://shop.test/')
+            ->set('data.robots_txt', "User-agent: *\nDisallow: /private")
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $settings = app(SettingsService::class);
+
+        $this->assertSame('Saved Global Title', $settings->get('seo_title'));
+        $this->assertSame('Saved global description', $settings->get('seo_description'));
+        $this->assertSame('Saved Store', $settings->get('seo_website_name'));
+        $this->assertSame('https://shop.test', $settings->get('canonical_base_url'));
+        $this->assertStringContainsString('Disallow: /private', (string) $settings->get('robots_txt'));
+        $this->assertStringContainsString('Sitemap: https://shop.test/sitemap.xml', (string) $settings->get('robots_txt'));
     }
 
     #[Test]
-    public function staff_can_view_seo_manager_but_cannot_manage_it(): void
+    public function robots_txt_rejects_html_content(): void
     {
-        $staff = User::factory()->create()->assignRole('staff');
+        $admin = User::factory()->create()->assignRole('admin');
 
-        $this->actingAs($staff, 'web')
-            ->get('/admin/seo-manager')
-            ->assertOk();
+        $this->actingAs($admin, 'web');
 
-        $this->assertFalse($staff->can('manage_seo'));
+        Livewire::test(SeoManager::class)
+            ->set('data.robots_txt', '<p>User-agent: *</p>')
+            ->call('save')
+            ->assertHasErrors('data.robots_txt');
+
+        $this->assertNull(app(SettingsService::class)->get('robots_txt'));
+    }
+
+    #[Test]
+    public function reset_robots_action_loads_the_dynamic_default_template(): void
+    {
+        $admin = User::factory()->create()->assignRole('admin');
+        app(SettingsService::class)->set('canonical_base_url', 'https://shop.test');
+
+        $this->actingAs($admin, 'web');
+
+        Livewire::test(SeoManager::class)
+            ->call('resetRobotsTxt')
+            ->assertSet('data.robots_txt', fn (string $value): bool => str_contains($value, 'Sitemap: https://shop.test/sitemap.xml'));
+    }
+
+    #[Test]
+    public function updating_seo_settings_clears_the_settings_cache(): void
+    {
+        $settings = app(SettingsService::class);
+        $settings->set('seo_title', 'First title');
+
+        $this->get('/')->assertSee('<title>First title</title>', false);
+
+        $settings->set('seo_title', 'Second title');
+
+        $this->get('/')->assertSee('<title>Second title</title>', false);
     }
 
     #[Test]
@@ -218,72 +263,5 @@ class SeoManagerTest extends TestCase
         $response->assertSee('Disallow: /admin/', false);
         $response->assertSee('Sitemap: https://shop.test/sitemap.xml', false);
         $response->assertDontSee('example.com', false);
-    }
-
-    #[Test]
-    public function owner_can_save_seo_settings_from_the_admin_page(): void
-    {
-        $owner = User::factory()->create()->assignRole('owner');
-
-        $this->actingAs($owner, 'web');
-
-        Livewire::test(SeoManager::class)
-            ->set('data.seo_title', 'Saved Global Title')
-            ->set('data.seo_description', 'Saved global description')
-            ->set('data.seo_website_name', 'Saved Store')
-            ->set('data.canonical_base_url', 'https://shop.test/')
-            ->set('data.robots_txt', "User-agent: *\nDisallow: /private")
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $settings = app(SettingsService::class);
-
-        $this->assertSame('Saved Global Title', $settings->get('seo_title'));
-        $this->assertSame('Saved global description', $settings->get('seo_description'));
-        $this->assertSame('Saved Store', $settings->get('seo_website_name'));
-        $this->assertSame('https://shop.test', $settings->get('canonical_base_url'));
-        $this->assertStringContainsString('Disallow: /private', (string) $settings->get('robots_txt'));
-        $this->assertStringContainsString('Sitemap: https://shop.test/sitemap.xml', (string) $settings->get('robots_txt'));
-    }
-
-    #[Test]
-    public function robots_txt_rejects_html_content(): void
-    {
-        $owner = User::factory()->create()->assignRole('owner');
-
-        $this->actingAs($owner, 'web');
-
-        Livewire::test(SeoManager::class)
-            ->set('data.robots_txt', '<p>User-agent: *</p>')
-            ->call('save')
-            ->assertHasErrors('data.robots_txt');
-
-        $this->assertNull(app(SettingsService::class)->get('robots_txt'));
-    }
-
-    #[Test]
-    public function reset_robots_action_loads_the_dynamic_default_template(): void
-    {
-        $owner = User::factory()->create()->assignRole('owner');
-        app(SettingsService::class)->set('canonical_base_url', 'https://shop.test');
-
-        $this->actingAs($owner, 'web');
-
-        Livewire::test(SeoManager::class)
-            ->call('resetRobotsTxt')
-            ->assertSet('data.robots_txt', fn (string $value): bool => str_contains($value, 'Sitemap: https://shop.test/sitemap.xml'));
-    }
-
-    #[Test]
-    public function updating_seo_settings_clears_the_settings_cache(): void
-    {
-        $settings = app(SettingsService::class);
-        $settings->set('seo_title', 'First title');
-
-        $this->get('/')->assertSee('<title>First title</title>', false);
-
-        $settings->set('seo_title', 'Second title');
-
-        $this->get('/')->assertSee('<title>Second title</title>', false);
     }
 }

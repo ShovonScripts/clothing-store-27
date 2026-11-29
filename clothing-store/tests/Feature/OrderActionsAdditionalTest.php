@@ -102,9 +102,7 @@ class OrderActionsAdditionalTest extends TestCase
         app(SettingsService::class)->getAll();
 
         // Create test users
-        $this->owner = User::factory()->create()->assignRole('owner');
-        $this->manager = User::factory()->create()->assignRole('manager');
-        $this->staff = User::factory()->create()->assignRole('staff');
+$this->admin = User::factory()->create()->assignRole('admin');
         $this->customer = User::factory()->create();
     }
 
@@ -158,7 +156,7 @@ class OrderActionsAdditionalTest extends TestCase
         $initialStock = $this->variant->fresh()->stock;
         $this->assertEquals(8, $initialStock, 'Stock should be 8 after order (10 - 2)');
 
-        app(ReturnOrderAction::class)->execute($order, $this->owner, false, 'Customer changed mind');
+        app(ReturnOrderAction::class)->execute($order, $this->admin, false, 'Customer changed mind');
 
         $restoredStock = $this->variant->fresh()->stock;
         $this->assertEquals(8, $restoredStock, 'Stock should NOT be restored when restock=false');
@@ -174,7 +172,7 @@ class OrderActionsAdditionalTest extends TestCase
         $initialStock = $this->variant->fresh()->stock;
         $this->assertEquals(8, $initialStock, 'Stock should be 8 after order (10 - 2)');
 
-        app(ReturnOrderAction::class)->execute($order, $this->owner, true, 'Defective product');
+        app(ReturnOrderAction::class)->execute($order, $this->admin, true, 'Defective product');
 
         $restoredStock = $this->variant->fresh()->stock;
         $this->assertEquals(10, $restoredStock, 'Stock SHOULD be restored when restock=true');
@@ -190,7 +188,7 @@ class OrderActionsAdditionalTest extends TestCase
         $initialStock = $this->variant->fresh()->stock;
         $this->assertEquals(8, $initialStock, 'Stock should be 8 after order (10 - 2)');
 
-        app(CancelOrderAction::class)->execute($order, $this->owner, 'Customer cancelled');
+        app(CancelOrderAction::class)->execute($order, $this->admin, 'Customer cancelled');
 
         $restoredStock = $this->variant->fresh()->stock;
         $this->assertEquals(10, $restoredStock, 'Stock should be restored after cancellation');
@@ -206,14 +204,14 @@ class OrderActionsAdditionalTest extends TestCase
 
         // Missing courier should fail
         $this->expectException(\InvalidArgumentException::class);
-        app(ShipOrderAction::class)->execute($order, $this->owner, '', 'CONS123456', null);
+        app(ShipOrderAction::class)->execute($order, $this->admin, '', 'CONS123456', null);
 
         // Missing consignment_id should fail
         $this->expectException(\InvalidArgumentException::class);
-        app(ShipOrderAction::class)->execute($order, $this->owner, 'Pathao', '', null);
+        app(ShipOrderAction::class)->execute($order, $this->admin, 'Pathao', '', null);
 
         // Both provided should succeed
-        $shippedOrder = app(ShipOrderAction::class)->execute($order, $this->owner, 'Pathao', 'CONS123456', 'https://track.pathao.com/CONS123456');
+        $shippedOrder = app(ShipOrderAction::class)->execute($order, $this->admin, 'Pathao', 'CONS123456', 'https://track.pathao.com/CONS123456');
         $this->assertEquals(OrderStatus::Shipped, $shippedOrder->status);
         $this->assertEquals('Pathao', $shippedOrder->courier);
         $this->assertEquals('CONS123456', $shippedOrder->consignment_id);
@@ -272,7 +270,7 @@ class OrderActionsAdditionalTest extends TestCase
             'type' => 'phone',
             'value' => $customer->phone,
             'reason' => 'Fraudulent activity',
-            'created_by' => $this->owner->id,
+            'created_by' => $this->admin->id,
         ]);
 
         // Try to place new order with blacklisted phone - should fail
@@ -346,15 +344,15 @@ class OrderActionsAdditionalTest extends TestCase
     public function users_resource_access_control(): void
     {
         // Owner should have access to users resource (Filament admin)
-        $response = $this->actingAs($this->owner)->get('/admin/users');
+        $response = $this->actingAs($this->admin)->get('/admin/users');
         $this->assertEquals(200, $response->getStatusCode(), 'Owner should access users resource');
 
         // Manager should be denied
-        $response = $this->actingAs($this->manager)->get('/admin/users');
+        $response = $this->actingAs($this->admin)->get('/admin/users');
         $this->assertEquals(403, $response->getStatusCode(), 'Manager should be denied users resource');
 
         // Staff should be denied
-        $response = $this->actingAs($this->staff)->get('/admin/users');
+        $response = $this->actingAs($this->admin)->get('/admin/users');
         $this->assertEquals(403, $response->getStatusCode(), 'Staff should be denied users resource');
     }
 
@@ -399,7 +397,7 @@ class OrderActionsAdditionalTest extends TestCase
 
         // Test payment status transitions don't affect order status transitions
         $order = $this->createOrder('bkash_send_money', 'pending', 'awaiting_verification');
-        $service->recordPayment($order, PaymentStatus::Paid, $this->owner);
+        $service->recordPayment($order, PaymentStatus::Paid, $this->admin);
         $order->refresh();
         $this->assertEquals(PaymentStatus::Paid, $order->payment_status);
         $this->assertEquals(OrderStatus::Pending, $order->status); // order status unchanged
@@ -407,7 +405,8 @@ class OrderActionsAdditionalTest extends TestCase
         // After payment verified, order can be confirmed
         $order->status = OrderStatus::Pending;
         $order->save();
-        $service->transition($order, OrderStatus::Confirmed, $this->owner);
+        $service->transition($order, OrderStatus::Confirmed, $this->admin);
         $this->assertEquals(OrderStatus::Confirmed, $order->fresh()->status);
     }
 }
+

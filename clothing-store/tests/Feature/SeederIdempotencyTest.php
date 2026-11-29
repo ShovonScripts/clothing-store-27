@@ -143,6 +143,6 @@ class SeederIdempotencyTest extends TestCase
 
         $this->assertEquals($roleCountAfterFirst, $roleCountAfterSecond);
         $this->assertEquals($permCountAfterFirst, $permCountAfterSecond);
-        $this->assertEquals(3, $roleCountAfterFirst); // owner, manager, staff
+        $this->assertEquals(1, $roleCountAfterFirst); // admin
     }
 }

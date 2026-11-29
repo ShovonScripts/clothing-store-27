@@ -93,7 +93,7 @@ class ProductForm
                                             ->integer()
                                             ->minValue(0)
                                             ->prefix('৳')
-                                            ->visible(fn () => auth()->user()?->hasRole('owner')),
+                                            ->visible(fn () => auth()->user()?->hasRole('admin')),
                                     ])->columns(2),
 
                                 Section::make(__('Descriptions'))

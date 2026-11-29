@@ -97,7 +97,7 @@ class OrderLifecycleTest extends TestCase
     #[Test]
     public function cod_order_lifecycle_pending_to_delivered_to_collected(): void
     {
-        $owner = User::factory()->create()->assignRole('owner');
+        $owner = User::factory()->create()->assignRole('admin');
 
         $lines = collect([new CartLineData(variantId: $this->variant->id, qty: 2)]);
 
@@ -172,7 +172,7 @@ class OrderLifecycleTest extends TestCase
     #[Test]
     public function bkash_order_lifecycle_pending_to_verified_to_delivered(): void
     {
-        $owner = User::factory()->create()->assignRole('owner');
+        $owner = User::factory()->create()->assignRole('admin');
 
         $lines = collect([new CartLineData(variantId: $this->variant->id, qty: 2)]);
 
@@ -249,3 +249,4 @@ class OrderLifecycleTest extends TestCase
         $this->assertCount(6, $history); // Pending (placed), Confirmed, Processing, Shipped, Delivered
     }
 }
+
