@@ -77,7 +77,6 @@ class CategoriesTable
             ])
             ->toolbarActions([
                 // Bulk actions
-            ])
-            ->treeChildren('children');
+            ]);
     }
 }

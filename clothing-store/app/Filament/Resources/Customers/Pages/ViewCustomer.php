@@ -36,7 +36,7 @@ class ViewCustomer extends ViewRecord
                                 IconEntry::make('is_blacklisted')
                                     ->label(__('Blacklisted'))
                                     ->boolean()
-                                    ->trueIcon('heroicon-o-ban')
+                                    ->trueIcon('heroicon-o-x-circle')
                                     ->falseIcon('heroicon-o-check-circle')
                                     ->trueColor('danger')
                                     ->falseColor('success'),

@@ -7,6 +7,7 @@ namespace App\Filament\Pages;
 use App\Enums\NavigationGroup;
 use App\Models\Setting;
 use App\Services\SettingsService;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -224,5 +225,16 @@ class SettingsPage extends Page implements HasForms
             ->title(__('Settings saved successfully'))
             ->success()
             ->send();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('save')
+                ->label(__('Save Settings'))
+                ->submit('save')
+                ->icon('heroicon-o-check')
+                ->color('primary'),
+        ];
     }
 }

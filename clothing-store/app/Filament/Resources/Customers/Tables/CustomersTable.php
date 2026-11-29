@@ -89,7 +89,7 @@ class CustomersTable
                 IconColumn::make('is_blacklisted')
                     ->label(__('Blacklisted'))
                     ->boolean()
-                    ->trueIcon('heroicon-o-ban')
+                    ->trueIcon('heroicon-o-x-circle')
                     ->falseIcon('heroicon-o-check-circle')
                     ->trueColor('danger')
                     ->falseColor('success')
@@ -99,7 +99,6 @@ class CustomersTable
                     ->label(__('Created'))
                     ->dateTime('M d, Y')
                     ->sortable()
-                    ->defaultSort('desc')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
@@ -133,7 +132,7 @@ class CustomersTable
                 BulkActionGroup::make([
                     BulkAction::make('blacklist')
                         ->label(__('Blacklist Selected'))
-                        ->icon('heroicon-o-ban')
+                        ->icon('heroicon-o-x-circle')
                         ->color('danger')
                         ->requiresConfirmation()
                         ->form([
