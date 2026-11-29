@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Categories\Tables;
 
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -14,6 +15,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 class CategoriesTable
 {
@@ -54,13 +56,10 @@ class CategoriesTable
                     ->numeric()
                     ->sortable()
                     ->width(80),
-                IconColumn::make('is_active')
+                ToggleColumn::make('is_active')
                     ->label(__('Active'))
-                    ->boolean()
-                    ->trueIcon('heroicon-o-check-circle')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('success')
-                    ->falseColor('danger')
+                    ->disabled(fn (): bool => ! auth()->user()?->can('manage_categories'))
+                    ->beforeStateUpdated(fn ($record) => Gate::authorize('update', $record))
                     ->width(80),
                 IconColumn::make('show_on_home')
                     ->label(__('Home'))

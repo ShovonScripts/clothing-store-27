@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             SizeChartSeeder::class,
             PageSeeder::class,
             DemoProductSeeder::class,
+            MensFashionDemoProductSeeder::class,
             RolePermissionSeeder::class,
             AdminUserSeeder::class,
         ]);
