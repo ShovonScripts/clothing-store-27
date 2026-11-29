@@ -14,7 +14,7 @@
                     {{ __('bKash is enabled but no valid Bangladesh mobile number is set. Customers cannot use bKash Send Money.') }}
                 </p>
                 <div class="mt-3">
-                    <a href="{{ filament\admin\resources\settings-page }}" class="text-sm font-medium text-amber-800 hover:underline">
+                    <a href="{{ route('filament.admin.pages.settings-page') }}" class="text-sm font-medium text-amber-800 hover:underline">
                         {{ __('Configure bKash number in Settings → Payments') }}
                     </a>
                 </div>
