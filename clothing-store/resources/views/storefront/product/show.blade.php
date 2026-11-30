@@ -117,69 +117,111 @@
             </div>
         </div>
 
-        <div class="mt-12">
+        <div class="mt-12" x-data="{ tab: 'description' }">
             <div class="border-b border-gray-200 mb-8">
                 <nav class="flex gap-8" aria-label="Product tabs">
-                    <button type="button" class="pb-4 border-b-2 border-primary text-primary font-medium" aria-selected="true">{{ __('Description') }}</button>
-                    <button type="button" class="pb-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium" aria-selected="false">{{ __('Size Guide') }}</button>
-                    <button type="button" class="pb-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium" aria-selected="false">{{ __('Care Instructions') }}</button>
+                    <button type="button"
+                            @click="tab = 'description'"
+                            :class="tab === 'description' ? 'pb-4 border-b-2 border-primary text-primary font-medium' : 'pb-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium'"
+                            :aria-selected="tab === 'description'"
+                            class="transition-colors">{{ __('Description') }}</button>
+                    @if($product->size_chart)
+                    <button type="button"
+                            @click="tab = 'size-guide'"
+                            :class="tab === 'size-guide' ? 'pb-4 border-b-2 border-primary text-primary font-medium' : 'pb-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium'"
+                            :aria-selected="tab === 'size-guide'"
+                            class="transition-colors">{{ __('Size Guide') }}</button>
+                    @endif
+                    @if($product->care || $product->fabric || $product->fit)
+                    <button type="button"
+                            @click="tab = 'care'"
+                            :class="tab === 'care' ? 'pb-4 border-b-2 border-primary text-primary font-medium' : 'pb-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium'"
+                            :aria-selected="tab === 'care'"
+                            class="transition-colors">{{ __('Care Instructions') }}</button>
+                    @endif
                 </nav>
             </div>
 
             <div class="prose prose-gray max-w-none">
-                @if($product->description)
-                    <div class="mb-8">
-                        <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Description') }}</h2>
-                        <div>{!! $product->description !!}</div>
-                    </div>
-                @endif
+                <div x-show="tab === 'description'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+                    @if($product->description)
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Description') }}</h2>
+                            <div>{!! $product->description !!}</div>
+                        </div>
+                    @endif
 
-                @if($product->fabric)
-                    <div class="mb-8">
-                        <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fabric & Material') }}</h2>
-                        <div>{!! $product->fabric !!}</div>
-                    </div>
-                @endif
+                    @if($product->fabric)
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fabric & Material') }}</h2>
+                            <div>{!! $product->fabric !!}</div>
+                        </div>
+                    @endif
 
-                @if($product->fit)
-                    <div class="mb-8">
-                        <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fit') }}</h2>
-                        <div>{!! $product->fit !!}</div>
-                    </div>
-                @endif
+                    @if($product->fit)
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fit') }}</h2>
+                            <div>{!! $product->fit !!}</div>
+                        </div>
+                    @endif
+                </div>
 
-                @if($product->care)
-                    <div class="mb-8">
-                        <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Care Instructions') }}</h2>
-                        <div>{!! $product->care !!}</div>
-                    </div>
-                @endif
-
-                @if($product->size_chart)
-                    <div class="mb-8">
-                        <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Size Chart') }}</h2>
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-50">
-                                    <tr>
-                                        @foreach($product->size_chart->headers as $header)
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ $header }}</th>
-                                        @endforeach
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white divide-y divide-gray-200">
-                                    @foreach($product->size_chart->rows as $row)
+                <div x-show="tab === 'size-guide'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" hidden>
+                    @if($product->size_chart)
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Size Chart') }}</h2>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
                                         <tr>
-                                            @foreach($row as $cell)
-                                                <td class="px-4 py-3 text-sm text-gray-900">{{ $cell }}</td>
+                                            @foreach($product->size_chart->headers as $header)
+                                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ $header }}</th>
                                             @endforeach
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        @foreach($product->size_chart->rows as $row)
+                                            <tr>
+                                                @foreach($row as $cell)
+                                                    <td class="px-4 py-3 text-sm text-gray-900">{{ $cell }}</td>
+                                                @endforeach
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                    </div>
-                @endif
+                    @else
+                        <p class="text-gray-600">{{ __('Size guide not available for this product.') }}</p>
+                    @endif
+                </div>
+
+                <div x-show="tab === 'care'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" hidden>
+                    @if($product->care)
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Care Instructions') }}</h2>
+                            <div>{!! $product->care !!}</div>
+                        </div>
+                    @endif
+
+                    @if($product->fabric)
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fabric & Material') }}</h2>
+                            <div>{!! $product->fabric !!}</div>
+                        </div>
+                    @endif
+
+                    @if($product->fit)
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fit') }}</h2>
+                            <div>{!! $product->fit !!}</div>
+                        </div>
+                    @endif
+
+                    @if(!$product->care && !$product->fabric && !$product->fit)
+                        <p class="text-gray-600">{{ __('Care information not available for this product.') }}</p>
+                    @endif
+                </div>
             </div>
         </div>
 
