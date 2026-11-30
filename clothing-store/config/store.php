@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'name' => env('STORE_NAME', '{BRAND}'),
+    'name' => env('STORE_NAME', 'StyleHub'),
     'description' => env('STORE_DESCRIPTION', 'Men\'s fashion store for Bangladesh'),
     'currency' => 'BDT',
     'currency_symbol' => '৳',

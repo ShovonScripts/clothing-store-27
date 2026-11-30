@@ -29,7 +29,7 @@ class HomeRouteTest extends TestCase
     public function test_home_route_contains_brand_name(): void
     {
         $response = $this->get('/');
-        $response->assertSee('{BRAND}');
+        $response->assertSee('StyleHub');
     }
 
     public function test_admin_route_redirects_to_login(): void

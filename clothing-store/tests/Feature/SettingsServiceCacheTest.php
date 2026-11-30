@@ -28,11 +28,11 @@ class SettingsServiceCacheTest extends TestCase
     {
         // First call should hit database and cache
         $value1 = $this->service->get('store_name');
-        $this->assertEquals('{BRAND}', $value1);
+        $this->assertEquals('StyleHub', $value1);
 
         // Second call should use cache
         $value2 = $this->service->get('store_name');
-        $this->assertEquals('{BRAND}', $value2);
+        $this->assertEquals('StyleHub', $value2);
 
         // Verify cache has the key
         $this->assertTrue(Cache::has('store_settings'));
@@ -92,7 +92,7 @@ class SettingsServiceCacheTest extends TestCase
 
         // Next get should re-populate cache
         $value = $this->service->get('store_name');
-        $this->assertEquals('{BRAND}', $value);
+        $this->assertEquals('StyleHub', $value);
         $this->assertTrue(Cache::has('store_settings'));
     }
 
@@ -102,7 +102,7 @@ class SettingsServiceCacheTest extends TestCase
         $this->service->getAll();
 
         // Test typed getters
-        $this->assertEquals('{BRAND}', $this->service->storeName());
+        $this->assertEquals('StyleHub', $this->service->storeName());
         $this->assertEquals('01XXXXXXXXX', $this->service->storePhone());
         $this->assertEquals(70, $this->service->deliveryInsideDhaka());
         $this->assertEquals(130, $this->service->deliveryOutsideDhaka());
