@@ -121,6 +121,13 @@ class Checkout extends Component
 
     public function calculatePricing(): void
     {
+        if (! $this->form['district_id'] || ! $this->form['area_id']) {
+            $this->pricing = null;
+            $this->error = null;
+
+            return;
+        }
+
         try {
             $this->pricing = app(PricingService::class)->calculate(
                 (int) $this->form['district_id'],
@@ -139,13 +146,20 @@ class Checkout extends Component
 
     public function submit(): void
     {
-        if (RateLimiter::tooManyAttempts('checkout', 5)) {
+        if (app(CartService::class)->get()->isEmpty()) {
+            $this->error = __('Your cart is empty');
+
+            return;
+        }
+
+        $rateLimitKey = 'checkout:'.sha1((string) request()->ip());
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
             $this->addError('throttle', __('Too many checkout attempts. Please try again later.'));
 
             return;
         }
 
-        RateLimiter::hit('checkout');
+        RateLimiter::hit($rateLimitKey);
 
         $this->validate([
             'honeypot' => 'prohibited',
@@ -158,7 +172,7 @@ class Checkout extends Component
             'form.payment_method' => 'required|in:cod,bkash_send_money',
             'form.bkash_trxid' => $this->isBkash() ? 'required|string|min:8|max:12' : 'nullable',
             'form.bkash_sender' => $this->isBkash() ? 'required|string|min:11|max:14' : 'nullable',
-            'form.bkash_amount' => $this->isBkash() ? 'required|integer|min:1' : 'nullable',
+            'form.bkash_amount' => $this->isBkash() ? 'required|numeric|min:0.01|max:9999999' : 'nullable',
             'form.note' => 'nullable|string|max:500',
         ], [], [
             'form.name' => 'Name',
@@ -176,6 +190,12 @@ class Checkout extends Component
         $this->form['phone'] = PhoneNormalizer::normalize($this->form['phone']);
         if ($this->form['bkash_sender']) {
             $this->form['bkash_sender'] = PhoneNormalizer::normalize($this->form['bkash_sender']);
+        }
+
+        if ($this->isBkash() && ! $this->bkashAvailable) {
+            $this->addError('form.payment_method', __('bKash is not configured. Please choose another payment method.'));
+
+            return;
         }
 
         $lines = app(CartService::class)->get()->map(fn ($item) => new CartLineData(
@@ -206,7 +226,8 @@ class Checkout extends Component
 
         if ($this->isBkash()) {
             $expected = $pricing['total'];
-            if ((int) $this->form['bkash_amount'] < $expected) {
+            $bkashAmountMinor = (int) round((float) $this->form['bkash_amount'] * 100);
+            if ($bkashAmountMinor < $expected) {
                 $this->addError('form.bkash_amount', __('bKash amount must be at least the order total'));
 
                 return;
@@ -215,20 +236,21 @@ class Checkout extends Component
 
         $this->processing = true;
         $this->error = null;
+        $pixelItems = collect($pricing['breakdown']['items']);
 
         // Fire Meta Pixel InitiateCheckout
         $eventId = (string) Str::uuid();
         $this->dispatch('meta-pixel:initiate-checkout', params: [
             'content_type' => 'product',
-            'content_ids' => $lines->map(fn ($item) => (string) $item['variant_id'])->toArray(),
-            'contents' => $lines->map(fn ($item) => [
+            'content_ids' => $pixelItems->map(fn (array $item) => (string) $item['variant_id'])->toArray(),
+            'contents' => $pixelItems->map(fn (array $item) => [
                 'id' => (string) $item['variant_id'],
                 'quantity' => $item['qty'],
                 'item_price' => $item['price'] / 100,
             ])->toArray(),
             'value' => $pricing['total'] / 100,
             'currency' => 'BDT',
-            'num_items' => $lines->sum('qty'),
+            'num_items' => $pixelItems->sum('qty'),
         ], eventId: $eventId);
 
         // Fire Meta Pixel AddPaymentInfo
@@ -249,7 +271,7 @@ class Checkout extends Component
                 'payment_method' => $this->form['payment_method'],
                 'bkash_trxid' => $this->form['bkash_trxid'] ?: null,
                 'bkash_sender' => $this->form['bkash_sender'] ?: null,
-                'bkash_amount' => (int) ($this->form['bkash_amount'] ?? 0),
+                'bkash_amount' => $this->isBkash() ? $bkashAmountMinor : 0,
                 'coupon_code' => $this->form['coupon_code'] ?: null,
                 'idempotency_token' => $this->form['idempotency_token'],
                 'total' => $pricing['total'],
@@ -265,15 +287,15 @@ class Checkout extends Component
             // Fire Meta Pixel Lead event (order placed)
             $this->dispatch('meta-pixel:lead', params: [
                 'content_type' => 'product',
-                'content_ids' => $lines->map(fn ($item) => (string) $item['variant_id'])->toArray(),
-                'contents' => $lines->map(fn ($item) => [
+                'content_ids' => $pixelItems->map(fn (array $item) => (string) $item['variant_id'])->toArray(),
+                'contents' => $pixelItems->map(fn (array $item) => [
                     'id' => (string) $item['variant_id'],
                     'quantity' => $item['qty'],
                     'item_price' => $item['price'] / 100,
                 ])->toArray(),
                 'value' => $pricing['total'] / 100,
                 'currency' => 'BDT',
-                'num_items' => $lines->sum('qty'),
+                'num_items' => $pixelItems->sum('qty'),
             ], eventId: $eventId);
 
             $this->form['idempotency_token'] = Str::random(8);

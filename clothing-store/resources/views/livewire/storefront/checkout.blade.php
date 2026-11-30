@@ -1,17 +1,28 @@
 <div class="min-h-screen bg-gray-50">
     @livewire('storefront.cart-drawer')
 
-    <main class="container mx-auto px-4 py-8">
+    <div class="container mx-auto px-4 py-8">
         <div class="mb-8">
             <h1 class="text-2xl font-bold text-gray-900">{{ __('global.checkout') }}</h1>
             <p class="text-gray-500 mt-1">{{ __('Enter your details to complete your order') }}</p>
         </div>
 
-        @if ($error)
-            <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700" role="alert">
-                {{ $error }}
-            </div>
-        @endif
+        @if ($items->isEmpty())
+            <section class="mx-auto max-w-xl rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center shadow-sm">
+                <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-gray-100 text-gray-500" aria-hidden="true">
+                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 3h2l2.2 11a2 2 0 002 1.6h8.5a2 2 0 001.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg>
+                </div>
+                <h2 class="mt-4 text-xl font-semibold text-gray-900">{{ __('Your cart is empty') }}</h2>
+                <p class="mt-2 text-sm text-gray-500">{{ __('Add something you love before continuing to checkout.') }}</p>
+                <a href="{{ route('shop') }}" class="btn-primary mt-6">{{ __('Continue shopping') }}</a>
+            </section>
+        @else
+            @if ($error)
+                <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700" role="alert">{{ $error }}</div>
+            @endif
+            @error('throttle')
+                <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700" role="alert">{{ $message }}</div>
+            @enderror
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Order Form -->
@@ -59,7 +70,7 @@
 
                         <div>
                             <label for="area_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Area') }} <span class="text-red-500">*</span></label>
-                            <select wire:model="form.area_id" id="area_id" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" required>
+                            <select wire:model="form.area_id" id="area_id" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400" required @disabled(empty($areas))>
                                 <option value="">{{ __('Select area') }}</option>
                                 @foreach ($areas as $area)
                                     <option value="{{ $area['id'] }}">{{ app()->getLocale() === 'bn' ? $area['name_bn'] : $area['name'] }}</option>
@@ -157,7 +168,7 @@
 
                             <div>
                                 <label for="bkash_amount" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Amount (BDT)') }} <span class="text-red-500">*</span></label>
-                                <input type="number" wire:model.defer="form.bkash_amount" id="bkash_amount" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="{{ $pricing['total'] ?? 0 }}" required>
+                                <input type="number" step="0.01" min="0.01" wire:model.defer="form.bkash_amount" id="bkash_amount" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="{{ $pricing ? number_format($pricing['total'] / 100, 2, '.', '') : '' }}" required>
                                 @error('form.bkash_amount') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                             </div>
                         </div>
@@ -172,7 +183,7 @@
                         <div class="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
                             <div>
                                 <p class="font-medium text-green-800">{{ $pricing['coupon']['name'] }}</p>
-                                <p class="text-sm text-green-600">Discount: {{ moneyShort($pricing['coupon']['discount']) }}</p>
+                                <p class="text-sm text-green-600">{{ __('Discount') }}: {{ number_format($pricing['coupon']['discount'] / 100, 2) }} BDT</p>
                             </div>
                             <button wire:click="removeCoupon" class="text-sm text-red-600 hover:text-red-800">{{ __('Remove') }}</button>
                         </div>
@@ -192,14 +203,10 @@
                 </div>
 
                 <!-- Submit -->
-                <div class="bg-white rounded-xl border border-gray-100 p-6 sticky top-24">
-                    <button wire:click="submit" :disabled="processing" class="w-full py-3 px-6 bg-primary text-white rounded-lg font-medium text-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                        @if ($processing)
-                            <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                            {{ __('Processing...') }}
-                        @else
-                            {{ __('Place Order') }}
-                        @endif
+                <div class="bg-white rounded-xl border border-gray-100 p-6">
+                    <button type="button" wire:click="submit" wire:loading.attr="disabled" wire:target="submit" class="w-full py-3 px-6 bg-primary text-white rounded-lg font-medium text-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                        <span wire:loading.remove wire:target="submit">{{ __('Place Order') }}</span>
+                        <span wire:loading wire:target="submit" class="inline-flex items-center gap-2"><svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>{{ __('Processing...') }}</span>
                     </button>
 
                     <p class="mt-3 text-center text-xs text-gray-500">{{ __('By placing this order, you agree to our') }} <a href="{{ route('pages.show', 'terms') }}" class="text-primary hover:underline">{{ __('Terms of Service') }}</a> {{ __('and') }} <a href="{{ route('pages.show', 'privacy-policy') }}" class="text-primary hover:underline">{{ __('Privacy Policy') }}</a>.</p>
@@ -208,7 +215,7 @@
 
             <!-- Order Summary -->
             <div class="lg:col-span-1">
-                <div class="bg-white rounded-xl border border-gray-100 p-6 sticky top-24">
+                <div class="bg-white rounded-xl border border-gray-100 p-6 lg:sticky lg:top-24">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ __('Order Summary') }} ({{ $cartCount }})</h2>
 
                     @if ($items->isEmpty())
@@ -221,7 +228,7 @@
                                     <div class="flex-1 min-w-0">
                                         <p class="text-sm font-medium text-gray-900 truncate">{{ $item['product_name'] }}</p>
                                         <p class="text-xs text-gray-500">{{ $item['variant_size'] }} / {{ $item['variant_color'] }} × {{ $item['qty'] }}</p>
-                                        <p class="text-sm font-medium text-gray-900">{{ moneyShort($item['price'] * $item['qty']) }}</p>
+                                        <p class="text-sm font-medium text-gray-900">{{ number_format(($item['price'] * $item['qty']) / 100, 2) }} BDT</p>
                                     </div>
                                 </div>
                             @endforeach
@@ -231,24 +238,24 @@
                             <dl class="space-y-2 text-sm border-t pt-4">
                                 <div class="flex justify-between">
                                     <dt class="text-gray-500">{{ __('Subtotal') }}</dt>
-                                    <dd class="font-medium text-gray-900">{{ moneyShort($pricing['subtotal']) }}</dd>
+                                    <dd class="font-medium text-gray-900">{{ number_format($pricing['subtotal'] / 100, 2) }} BDT</dd>
                                 </div>
 
                                 @if ($pricing['discount'] > 0)
                                     <div class="flex justify-between text-green-600">
                                         <dt>{{ __('Discount') }}</dt>
-                                        <dd class="font-medium">-{{ moneyShort($pricing['discount']) }}</dd>
+                                        <dd class="font-medium">−{{ number_format($pricing['discount'] / 100, 2) }} BDT</dd>
                                     </div>
                                 @endif
 
                                 <div class="flex justify-between">
                                     <dt class="text-gray-500">{{ __('Delivery') }}</dt>
-                                    <dd class="font-medium text-gray-900">{{ moneyShort($pricing['delivery_charge']) }}</dd>
+                                    <dd class="font-medium text-gray-900">{{ number_format($pricing['delivery_charge'] / 100, 2) }} BDT</dd>
                                 </div>
 
                                 <div class="border-t pt-2 flex justify-between">
                                     <dt class="font-semibold text-gray-900">{{ __('Total') }}</dt>
-                                    <dd class="font-bold text-lg text-gray-900">{{ moneyShort($pricing['total']) }}</dd>
+                                    <dd class="font-bold text-lg text-gray-900">{{ number_format($pricing['total'] / 100, 2) }} BDT</dd>
                                 </div>
                             </dl>
                         @else
@@ -258,5 +265,6 @@
                 </div>
             </div>
         </div>
-    </main>
+        @endif
+    </div>
 </div>
