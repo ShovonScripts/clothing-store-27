@@ -20,7 +20,7 @@ class RecentOrders extends BaseWidget
 
     protected static ?string $subheading = 'Latest 5 orders';
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
     {
@@ -51,7 +51,7 @@ class RecentOrders extends BaseWidget
 
                 TextColumn::make('total')
                     ->label('Total')
-                    ->formatStateUsing(fn (int $state): string => "\u{09F3} " . number_format($state / 100, 2))
+                    ->formatStateUsing(fn (int $state): string => "\u{09F3} ".number_format($state / 100, 2))
                     ->weight('bold'),
 
                 TextColumn::make('created_at')

@@ -249,4 +249,3 @@ class OrderLifecycleTest extends TestCase
         $this->assertCount(6, $history); // Pending (placed), Confirmed, Processing, Shipped, Delivered
     }
 }
-

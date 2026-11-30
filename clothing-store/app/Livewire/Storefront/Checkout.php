@@ -11,7 +11,6 @@ use App\Enums\PaymentMethod;
 use App\Models\Area;
 use App\Models\District;
 use App\Services\CartService;
-use App\Services\MetaPixelService;
 use App\Services\PricingService;
 use App\Services\SettingsService;
 use App\Support\PhoneNormalizer;

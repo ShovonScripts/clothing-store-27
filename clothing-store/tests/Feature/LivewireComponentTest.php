@@ -8,11 +8,25 @@ use App\Livewire\Storefront\ProductFilters;
 use App\Livewire\Storefront\ProductGallery;
 use App\Livewire\Storefront\VariantPicker;
 use App\Models\Product;
+use Database\Seeders\CategorySeeder;
+use Database\Seeders\ColorSeeder;
+use Database\Seeders\SizeChartSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class LivewireComponentTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(CategorySeeder::class);
+        $this->seed(ColorSeeder::class);
+        $this->seed(SizeChartSeeder::class);
+    }
+
     public function test_variant_picker_can_mount(): void
     {
         $product = Product::factory()->create();

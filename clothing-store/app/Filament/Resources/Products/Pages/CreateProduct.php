@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
-use App\Models\Color;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Filament\Resources\Pages\CreateRecord;
@@ -34,7 +33,7 @@ class CreateProduct extends CreateRecord
                 ]);
             }
 
-            $combination = $variantData['color_id'] . ':' . $variantData['size'];
+            $combination = $variantData['color_id'].':'.$variantData['size'];
             if (isset($combinations[$combination])) {
                 throw ValidationException::withMessages([
                     'data.variants' => __('Each size and color combination can only be added once.'),
@@ -90,14 +89,14 @@ class CreateProduct extends CreateRecord
     private function generateVariantSku(Product $product, array $variantData): string
     {
         $productCode = Str::upper(Str::slug($product->sku ?: $product->slug));
-        $productCode = $productCode !== '' ? $productCode : 'PRODUCT-' . $product->getKey();
+        $productCode = $productCode !== '' ? $productCode : 'PRODUCT-'.$product->getKey();
         $sizeCode = Str::upper(Str::slug((string) $variantData['size']));
-        $baseSku = $productCode . '-C' . $variantData['color_id'] . '-' . $sizeCode;
+        $baseSku = $productCode.'-C'.$variantData['color_id'].'-'.$sizeCode;
         $sku = $baseSku;
         $suffix = 2;
 
         while (ProductVariant::query()->where('sku', $sku)->exists()) {
-            $sku = $baseSku . '-' . $suffix++;
+            $sku = $baseSku.'-'.$suffix++;
         }
 
         return $sku;

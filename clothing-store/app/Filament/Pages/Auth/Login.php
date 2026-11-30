@@ -66,7 +66,7 @@ class Login extends BaseLogin
     }
 
     #[Unexposed]
-    public function getHeading(): string | Htmlable | null
+    public function getHeading(): string|Htmlable|null
     {
         if (filled($this->userUndertakingMultiFactorAuthentication)) {
             return __('filament-panels::auth/pages/login.multi_factor.heading');
@@ -76,7 +76,7 @@ class Login extends BaseLogin
     }
 
     #[Unexposed]
-    public function getSubheading(): string | Htmlable | null
+    public function getSubheading(): string|Htmlable|null
     {
         if (filled($this->userUndertakingMultiFactorAuthentication)) {
             return __('filament-panels::auth/pages/login.multi_factor.subheading');
@@ -86,7 +86,7 @@ class Login extends BaseLogin
     }
 
     #[Unexposed]
-    public function getTitle(): string | Htmlable
+    public function getTitle(): string|Htmlable
     {
         return __('Admin Login - :brand', ['brand' => $this->getConfiguredBrandName()]);
     }
@@ -105,7 +105,7 @@ class Login extends BaseLogin
         ];
     }
 
-    public function getFormActionsAlignment(): string | Alignment
+    public function getFormActionsAlignment(): string|Alignment
     {
         return Alignment::Center;
     }

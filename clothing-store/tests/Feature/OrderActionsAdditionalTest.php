@@ -101,7 +101,7 @@ class OrderActionsAdditionalTest extends TestCase
 
         app(SettingsService::class)->getAll();
 
-// Create test users
+        // Create test users
         $this->owner = User::factory()->create()->assignRole('owner');
         $this->manager = User::factory()->create()->assignRole('manager');
         $this->staff = User::factory()->create()->assignRole('staff');
@@ -335,14 +335,14 @@ class OrderActionsAdditionalTest extends TestCase
         $invoiceMiddleware = $invoiceRoute->gatherMiddleware();
         $packingSlipMiddleware = $packingSlipRoute->gatherMiddleware();
 
-        $this->assertContains('role:owner|manager|staff', $invoiceMiddleware);
-        $this->assertContains('role:owner|manager|staff', $packingSlipMiddleware);
+        $this->assertContains('role:admin', $invoiceMiddleware);
+        $this->assertContains('role:admin', $packingSlipMiddleware);
 
         // Note: Full role-based access control test requires Spatie middleware fix in test environment
-        // The routes are protected by 'role:owner|manager|staff' middleware
+        // The routes are protected by 'role:admin' middleware
     }
 
-#[Test]
+    #[Test]
     public function users_resource_access_control(): void
     {
         // Owner should have access to users resource (Filament admin)
@@ -411,4 +411,3 @@ class OrderActionsAdditionalTest extends TestCase
         $this->assertEquals(OrderStatus::Confirmed, $order->fresh()->status);
     }
 }
-

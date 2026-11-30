@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Widgets;
 
-use App\Enums\PaymentStatus;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
@@ -54,7 +54,7 @@ class StatsOverview extends BaseWidget
                     'tableFilters' => ['status' => ['values' => [OrderStatus::Confirmed->value]]],
                 ])),
 
-            Stat::make('Collected Revenue', "\u{09F3} " . number_format($collectedRevenue / 100, 2))
+            Stat::make('Collected Revenue', "\u{09F3} ".number_format($collectedRevenue / 100, 2))
                 ->description('Payments marked as collected')
                 ->descriptionIcon('heroicon-m-currency-bangladeshi')
                 ->color('success'),

@@ -22,7 +22,7 @@ class ProductResourceTest extends TestCase
 {
     use RefreshDatabase;
 
-protected function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
@@ -138,4 +138,3 @@ protected function setUp(): void
         $this->assertEquals(3, $product->variants()->count());
     }
 }
-

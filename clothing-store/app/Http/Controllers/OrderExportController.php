@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
-use Illuminate\Support\Facades\URL;
 use League\Csv\Writer;
 
 class OrderExportController extends Controller

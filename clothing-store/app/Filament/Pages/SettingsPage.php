@@ -30,7 +30,7 @@ class SettingsPage extends Page implements HasForms
 
     protected static ?string $navigationLabel = 'Settings';
 
-    protected static string | \UnitEnum | null $navigationGroup = NavigationGroup::Settings;
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Settings;
 
     protected static ?string $title = 'Settings';
 
@@ -277,5 +277,4 @@ class SettingsPage extends Page implements HasForms
             ->success()
             ->send();
     }
-
 }

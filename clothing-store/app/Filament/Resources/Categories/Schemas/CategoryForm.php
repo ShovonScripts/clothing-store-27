@@ -39,8 +39,8 @@ class CategoryForm
                             ->preload()
                             ->helperText(__('No selection means this is a parent category. Choose a parent to make this a child.'))
                             ->getOptionLabelFromRecordUsing(fn (Category $record) => ($record->parent
-                                ? $record->parent->getDisplayNameAttribute() . ' / '
-                                : '') . $record->getDisplayNameAttribute()),
+                                ? $record->parent->getDisplayNameAttribute().' / '
+                                : '').$record->getDisplayNameAttribute()),
                         TextInput::make('name')
                             ->label(__('Name (English)'))
                             ->required()

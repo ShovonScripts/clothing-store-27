@@ -105,13 +105,53 @@ class RolePermissionSeeder extends Seeder
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
 
-        // Create single admin role with all permissions
-        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        $admin->syncPermissions(Permission::all());
+        // Owner - full access to everything
+        $owner = Role::firstOrCreate(['name' => 'owner', 'guard_name' => 'web']);
+        $owner->syncPermissions(Permission::all());
 
-        // Remove old roles if they exist
-        Role::whereIn('name', ['owner', 'manager', 'staff'])->delete();
+        // Manager - everything except user/role management
+        $managerPermissions = Permission::whereNotIn('name', [
+            'manage_users',
+            'manage_roles',
+            'view_roles',
+        ])->get();
+        $manager = Role::firstOrCreate(['name' => 'manager', 'guard_name' => 'web']);
+        $manager->syncPermissions($managerPermissions);
 
-        $this->command?->info('Admin role with all permissions seeded.');
+        // Staff - limited to orders, products, customers (view/edit but not delete/manage settings)
+        $staffPermissions = Permission::whereIn('name', [
+            'view_dashboard',
+            'view_orders',
+            'view_order_details',
+            'change_order_status',
+            'manage_order_courier',
+            'mark_cod_collected',
+            'print_invoices',
+            'print_packing_slips',
+            'view_products',
+            'edit_products',
+            'manage_product_stock',
+            'view_categories',
+            'view_colors',
+            'view_size_charts',
+            'view_banners',
+            'view_pages',
+            'view_customers',
+            'manage_customers',
+            'blacklist_customers',
+            'view_coupons',
+            'view_settings',
+            'view_delivery_zones',
+            'view_districts',
+            'view_reports',
+            'view_activity_log',
+        ])->get();
+        $staff = Role::firstOrCreate(['name' => 'staff', 'guard_name' => 'web']);
+        $staff->syncPermissions($staffPermissions);
+
+        // Remove old admin role if it exists
+        Role::where('name', 'admin')->delete();
+
+        $this->command?->info('Owner, Manager, and Staff roles with permissions seeded.');
     }
 }

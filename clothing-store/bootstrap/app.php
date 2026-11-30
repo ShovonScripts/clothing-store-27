@@ -1,10 +1,17 @@
 <?php
 
+use App\Http\Middleware\AdminIdleTimeout;
 use App\Http\Middleware\CaptureUtmParameters;
 use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,17 +19,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-->withMiddleware(function (Middleware $middleware) {
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
-        $middleware->web(append: \App\Http\Middleware\CaptureUtmParameters::class);
-        $middleware->web(prepend: \Illuminate\Cookie\Middleware\EncryptCookies::class);
-        $middleware->web(prepend: \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class);
-        $middleware->web(append: \Illuminate\Session\Middleware\StartSession::class);
-        $middleware->web(append: \Illuminate\View\Middleware\ShareErrorsFromSession::class);
-        $middleware->web(append: \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class);
-        $middleware->web(append: \Illuminate\Routing\Middleware\SubstituteBindings::class);
+    ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(SecurityHeaders::class);
+        $middleware->web(append: CaptureUtmParameters::class);
+        $middleware->web(prepend: EncryptCookies::class);
+        $middleware->web(prepend: AddQueuedCookiesToResponse::class);
+        $middleware->web(append: StartSession::class);
+        $middleware->web(append: ShareErrorsFromSession::class);
+        $middleware->web(append: VerifyCsrfToken::class);
+        $middleware->web(append: SubstituteBindings::class);
         $middleware->alias([
-            'admin.idle-timeout' => \App\Http\Middleware\AdminIdleTimeout::class,
+            'admin.idle-timeout' => AdminIdleTimeout::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

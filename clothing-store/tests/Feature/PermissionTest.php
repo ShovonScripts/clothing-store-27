@@ -6,12 +6,15 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class PermissionTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected User $owner;
 
     protected function setUp(): void

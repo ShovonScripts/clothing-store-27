@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Categories\Tables;
 
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\ToggleColumn;
+use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Filament\Forms\Components\TextInput;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
@@ -36,7 +36,7 @@ class CategoriesTable
                     ->sortable()
                     ->weight('medium')
                     ->getStateUsing(fn ($record) => $record->parent_id
-                        ? '├─ ' . $record->name
+                        ? '├─ '.$record->name
                         : $record->name),
                 TextColumn::make('parent.name')
                     ->label(__('Parent Category'))

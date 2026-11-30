@@ -51,8 +51,8 @@ class ProductForm
                                             ->preload()
                                             ->required()
                                             ->getOptionLabelFromRecordUsing(fn ($record) => ($record->parent
-                                                ? $record->parent->getDisplayNameAttribute() . ' / '
-                                                : '') . $record->getDisplayNameAttribute()),
+                                                ? $record->parent->getDisplayNameAttribute().' / '
+                                                : '').$record->getDisplayNameAttribute()),
                                         TextInput::make('name')
                                             ->label(__('Name (English)'))
                                             ->required()
@@ -202,7 +202,7 @@ class ProductForm
                                             ->addActionLabel(__('Add Variant'))
                                             ->reorderable()
                                             ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => trim(($state['size'] ?? '') . ' / ' . (filled($state['color_id'] ?? null)
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['size'] ?? '').' / '.(filled($state['color_id'] ?? null)
                                                 ? Color::find($state['color_id'])?->getDisplayNameAttribute()
                                                 : ''))
                                             )

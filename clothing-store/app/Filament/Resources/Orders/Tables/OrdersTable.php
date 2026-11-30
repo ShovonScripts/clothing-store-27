@@ -61,7 +61,7 @@ class OrdersTable
                 TextColumn::make('status')
                     ->label(__('Status'))
                     ->badge()
-->colors([
+                    ->colors([
                         'warning' => OrderStatus::Pending,
                         'info' => OrderStatus::Confirmed,
                         'primary' => OrderStatus::Processing,
@@ -193,6 +193,7 @@ class OrdersTable
                         ->action(function (Collection $records) {
                             $ids = $records->pluck('id')->implode(',');
                             $url = URL::signedRoute('orders.export.csv', ['ids' => $ids]);
+
                             return redirect($url);
                         })
                         ->deselectRecordsAfterCompletion(),

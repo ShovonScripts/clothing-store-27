@@ -9,6 +9,8 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Order;
+use Database\Seeders\AreaSeeder;
+use Database\Seeders\DistrictSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -20,6 +22,9 @@ class CustomerCreationTest extends TestCase
     #[Test]
     public function customer_created_in_setup(): void
     {
+        $this->seed(DistrictSeeder::class);
+        $this->seed(AreaSeeder::class);
+
         $customer = Customer::firstOrCreate(
             ['phone' => '01712345678'],
             [

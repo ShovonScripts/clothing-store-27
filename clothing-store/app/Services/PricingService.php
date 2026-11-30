@@ -6,7 +6,9 @@ namespace App\Services;
 
 use App\Data\CartLineData;
 use App\Enums\PaymentMethod;
+use App\Models\Area;
 use App\Models\Coupon;
+use App\Models\District;
 use App\Models\ProductVariant;
 
 class PricingService
@@ -73,8 +75,8 @@ class PricingService
             $subtotal
         );
 
-        $district = \App\Models\District::whereKey($districtId)->where('is_active', true)->exists();
-        $area = \App\Models\Area::whereKey($areaId)
+        $district = District::whereKey($districtId)->where('is_active', true)->exists();
+        $area = Area::whereKey($areaId)
             ->where('district_id', $districtId)
             ->where('is_active', true)
             ->exists();

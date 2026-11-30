@@ -22,6 +22,8 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\User;
+use Database\Seeders\AreaSeeder;
+use Database\Seeders\DistrictSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -41,13 +43,13 @@ class OrderActionsTest extends TestCase
 
     protected Order $bkashOrder;
 
-protected function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(RolePermissionSeeder::class);
-        $this->seed(\Database\Seeders\DistrictSeeder::class);
-        $this->seed(\Database\Seeders\AreaSeeder::class);
+        $this->seed(DistrictSeeder::class);
+        $this->seed(AreaSeeder::class);
 
         // Ensure a customer exists for order factory
         $this->customer = Customer::firstOrCreate(
@@ -542,4 +544,3 @@ protected function setUp(): void
         app(MarkCodCollectedAction::class)->execute($deliveredPaidCodOrder, $this->owner);
     }
 }
-

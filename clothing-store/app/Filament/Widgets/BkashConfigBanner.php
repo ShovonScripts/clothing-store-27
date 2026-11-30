@@ -11,7 +11,7 @@ class BkashConfigBanner extends Widget
 {
     protected string $view = 'filament.widgets.bkash-config-banner';
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected static ?int $sort = 1;
 

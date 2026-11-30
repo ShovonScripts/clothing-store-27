@@ -8,12 +8,22 @@ use App\Actions\PlaceOrderAction;
 use App\Data\CartLineData;
 use App\Data\CheckoutData;
 use App\Models\Area;
+use App\Models\Category;
+use App\Models\Color;
 use App\Models\District;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\User;
+use App\Models\SizeChart;
+use App\Services\PricingService;
+use Database\Seeders\CategorySeeder;
+use Database\Seeders\ColorSeeder;
+use Database\Seeders\DeliveryZoneSeeder;
+use Database\Seeders\DistrictSeeder;
+use Database\Seeders\PageSeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\SettingsSeeder;
+use Database\Seeders\SizeChartSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -25,19 +35,19 @@ class StockRaceTest extends TestCase
     public function concurrent_orders_for_same_variant_only_one_succeeds(): void
     {
         // Seed minimal data
-        $this->seed(\Database\Seeders\SettingsSeeder::class);
-        $this->seed(\Database\Seeders\PageSeeder::class);
-        $this->seed(\Database\Seeders\DistrictSeeder::class);
-        $this->seed(\Database\Seeders\DeliveryZoneSeeder::class);
-        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $this->seed(\Database\Seeders\CategorySeeder::class);
-        $this->seed(\Database\Seeders\ColorSeeder::class);
-        $this->seed(\Database\Seeders\SizeChartSeeder::class);
+        $this->seed(SettingsSeeder::class);
+        $this->seed(PageSeeder::class);
+        $this->seed(DistrictSeeder::class);
+        $this->seed(DeliveryZoneSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
+        $this->seed(CategorySeeder::class);
+        $this->seed(ColorSeeder::class);
+        $this->seed(SizeChartSeeder::class);
 
         // Create a product with stock = 1
-        $category = \App\Models\Category::where('is_active', true)->whereNull('parent_id')->first();
-        $color = \App\Models\Color::where('is_active', true)->first();
-        $sizeChart = \App\Models\SizeChart::where('is_active', true)->first();
+        $category = Category::where('is_active', true)->whereNull('parent_id')->first();
+        $color = Color::where('is_active', true)->first();
+        $sizeChart = SizeChart::where('is_active', true)->first();
 
         $product = Product::factory()->create([
             'category_id' => $category->id,
@@ -59,15 +69,15 @@ class StockRaceTest extends TestCase
         if (! $area) {
             $area = Area::create([
                 'district_id' => $district->id,
-                'name' => $district->name . ' Sadar',
-                'name_bn' => $district->name_bn . ' সদর',
+                'name' => $district->name.' Sadar',
+                'name_bn' => $district->name_bn.' সদর',
                 'is_active' => true,
             ]);
         }
 
         $lines = collect([new CartLineData(variantId: $variant->id, qty: 1)]);
 
-        $pricing = app(\App\Services\PricingService::class)->calculate(
+        $pricing = app(PricingService::class)->calculate(
             $district->id,
             $area->id,
             '',
@@ -135,7 +145,7 @@ class StockRaceTest extends TestCase
         $this->assertEquals(0, $variant->stock, 'Stock should be 0 after one order, never negative');
 
         // Verify the failed order has appropriate error
-        $failedResult = array_filter($results, fn ($r) => !($r['success'] ?? false));
+        $failedResult = array_filter($results, fn ($r) => ! ($r['success'] ?? false));
         $this->assertCount(1, $failedResult);
         $failed = array_values($failedResult)[0];
         $this->assertStringContainsString('stock', strtolower($failed['error'] ?? ''));
@@ -144,18 +154,18 @@ class StockRaceTest extends TestCase
     #[Test]
     public function stock_never_goes_negative_under_concurrent_access(): void
     {
-        $this->seed(\Database\Seeders\SettingsSeeder::class);
-        $this->seed(\Database\Seeders\PageSeeder::class);
-        $this->seed(\Database\Seeders\DistrictSeeder::class);
-        $this->seed(\Database\Seeders\DeliveryZoneSeeder::class);
-        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $this->seed(\Database\Seeders\CategorySeeder::class);
-        $this->seed(\Database\Seeders\ColorSeeder::class);
-        $this->seed(\Database\Seeders\SizeChartSeeder::class);
+        $this->seed(SettingsSeeder::class);
+        $this->seed(PageSeeder::class);
+        $this->seed(DistrictSeeder::class);
+        $this->seed(DeliveryZoneSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
+        $this->seed(CategorySeeder::class);
+        $this->seed(ColorSeeder::class);
+        $this->seed(SizeChartSeeder::class);
 
-        $category = \App\Models\Category::where('is_active', true)->whereNull('parent_id')->first();
-        $color = \App\Models\Color::where('is_active', true)->first();
-        $sizeChart = \App\Models\SizeChart::where('is_active', true)->first();
+        $category = Category::where('is_active', true)->whereNull('parent_id')->first();
+        $color = Color::where('is_active', true)->first();
+        $sizeChart = SizeChart::where('is_active', true)->first();
 
         $product = Product::factory()->create([
             'category_id' => $category->id,
@@ -177,15 +187,15 @@ class StockRaceTest extends TestCase
         if (! $area) {
             $area = Area::create([
                 'district_id' => $district->id,
-                'name' => $district->name . ' Sadar',
-                'name_bn' => $district->name_bn . ' সদর',
+                'name' => $district->name.' Sadar',
+                'name_bn' => $district->name_bn.' সদর',
                 'is_active' => true,
             ]);
         }
 
         $lines = collect([new CartLineData(variantId: $variant->id, qty: 1)]);
 
-        $pricing = app(\App\Services\PricingService::class)->calculate(
+        $pricing = app(PricingService::class)->calculate(
             $district->id,
             $area->id,
             '',

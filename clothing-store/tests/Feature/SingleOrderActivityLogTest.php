@@ -89,7 +89,7 @@ class SingleOrderActivityLogTest extends TestCase
     #[Test]
     public function single_cod_order_creates_exactly_one_activity_log_and_one_notification_per_admin(): void
     {
-$owner = User::factory()->create()->assignRole('owner');
+        $owner = User::factory()->create()->assignRole('owner');
         $manager = User::factory()->create()->assignRole('manager');
         $staff = User::factory()->create()->assignRole('staff');
 
@@ -146,7 +146,7 @@ $owner = User::factory()->create()->assignRole('owner');
     #[Test]
     public function single_bkash_order_creates_exactly_one_activity_log_and_one_notification_per_admin(): void
     {
-$owner = User::factory()->create()->assignRole('owner');
+        $owner = User::factory()->create()->assignRole('owner');
         $manager = User::factory()->create()->assignRole('manager');
         $staff = User::factory()->create()->assignRole('staff');
 
@@ -197,4 +197,3 @@ $owner = User::factory()->create()->assignRole('owner');
         }
     }
 }
-

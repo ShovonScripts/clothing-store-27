@@ -106,6 +106,7 @@ class SettingsService
         if (empty($number)) {
             return false;
         }
+
         // Must be valid BD mobile: 01[3-9]XXXXXXXX (11 digits starting with 013-019) or 01[0-9]XXXXXXXX for all operators
         return preg_match('/^01[3-9]\d{8}$/', $number) === 1 || preg_match('/^01[0-2]\d{8}$/', $number) === 1;
     }
