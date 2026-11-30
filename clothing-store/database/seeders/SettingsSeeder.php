@@ -13,7 +13,7 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $settings = [
-            ['key' => 'store_name', 'value' => '{BRAND}', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_name', 'value' => 'StyleHub', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_phone', 'value' => '01XXXXXXXXX', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_email', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_website', 'value' => '', 'type' => 'string', 'group' => 'store'],

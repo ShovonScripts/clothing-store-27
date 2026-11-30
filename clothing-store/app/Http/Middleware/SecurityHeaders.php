@@ -26,10 +26,10 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set('X-XSS-Protection', '1; mode=block');
 
-        // CSP in report-only mode (allow Meta Pixel/GA domains)
+        // CSP - allow inline scripts/styles for Livewire/Alpine and eval for Alpine expressions
         $csp = "default-src 'self'; ".
-               "script-src 'self' https://connect.facebook.net https://www.googletagmanager.com; ".
-               "style-src 'self' https://fonts.googleapis.com; ".
+               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://www.googletagmanager.com; ".
+               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; ".
                "font-src 'self' https://fonts.gstatic.com data:; ".
                "img-src 'self' data: https:; ".
                "connect-src 'self' https://connect.facebook.net https://www.google-analytics.com; ".
