@@ -19,7 +19,9 @@ class CategoryController extends Controller
 
     public function categories(): View
     {
-        $categories = Category::where('is_active', true)
+        $categories = Category::query()
+            ->active()
+            ->root()
             ->with('activeChildren')
             ->orderBy('sort_order')
             ->get();

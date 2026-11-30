@@ -3,7 +3,7 @@
 @section('title', $product->getDisplayNameAttribute() . ' - ' . settings('store_name', config('store.name')))
 
 @section('content')
-<div class="min-h-screen bg-gray-50">
+<div class="product-page">
 
     @php
         $jsonLd = [
@@ -42,8 +42,8 @@
         {{ json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}
     </script>
 
-    <div class="container mx-auto px-4 py-8">
-        <nav class="mb-6" aria-label="Breadcrumb">
+    <div class="product-page__inner">
+        <nav class="shop-breadcrumbs product-page__breadcrumbs" aria-label="{{ __('Breadcrumb') }}">
             <ol class="flex items-center gap-2 text-sm text-gray-600">
                 <li><a href="{{ route('home') }}" class="hover:text-primary">{{ __('Home') }}</a></li>
                 <li class="flex items-center gap-2"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></li>
@@ -57,17 +57,19 @@
             </ol>
         </nav>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div class="lg:sticky lg:top-24 lg:self-start">
+        <div class="product-page__hero">
+            <div class="product-page__gallery">
                 @livewire('storefront.product-gallery', ['product' => $product], key('product-gallery-' . $product->id))
             </div>
 
-            <div>
-                <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">{{ $product->category?->getDisplayNameAttribute() }}</p>
-                <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ $product->getDisplayNameAttribute() }}</h1>
+            <div class="product-page__summary">
+                @if($product->category)
+                    <a class="product-page__category" href="{{ route('shop', ['category' => $product->category->slug]) }}">{{ $product->category->displayName() }}</a>
+                @endif
+                <h1>{{ $product->getDisplayNameAttribute() }}</h1>
 
                 <div class="flex items-center gap-4 mb-4">
-                    <span class="text-2xl font-bold text-gray-900">{{ number_format($product->price / 100, 2) }} {{ config('store.currency', 'BDT') }}</span>
+                    <span class="product-page__price">{{ number_format($product->price / 100, 2) }} {{ config('store.currency', 'BDT') }}</span>
                     @if($product->compare_at_price && $product->price < $product->compare_at_price)
                         <span class="text-xl text-gray-500 line-through">{{ number_format($product->compare_at_price / 100, 2) }} {{ config('store.currency', 'BDT') }}</span>
                         <span class="bg-red-50 text-red-600 text-sm font-medium px-2 py-1 rounded">
@@ -77,35 +79,14 @@
                 </div>
 
                 @if($product->short_description)
-                    <div class="text-gray-600 mb-6">{{ $product->short_description }}</div>
+                    <div class="product-page__short-description">{{ $product->short_description }}</div>
                 @endif
 
                 @livewire('storefront.variant-picker', ['product' => $product], key('variant-picker-' . $product->id))
 
-                <div class="border-t border-gray-200 pt-6 mt-6 space-y-4">
-                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                        <svg class="w-5 h-5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
-                        <div>
-                            <p class="font-medium text-gray-900">{{ __('Delivery Information') }}</p>
-                            <p class="text-sm text-gray-600">{{ __('Order by 2 PM for same-day dispatch in Dhaka. 2-3 days nationwide.') }}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                        <svg class="w-5 h-5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
-                        <div>
-                            <p class="font-medium text-gray-900">{{ __('Easy Returns') }}</p>
-                            <p class="text-sm text-gray-600">{{ __('7-day hassle-free returns and exchanges. Items must be unworn with tags.') }}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                        <svg class="w-5 h-5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
-                        <div>
-                            <p class="font-medium text-gray-900">{{ __('Cash on Delivery') }}</p>
-                            <p class="text-sm text-gray-600">{{ __('Pay when you receive your order. Available everywhere in Bangladesh.') }}</p>
-                        </div>
-                    </div>
+                <div class="product-page__help-links" aria-label="{{ __('Helpful information') }}">
+                    <a href="{{ route('pages.show', 'delivery-info') }}"><span aria-hidden="true">↗</span>{{ __('Delivery information') }}</a>
+                    <a href="{{ route('pages.show', 'size-guide') }}"><span aria-hidden="true">↗</span>{{ __('Size guide') }}</a>
                 </div>
 
                 <div class="mt-6">
