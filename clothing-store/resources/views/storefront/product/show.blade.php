@@ -237,7 +237,7 @@
         @endif
     </div>
 
-    @livewireLazy('storefront.cart-drawer')
+    @livewire('storefront.cart-drawer')
 </div>
 @endsection
 

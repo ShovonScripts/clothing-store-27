@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Livewire\Storefront;
 
 use App\Models\Category;
+use App\Models\Color;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Url;
@@ -16,7 +18,7 @@ class Shop extends Component
 {
     use WithPagination;
 
-    #[Url(history: true)]
+    #[Url(as: 'category', history: true)]
     public string $categorySlug = '';
 
     #[Url(history: true)]
@@ -61,9 +63,28 @@ class Shop extends Component
         $this->resetPage();
     }
 
+    public function updatingPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedPerPage(): void
+    {
+        if (! in_array($this->perPage, [12, 24, 48], true)) {
+            $this->perPage = 12;
+        }
+    }
+
     public function updatingSort(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedSort(): void
+    {
+        if (! in_array($this->sort, ['newest', 'oldest', 'price_asc', 'price_desc', 'popular'], true)) {
+            $this->sort = 'newest';
+        }
     }
 
     public function updatedCategorySlug(string $value): void
@@ -73,6 +94,7 @@ class Shop extends Component
 
     public function clearFilters(): void
     {
+        $this->categorySlug = '';
         $this->sizes = [];
         $this->colors = [];
         $this->priceMin = 0;
@@ -83,7 +105,28 @@ class Shop extends Component
 
     public function hasActiveFilters(): bool
     {
-        return ! empty($this->sizes) || ! empty($this->colors) || $this->priceMin > 0 || $this->priceMax > 0;
+        return $this->categorySlug !== '' || ! empty($this->sizes) || ! empty($this->colors) || $this->priceMin > 0 || $this->priceMax > 0;
+    }
+
+    public function getFilterCategoriesProperty(): Collection
+    {
+        return Category::where('is_active', true)
+            ->whereNull('parent_id')
+            ->with('activeChildren')
+            ->orderBy('sort_order')
+            ->get();
+    }
+
+    public function getFilterColorsProperty(): Collection
+    {
+        return Color::where('is_active', true)->orderBy('sort_order')->get();
+    }
+
+    public function getActiveCategoryProperty(): ?Category
+    {
+        return $this->categorySlug === ''
+            ? null
+            : Category::where('is_active', true)->where('slug', $this->categorySlug)->first();
     }
 
     public function getProductsProperty(): LengthAwarePaginator
@@ -92,12 +135,16 @@ class Shop extends Component
             ->where('is_active', true)
             ->with(['category', 'variants.color', 'media'])
             ->when($this->categorySlug, function (Builder $query) {
-                $category = Category::where('slug', $this->categorySlug)->first();
-                if ($category) {
-                    $descendantIds = $category->descendants()->pluck('id')->toArray();
-                    $descendantIds[] = $category->id;
-                    $query->whereIn('category_id', $descendantIds);
+                $category = Category::where('is_active', true)->where('slug', $this->categorySlug)->first();
+                if (! $category) {
+                    $query->whereRaw('1 = 0');
+
+                    return;
                 }
+
+                $descendantIds = $category->descendants()->pluck('id')->toArray();
+                $descendantIds[] = $category->id;
+                $query->whereIn('category_id', $descendantIds);
             })
             ->when($this->sizes, function (Builder $query) {
                 $query->whereHas('variants', function (Builder $q) {
@@ -110,18 +157,22 @@ class Shop extends Component
                 });
             })
             ->when($this->priceMin > 0, function (Builder $query) {
-                $query->where(function (Builder $q) {
-                    $q->where('price', '>=', $this->priceMin)
-                        ->orWhereHas('variants', function (Builder $vq) {
-                            $vq->where('price', '>=', $this->priceMin);
+                $minimumPrice = max(0, $this->priceMin) * 100;
+
+                $query->where(function (Builder $q) use ($minimumPrice) {
+                    $q->where('price', '>=', $minimumPrice)
+                        ->orWhereHas('variants', function (Builder $vq) use ($minimumPrice) {
+                            $vq->where('is_active', true)->where('price', '>=', $minimumPrice);
                         });
                 });
             })
             ->when($this->priceMax > 0, function (Builder $query) {
-                $query->where(function (Builder $q) {
-                    $q->where('price', '<=', $this->priceMax)
-                        ->orWhereHas('variants', function (Builder $vq) {
-                            $vq->where('price', '<=', $this->priceMax);
+                $maximumPrice = max(0, $this->priceMax) * 100;
+
+                $query->where(function (Builder $q) use ($maximumPrice) {
+                    $q->where('price', '<=', $maximumPrice)
+                        ->orWhereHas('variants', function (Builder $vq) use ($maximumPrice) {
+                            $vq->where('is_active', true)->where('price', '<=', $maximumPrice);
                         });
                 });
             })

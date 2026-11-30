@@ -15,10 +15,11 @@ class Banner extends Model implements HasMedia
 
     protected $fillable = [
         'title',
-        'image_desktop',
-        'image_mobile',
-        'link_url',
-        'position',
+        'subtitle',
+        'button_text',
+        'button_link',
+        'image_path',
+        'placement',
         'sort_order',
         'starts_at',
         'ends_at',
@@ -67,8 +68,8 @@ class Banner extends Model implements HasMedia
             });
     }
 
-    public function scopeByPosition($query, string $position)
+    public function scopeByPlacement($query, string $placement)
     {
-        return $query->where('position', $position);
+        return $query->where('placement', $placement);
     }
 }

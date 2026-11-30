@@ -5,6 +5,6 @@
 @section('content')
 <div class="min-h-screen bg-gray-50">
     @livewire('storefront.shop', ['categorySlug' => $categorySlug ?? ''], key('shop'))
-    @livewireLazy('storefront.cart-drawer')
+    @livewire('storefront.cart-drawer')
 </div>
 @endsection

@@ -5,70 +5,47 @@
 @section('content')
 <div class="min-h-screen bg-gray-50">
 
-    @if($banners->isNotEmpty())
-        <section class="relative" aria-label="{{ __('Hero banner') }}">
-            <div class="relative h-72 md:h-96">
-                @foreach($banners as $banner)
-                    <div class="absolute inset-0" {{ $loop->first ? '' : 'style="display: none"' }}>
-                        @if($banner->image_path)
-                            <img src="{{ asset('storage/' . $banner->image_path) }}"
-                                 alt="{{ $banner->title }}"
-                                 class="w-full h-full object-cover">
-                        @endif
-                        <div class="absolute inset-0 bg-black/40"></div>
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <div class="container mx-auto px-4 text-center text-white">
-                                <h1 class="text-4xl md:text-6xl font-bold mb-4">{{ $banner->title }}</h1>
-                                @if($banner->subtitle)
-                                    <p class="text-xl md:text-2xl mb-6 max-w-2xl mx-auto">{{ $banner->subtitle }}</p>
-                                @endif
-                                @if($banner->button_text && $banner->button_link)
-                                    <a href="{{ $banner->button_link }}" class="inline-flex items-center gap-2 bg-white text-gray-900 px-8 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors">
-                                        {{ $banner->button_text }}
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-            @if($banners->count() > 1)
-                <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                    @foreach($banners as $index => $banner)
-                        <button type="button" class="w-2 h-2 rounded-full transition-all {{ $loop->first ? 'bg-white' : 'bg-white/50' }}" aria-label="{{ __('Slide :number', ['number' => $index + 1]) }}"></button>
+    @if($primaryBanner || $supportBanners->isNotEmpty())
+        <section class="home-banners {{ $supportBanners->isNotEmpty() ? 'home-banners--with-support' : '' }}" aria-label="{{ __('Featured collections') }}">
+            @if($primaryBanner)
+                @include('storefront.partials.home-banner-card', ['banner' => $primaryBanner, 'variant' => 'primary'])
+            @endif
+            @if($supportBanners->isNotEmpty())
+                <div class="home-banners__support {{ $supportBanners->count() === 1 ? 'home-banners__support--single' : '' }}">
+                    @foreach($supportBanners as $banner)
+                        @include('storefront.partials.home-banner-card', ['banner' => $banner, 'variant' => 'support'])
                     @endforeach
                 </div>
             @endif
         </section>
     @endif
-
-    <main class="container mx-auto px-4 py-8">
+    <div class="home-content container mx-auto px-4 py-10 md:py-14">
         @if($categories->isNotEmpty())
-            <section aria-label="{{ __('Shop by Category') }}">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold text-gray-900">{{ __('Shop by Category') }}</h2>
-                    <a href="{{ route('categories') }}" class="text-primary hover:underline text-sm font-medium">{{ __('View All') }}</a>
+            <section class="home-section home-category-section" aria-label="{{ __('Shop by Category') }}">
+                <div class="home-section__heading">
+                    <div>
+                        <p class="home-section__eyebrow">{{ __('Find your fit') }}</p>
+                        <h2>{{ __('Shop by category') }}</h2>
+                    </div>
+                    <a href="{{ route('categories') }}" class="home-section__link">{{ __('Explore all') }}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="home-category-grid">
                     @foreach($categories as $category)
-                        <a href="{{ route('shop', ['category' => $category->slug]) }}" class="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg hover:border-gray-200 transition-all duration-300">
-                            <div class="aspect-square bg-gray-100 relative overflow-hidden">
+                        <a href="{{ route('shop', ['category' => $category->slug]) }}" class="home-category-card group">
+                            <div class="home-category-card__media">
                                 @if($category->image_path)
                                     <img src="{{ asset('storage/' . $category->image_path) }}"
-                                         alt="{{ $category->getDisplayNameAttribute() }}"
-                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                         alt=""
+                                         class="home-category-card__image"
+                                         loading="lazy">
                                 @else
-                                    <div class="w-full h-full flex items-center justify-center">
-                                        <svg class="w-12 h-12 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
-                                        </svg>
-                                    </div>
+                                    <div class="home-category-card__placeholder" aria-hidden="true"></div>
                                 @endif
                             </div>
-                            <div class="p-4 text-center">
-                                <h3 class="font-medium text-gray-900">{{ $category->getDisplayNameAttribute() }}</h3>
-                                <p class="text-sm text-gray-500 mt-1">{{ $category->activeChildren->count() }} {{ __('subcategories') }}</p>
+                            <div class="home-category-card__details">
+                                <h3>{{ $category->getDisplayNameAttribute() }}</h3>
+                                <span>{{ $category->activeChildren->isNotEmpty() ? $category->activeChildren->count() . ' ' . ($category->activeChildren->count() === 1 ? __('subcategory') : __('subcategories')) : __('Explore the collection') }}</span>
+                                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </div>
                         </a>
                     @endforeach
@@ -77,12 +54,12 @@
         @endif
 
         @if($featuredProducts->isNotEmpty())
-            <section aria-label="{{ __('Featured Products') }}" class="mt-16">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold text-gray-900">{{ __('Featured Products') }}</h2>
-                    <a href="{{ route('shop') }}" class="text-primary hover:underline text-sm font-medium">{{ __('View All') }}</a>
+            <section aria-label="{{ __('Featured Products') }}" class="home-section mt-16 md:mt-20">
+                <div class="home-section__heading">
+                    <div><p class="home-section__eyebrow">{{ __('Chosen for you') }}</p><h2>{{ __('Featured favourites') }}</h2></div>
+                    <a href="{{ route('shop') }}" class="home-section__link">{{ __('Shop all') }}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                     @foreach($featuredProducts as $product)
                         @include('storefront.partials.product-card', ['product' => $product])
                     @endforeach
@@ -91,12 +68,12 @@
         @endif
 
         @if($newProducts->isNotEmpty())
-            <section aria-label="{{ __('New Arrivals') }}" class="mt-16">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold text-gray-900">{{ __('New Arrivals') }}</h2>
-                    <a href="{{ route('shop') }}?sort=newest" class="text-primary hover:underline text-sm font-medium">{{ __('View All') }}</a>
+            <section aria-label="{{ __('New Arrivals') }}" class="home-section mt-16 md:mt-20">
+                <div class="home-section__heading">
+                    <div><p class="home-section__eyebrow">{{ __('Just landed') }}</p><h2>{{ __('New arrivals') }}</h2></div>
+                    <a href="{{ route('shop') }}?sort=newest" class="home-section__link">{{ __('Explore new in') }}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                     @foreach($newProducts as $product)
                         @include('storefront.partials.product-card', ['product' => $product])
                     @endforeach
@@ -104,31 +81,28 @@
             </section>
         @endif
 
-        <section class="mt-16 bg-white rounded-2xl border border-gray-100 p-8 md:p-12">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-                <div class="p-4">
-                    <div class="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-xl flex items-center justify-center">
-                        <svg class="w-8 h-8 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l-1.14-1.14-2.83 2.83-1.95-1.95-1.41 1.41L18 16.17l4.44-4.44z"/></svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-900 mb-2">{{ __('Free Delivery') }}</h3>
-                    <p class="text-gray-600 text-sm">{{ __('On orders over ৳2,000') }}</p>
+        @php
+            $paymentMethods = collect([
+                settings('cod_enabled', true) ? __('Cash on delivery') : null,
+                settings('bkash_enabled', true) ? 'bKash' : null,
+            ])->filter()->implode(' / ');
+        @endphp
+        <section class="home-benefits mt-16 md:mt-20" aria-label="{{ __('Shopping with confidence') }}">
+            <div class="home-benefits__grid">
+                <div class="home-benefits__item">
+                    <span class="home-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.5" cy="18.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="18.5" r="1.5" fill="currentColor"/></svg></span>
+                    <div><h3>{{ $freeDeliveryOver > 0 ? __('Free delivery over :amount', ['amount' => moneyShort((int) ceil($freeDeliveryOver / 100))]) : __('Delivery across Bangladesh') }}</h3><p>{{ $freeDeliveryOver > 0 ? __('Delivery charges are shown before you place your order.') : __('Delivery charges are calculated at checkout.') }}</p></div>
                 </div>
-                <div class="p-4">
-                    <div class="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-xl flex items-center justify-center">
-                        <svg class="w-8 h-8 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm-1-16v8.5l6.5 3.5-.75 1.42-6.5-3.5v-9.92z"/></svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-900 mb-2">{{ __('Fast Shipping') }}</h3>
-                    <p class="text-gray-600 text-sm">{{ __('Same-day dispatch in Dhaka') }}</p>
+                <div class="home-benefits__item">
+                    <span class="home-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                    <div><h3>{{ __('Flexible ways to pay') }}</h3><p>{{ $paymentMethods ?: __('Available payment methods are shown at checkout.') }}</p></div>
                 </div>
-                <div class="p-4">
-                    <div class="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-xl flex items-center justify-center">
-                        <svg class="w-8 h-8 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-900 mb-2">{{ __('Secure Payment') }}</h3>
-                    <p class="text-gray-600 text-sm">{{ __('Cash on delivery available') }}</p>
+                <div class="home-benefits__item">
+                    <span class="home-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8m0-5v5h5m4-1v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <div><h3>{{ __('Know where your order is') }}</h3><p><a href="{{ route('track.order') }}">{{ __('Track your order') }}</a> {{ __('with your phone number and order number.') }}</p></div>
                 </div>
-</div>
-        </div>
-    </main>
+            </div>
+        </section>
+    </div>
 </div>
 @endsection

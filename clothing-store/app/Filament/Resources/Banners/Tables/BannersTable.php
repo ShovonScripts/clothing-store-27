@@ -17,13 +17,9 @@ class BannersTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image_desktop')
-                    ->label(__('Desktop'))
-                    ->square()
-                    ->size(60),
-
-                ImageColumn::make('image_mobile')
-                    ->label(__('Mobile'))
+                ImageColumn::make('image_path')
+                    ->label(__('Image'))
+                    ->disk('public')
                     ->square()
                     ->size(60),
 
@@ -34,14 +30,20 @@ class BannersTable
                     ->weight('medium')
                     ->limit(40),
 
-                TextColumn::make('position')
-                    ->label(__('Position'))
+                TextColumn::make('placement')
+                    ->label(__('Homepage slot'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'hero' => 'primary',
-                        'strip' => 'success',
-                        'popup' => 'warning',
+                        'home_primary', 'hero' => 'primary',
+                        'home_support_1', 'home_support_2' => 'success',
                         default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'home_primary' => __('Main banner'),
+                        'home_support_1' => __('Supporting banner 1'),
+                        'home_support_2' => __('Supporting banner 2'),
+                        'hero' => __('Legacy hero'),
+                        default => __(ucfirst($state)),
                     }),
 
                 TextColumn::make('sort_order')
@@ -79,12 +81,13 @@ class BannersTable
             ])
             ->defaultSort('sort_order')
             ->filters([
-                SelectFilter::make('position')
-                    ->label(__('Position'))
+                SelectFilter::make('placement')
+                    ->label(__('Homepage slot'))
                     ->options([
-                        'hero' => __('Hero'),
-                        'strip' => __('Strip'),
-                        'popup' => __('Popup'),
+                        'home_primary' => __('Main banner'),
+                        'home_support_1' => __('Supporting banner 1'),
+                        'home_support_2' => __('Supporting banner 2'),
+                        'hero' => __('Legacy hero'),
                     ]),
                 SelectFilter::make('is_active')
                     ->label(__('Status'))

@@ -123,4 +123,29 @@ class Category extends Model
             ? $this->name_bn
             : $this->name;
     }
+
+    public function getSafeDisplayNameAttribute(): string
+    {
+        $name = $this->getDisplayNameAttribute();
+        if (is_array($name)) {
+            $name = $this->name ?? '';
+        }
+        if (!is_string($name)) {
+            $name = '';
+        }
+        return (string) $name;
+    }
+
+    public function displayName(): string
+    {
+        return $this->getSafeDisplayNameAttribute();
+    }
+
+    public function getDisplayNameArrayAttribute(): array
+    {
+        return [
+            'en' => $this->name ?? '',
+            'bn' => $this->name_bn ?? '',
+        ];
+    }
 }

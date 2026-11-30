@@ -1,58 +1,103 @@
-<div class="min-h-screen bg-gray-50">
-    <div class="container mx-auto px-4 py-8">
-        <div class="flex flex-col lg:flex-row gap-8">
-            <aside class="lg:w-64 flex-shrink-0 hidden lg:block">
-                @livewire('storefront.product-filters', ['categorySlug' => $categorySlug], key('product-filters'))
+<div class="shop-page" x-data="{ filtersOpen: false }" @keydown.escape.window="filtersOpen = false">
+    <div class="shop-container">
+        <nav class="shop-breadcrumbs" aria-label="{{ __('Breadcrumb') }}">
+            <a href="{{ route('home') }}">{{ __('Home') }}</a>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            @if($this->activeCategory)
+                <a href="{{ route('shop') }}">{{ __('Shop') }}</a>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span aria-current="page">{{ $this->activeCategory->displayName() }}</span>
+            @else
+                <span aria-current="page">{{ __('Shop') }}</span>
+            @endif
+        </nav>
+
+        <div class="shop-layout">
+            <aside class="shop-sidebar" aria-label="{{ __('Product filters') }}">
+                @include('storefront.partials.shop-filters', ['filterPrefix' => 'shop-desktop'])
             </aside>
 
-            <main class="flex-1 min-w-0">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900">{{ __('All Products') }}</h1>
-                        <p class="text-gray-600 mt-1">{{ $products->total() }} {{ __('products found') }}</p>
+            <div class="shop-results">
+                <header class="shop-results__header">
+                    <div class="shop-results__title">
+                        <p class="shop-results__eyebrow">{{ __('Find your next favourite') }}</p>
+                        <h1>{{ $this->activeCategory?->displayName() ?? __('Shop all products') }}</h1>
+                        <p class="shop-results__count">{{ number_format($products->total()) }} {{ $products->total() === 1 ? __('product') : __('products') }}</p>
                     </div>
 
-                    <div class="flex items-center gap-4">
-                        <select wire:model="perPage" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
-                            <option value="12">{{ __('12 per page') }}</option>
-                            <option value="24">{{ __('24 per page') }}</option>
-                            <option value="48">{{ __('48 per page') }}</option>
-                        </select>
-
-                        <div class="hidden sm:flex items-center gap-2 border border-gray-300 rounded-lg overflow-hidden">
-                            <button type="button" class="px-4 py-2 bg-white border-r border-gray-300 hover:bg-gray-50" wire:click="$dispatch('set-view', 'grid')" aria-label="{{ __('Grid view') }}">
-                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                            </button>
-                            <button type="button" class="px-4 py-2 bg-white hover:bg-gray-50" wire:click="$dispatch('set-view', 'list')" aria-label="{{ __('List view') }}">
-                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                            </button>
-                        </div>
+                    <div class="shop-toolbar">
+                        <button type="button" class="shop-toolbar__filter" aria-controls="shop-mobile-filters" :aria-expanded="filtersOpen" @click="filtersOpen = true">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                            {{ __('Filters') }}
+                            @if($this->hasActiveFilters())<span class="shop-toolbar__filter-count">{{ count($sizes) + count($colors) + (int) ($priceMin > 0) + (int) ($priceMax > 0) + (int) ($categorySlug !== '') }}</span>@endif
+                        </button>
+                        <label class="shop-toolbar__control">
+                            <span>{{ __('Sort') }}</span>
+                            <select wire:model.live="sort" aria-label="{{ __('Sort products') }}">
+                                <option value="newest">{{ __('Newest') }}</option>
+                                <option value="oldest">{{ __('Oldest') }}</option>
+                                <option value="price_asc">{{ __('Price: Low to High') }}</option>
+                                <option value="price_desc">{{ __('Price: High to Low') }}</option>
+                                <option value="popular">{{ __('Most Popular') }}</option>
+                            </select>
+                        </label>
+                        <label class="shop-toolbar__control shop-toolbar__per-page">
+                            <span>{{ __('Show') }}</span>
+                            <select wire:model.live="perPage" aria-label="{{ __('Products per page') }}">
+                                <option value="12">12</option>
+                                <option value="24">24</option>
+                                <option value="48">48</option>
+                            </select>
+                        </label>
                     </div>
-                </div>
+                </header>
+
+                @if($this->hasActiveFilters())
+                    <div class="shop-active-filters">
+                        <span>{{ __('Filters applied') }}</span>
+                        <button type="button" wire:click="clearFilters">{{ __('Clear all') }}</button>
+                    </div>
+                @endif
+
+                <div class="shop-loading" wire:loading role="status" aria-live="polite">{{ __('Updating products...') }}</div>
 
                 @if($products->isNotEmpty())
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="product-grid">
+                    <div class="shop-product-grid" id="product-grid" wire:loading.class="is-updating">
                         @foreach($products as $product)
-                            @include('storefront.partials.product-card', ['product' => $product])
+                            @include('storefront.partials.product-card', ['product' => $product, 'cardKey' => 'shop-product-'.$product->id])
                         @endforeach
                     </div>
-
-                    <div class="mt-8 flex justify-center">
+                    <div class="shop-pagination">
                         {{ $products->links('vendor.pagination.tailwind') }}
                     </div>
                 @else
-                    <div class="text-center py-16">
-                        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                        </svg>
-                        <h2 class="text-xl font-medium text-gray-900 mb-2">{{ __('No products found') }}</h2>
-                        <p class="text-gray-600 mb-6">{{ __('Try adjusting your filters or browse all categories.') }}</p>
-                        <button wire:click="clearFilters" class="text-primary hover:underline font-medium">{{ __('Clear all filters') }}</button>
-                    </div>
+                    <section class="shop-empty-state" aria-labelledby="shop-empty-title">
+                        <span class="shop-empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m15.5 15.5 5 5M8 10.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                        <h2 id="shop-empty-title">{{ __('No products match these filters') }}</h2>
+                        <p>{{ __('Try changing a filter or clear them to see the full collection.') }}</p>
+                        @if($this->hasActiveFilters())
+                            <button type="button" wire:click="clearFilters" class="shop-empty-state__button">{{ __('Clear filters') }}</button>
+                        @else
+                            <a href="{{ route('categories') }}" class="shop-empty-state__button">{{ __('Browse categories') }}</a>
+                        @endif
+                    </section>
                 @endif
-            </main>
+            </div>
         </div>
     </div>
 
-    @livewireLazy('storefront.cart-drawer')
+    <div id="shop-mobile-filters" class="shop-mobile-filters" x-cloak x-show="filtersOpen" x-transition.opacity @click.self="filtersOpen = false">
+        <section class="shop-mobile-filters__panel" x-trap.inert="filtersOpen" role="dialog" aria-modal="true" aria-labelledby="shop-mobile-filters-title">
+            <header class="shop-mobile-filters__header">
+                <h2 id="shop-mobile-filters-title">{{ __('Filter products') }}</h2>
+                <button type="button" @click="filtersOpen = false" aria-label="{{ __('Close filters') }}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            </header>
+            <div class="shop-mobile-filters__body">
+                @include('storefront.partials.shop-filters', ['filterPrefix' => 'shop-mobile'])
+            </div>
+            <footer class="shop-mobile-filters__footer">
+                <button type="button" @click="filtersOpen = false">{{ __('Show :count products', ['count' => $products->total()]) }}</button>
+            </footer>
+        </section>
+    </div>
 </div>

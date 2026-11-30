@@ -22,45 +22,53 @@ class BannerForm
                     ->schema([
                         TextInput::make('title')
                             ->label(__('Title'))
-                            ->maxLength(255),
-                        FileUpload::make('image_desktop')
-                            ->label(__('Desktop Image'))
+                            ->required()
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                        TextInput::make('subtitle')
+                            ->label(__('Supporting text'))
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                        FileUpload::make('image_path')
+                            ->label(__('Banner Image'))
                             ->image()
+                            ->disk('public')
                             ->directory('banners')
                             ->imagePreviewHeight('150')
                             ->maxSize(5120)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->imageResizeTargetWidth('1920')
-                            ->imageResizeTargetHeight('1080')
+                            ->imageResizeTargetHeight('1200')
                             ->imageResizeMode('cover'),
-                        FileUpload::make('image_mobile')
-                            ->label(__('Mobile Image'))
-                            ->image()
-                            ->directory('banners')
-                            ->imagePreviewHeight('150')
-                            ->maxSize(5120)
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->imageResizeTargetWidth('640')
-                            ->imageResizeTargetHeight('1136')
-                            ->imageResizeMode('cover'),
-                        TextInput::make('link_url')
-                            ->label(__('Link URL'))
-                            ->url()
-                            ->placeholder('https://example.com'),
+                        TextInput::make('button_text')
+                            ->label(__('Call to action'))
+                            ->maxLength(80)
+                            ->placeholder(__('Shop the collection')),
+                        TextInput::make('button_link')
+                            ->label(__('Destination URL'))
+                            ->maxLength(255)
+                            ->placeholder('/shop')
+                            ->helperText(__('Use a store path such as /shop or a full external URL.')),
                     ])->columns(2),
 
                 Section::make(__('Display Settings'))
                     ->schema([
-                        Select::make('position')
-                            ->label(__('Position'))
+                        Select::make('placement')
+                            ->label(__('Homepage slot'))
                             ->options([
-                                'hero' => __('Hero'),
-                                'strip' => __('Strip'),
-                                'popup' => __('Popup'),
+                                'home_primary' => __('Homepage — Main banner'),
+                                'home_support_1' => __('Homepage — Supporting banner 1'),
+                                'home_support_2' => __('Homepage — Supporting banner 2'),
+                                'hero' => __('Legacy hero (shown as main if no main banner is set)'),
                             ])
                             ->required()
-                            ->default('hero')
-                            ->native(false),
+                            ->unique(
+                                ignoreRecord: true,
+                                modifyRuleUsing: fn ($rule) => $rule->whereIn('placement', ['home_primary', 'home_support_1', 'home_support_2']),
+                            )
+                            ->default('home_primary')
+                            ->native(false)
+                            ->helperText(__('Use one record per homepage slot. Supporting banners are shown in the two smaller cards.')),
                         TextInput::make('sort_order')
                             ->label(__('Sort Order'))
                             ->required()

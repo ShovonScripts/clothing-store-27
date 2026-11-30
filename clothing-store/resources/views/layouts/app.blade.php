@@ -43,7 +43,7 @@
         $canonicalUrl = $seo['canonical_url'];
         $robots = $seo['robots'];
 
-        $livewireRoutes = ['shop', 'product.show', 'cart.page', 'checkout', 'order.success', 'track.order'];
+        $livewireRoutes = ['shop', 'product.show', 'cart.page', 'checkout', 'order.success', 'track.order', 'categories', 'search', 'pages.show'];
         $needsLivewire = in_array($routeName, $livewireRoutes, true);
         $metaPixel = app(\App\Services\MetaPixelService::class);
     @endphp
@@ -136,10 +136,16 @@
 
     <script>
         document.addEventListener('cart-count-changed', function (event) {
-            var badge = document.getElementById('cart-count');
-            if (badge && event.detail && typeof event.detail.count !== 'undefined') {
-                badge.textContent = event.detail.count;
-                badge.classList.toggle('hidden', Number(event.detail.count) === 0);
+            if (event.detail && typeof event.detail.count !== 'undefined') {
+                var count = Number(event.detail.count);
+                document.querySelectorAll('#cart-count, .store-header__mobile-cart-count').forEach(function (badge) {
+                    badge.textContent = count;
+                    badge.classList.toggle('hidden', count === 0);
+                });
+                var cartLink = document.querySelector('.store-header__cart');
+                if (cartLink) {
+                    cartLink.setAttribute('aria-label', count > 0 ? '{{ __('global.cart') }} (' + count + ')' : '{{ __('global.cart') }}');
+                }
             }
         });
 

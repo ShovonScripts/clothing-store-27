@@ -1,8 +1,7 @@
-@if ($isOpen)
-<div wire:ignore.self class="fixed inset-0 z-50 lg:hidden" wire:click="close" aria-hidden="true">
+<div wire:ignore.self x-cloak x-show="$wire.isOpen" x-transition.opacity class="fixed inset-0 z-50 lg:hidden" wire:click="close" @keydown.escape.window="$wire.close()">
     <div class="absolute inset-0 bg-black/50 transition-opacity" aria-hidden="true"></div>
 
-    <div class="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-white shadow-xl transition-transform" wire:click="$event.stopPropagation()" x-trap.inert="true" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-white shadow-xl transition-transform" x-on:click.stop x-trap.inert="$wire.isOpen" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div class="flex items-center justify-between p-4 border-b">
             <h2 id="cart-title" class="text-lg font-semibold text-gray-900">{{ __('global.cart') }} ({{ $count }})</h2>
             <button wire:click="close" class="text-gray-400 hover:text-gray-600" aria-label="{{ __('cart.close_cart') }}">
@@ -67,13 +66,3 @@
         </div>
     </div>
 </div>
-
-<script>
-    document.addEventListener('open-cart', () => {
-        const drawer = document.querySelector('[wire\\:id]');
-        if (drawer && drawer._livewire) {
-            drawer._livewire.call('open');
-        }
-    });
-</script>
-@endif

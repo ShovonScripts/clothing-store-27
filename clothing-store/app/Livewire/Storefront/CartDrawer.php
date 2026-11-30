@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Livewire\Storefront;
 
 use App\Services\CartService;
-use Livewire\Attributes\Lazy;
 use Livewire\Component;
 
-#[Lazy]
 class CartDrawer extends Component
 {
     public bool $isOpen = false;

@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="min-h-screen bg-gray-50">
-    @livewireLazy('storefront.cart-drawer')
+    @livewire('storefront.cart-drawer')
 
     <main class="container mx-auto px-4 py-12">
         <div class="max-w-2xl mx-auto">

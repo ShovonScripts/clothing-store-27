@@ -3,8 +3,8 @@
     $firstVariantId = $activeVariants->first()?->id ?? 0;
     $productUrl = route('product.show', $product->slug);
 @endphp
-<article class="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg hover:border-gray-200 transition-all duration-300">
-    <div class="aspect-square relative bg-gray-50 overflow-hidden">
+<article wire:key="{{ $cardKey ?? 'product-card-'.$product->id }}" class="store-product-card group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg hover:border-gray-200 transition-all duration-300">
+    <div class="aspect-[4/5] relative bg-gray-50 overflow-hidden">
         <a href="{{ $productUrl }}" class="block w-full h-full" aria-label="{{ $product->getDisplayNameAttribute() }}">
             @if($product->getFirstImageUrl('card'))
                 <img src="{{ $product->getFirstImageUrl('card') }}"
@@ -31,21 +31,28 @@
         @endif
 
         <div class="absolute bottom-2 left-2 right-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 flex gap-2 justify-center">
-            <form method="POST" action="{{ route('cart.add') }}" class="inline">
-                @csrf
-                <input type="hidden" name="variant_id" value="{{ $firstVariantId }}">
-                <input type="hidden" name="quantity" value="1">
-                <button type="submit"
-                        class="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                        aria-label="{{ __('Add to cart') }}: {{ $product->getDisplayNameAttribute() }}"
-                        @disabled($activeVariants->isEmpty())>
-                    {{ __('Add to Cart') }}
+            @if($activeVariants->count() === 1)
+                <form method="POST" action="{{ route('cart.add') }}" class="inline">
+                    @csrf
+                    <input type="hidden" name="variant_id" value="{{ $firstVariantId }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="store-product-card__action bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="{{ __('Add to cart') }}: {{ $product->getDisplayNameAttribute() }}">
+                        {{ __('Add to Cart') }}
+                    </button>
+                </form>
+            @elseif($activeVariants->isNotEmpty())
+                <a href="{{ $productUrl }}" class="store-product-card__action bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    {{ __('Choose options') }}
+                </a>
+            @else
+                <button type="button" disabled class="store-product-card__action bg-white/90 text-gray-500 px-4 py-2 rounded-lg text-sm font-medium shadow-lg cursor-not-allowed">
+                    {{ __('Out of stock') }}
                 </button>
-            </form>
+            @endif
             <a href="{{ $productUrl }}"
-               class="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-medium shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center"
-               aria-label="{{ __('Quick view') }}: {{ $product->getDisplayNameAttribute() }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+               class="store-product-card__view bg-white text-gray-900 p-2 rounded-lg shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center justify-center"
+               aria-label="{{ __('View product') }}: {{ $product->getDisplayNameAttribute() }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5" stroke-width="1.8"/></svg>
             </a>
         </div>
     </div>
@@ -55,7 +62,7 @@
             <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">{{ $product->category?->getDisplayNameAttribute() }}</p>
             <h3 class="font-medium text-gray-900 mb-2 line-clamp-1">{{ $product->getDisplayNameAttribute() }}</h3>
 
-            <div class="flex items-center gap-2">
+            <div class="store-product-card__price flex items-center gap-2">
                 <span class="font-bold text-gray-900">{{ number_format($product->price / 100, 2) }} {{ config('store.currency', 'BDT') }}</span>
                 @if($product->compare_at_price && $product->price < $product->compare_at_price)
                     <span class="text-sm text-gray-500 line-through">{{ number_format($product->compare_at_price / 100, 2) }} {{ config('store.currency', 'BDT') }}</span>
