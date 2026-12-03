@@ -25,7 +25,7 @@ class Checkout extends Component
         'phone' => '',
         'email' => '',
         'district_id' => '',
-        'area_id' => '',
+        'area' => '',
         'address' => '',
         'note' => '',
         'payment_method' => 'cod',
@@ -39,8 +39,6 @@ class Checkout extends Component
     public string $honeypot = '';
 
     public array $districts = [];
-
-    public array $areas = [];
 
     public bool $showBkashFields = false;
 
@@ -77,16 +75,11 @@ class Checkout extends Component
 
     public function updatedFormDistrictId(): void
     {
-        $this->form['area_id'] = '';
-        $this->areas = Area::where('district_id', $this->form['district_id'])
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name', 'name_bn'])
-            ->toArray();
+        $this->form['area'] = '';
         $this->calculatePricing();
     }
 
-    public function updatedFormAreaId(): void
+    public function updatedFormArea(): void
     {
         $this->calculatePricing();
     }
@@ -121,9 +114,22 @@ class Checkout extends Component
 
     public function calculatePricing(): void
     {
-        if (! $this->form['district_id'] || ! $this->form['area_id']) {
+        if (! $this->form['district_id']) {
             $this->pricing = null;
             $this->error = null;
+
+            return;
+        }
+
+        // Use a default area_id (first area of the district) for pricing calculation
+        // The actual area text is stored separately for shipping
+        $defaultArea = Area::where('district_id', $this->form['district_id'])
+            ->where('is_active', true)
+            ->first();
+
+        if (! $defaultArea) {
+            $this->pricing = null;
+            $this->error = __('No delivery areas configured for this district');
 
             return;
         }
@@ -131,7 +137,7 @@ class Checkout extends Component
         try {
             $this->pricing = app(PricingService::class)->calculate(
                 (int) $this->form['district_id'],
-                (int) $this->form['area_id'],
+                $defaultArea->id,
                 $this->form['coupon_code'] ?: null,
                 $this->isBkash() ? 2 : 1,
                 null,
@@ -167,7 +173,7 @@ class Checkout extends Component
             'form.phone' => 'required|string|min:11|max:14',
             'form.email' => 'nullable|email|max:100',
             'form.district_id' => 'required|exists:districts,id',
-            'form.area_id' => 'required|exists:areas,id',
+            'form.area' => 'required|string|max:100',
             'form.address' => 'required|string|max:500',
             'form.payment_method' => 'required|in:cod,bkash_send_money',
             'form.bkash_trxid' => $this->isBkash() ? 'required|string|min:8|max:12' : 'nullable',
@@ -179,7 +185,7 @@ class Checkout extends Component
             'form.phone' => 'Phone',
             'form.email' => 'Email',
             'form.district_id' => 'District',
-            'form.area_id' => 'Area',
+            'form.area' => 'Area',
             'form.address' => 'Address',
             'form.payment_method' => 'Payment method',
             'form.bkash_trxid' => 'bKash TrxID',
@@ -209,10 +215,21 @@ class Checkout extends Component
             return;
         }
 
+        // Get default area for pricing calculation
+        $defaultArea = Area::where('district_id', $this->form['district_id'])
+            ->where('is_active', true)
+            ->first();
+
+        if (! $defaultArea) {
+            $this->error = __('No delivery areas configured for this district');
+
+            return;
+        }
+
         try {
             $pricing = app(PricingService::class)->calculate(
                 (int) $this->form['district_id'],
-                (int) $this->form['area_id'],
+                $defaultArea->id,
                 $this->form['coupon_code'] ?: null,
                 $this->isBkash() ? 2 : 1,
                 $lines,
@@ -333,7 +350,6 @@ class Checkout extends Component
             'items' => $this->cartItems,
             'pricing' => $this->pricing,
             'districts' => $this->districts,
-            'areas' => $this->areas,
             'cartCount' => $this->cartCount,
         ]);
     }

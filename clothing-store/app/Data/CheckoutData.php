@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Models\Area;
 use App\Support\PhoneNormalizer;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -16,6 +17,7 @@ readonly class CheckoutData
         public ?string $email,
         public int $districtId,
         public int $areaId,
+        public string $area, // Text area for shipping
         public string $address,
         public string $paymentMethod, // 'cod' | 'bkash'
         public ?string $bkashTrxid,
@@ -35,12 +37,18 @@ readonly class CheckoutData
             return $data->withIp($ip);
         }
 
+        // Get default area_id for pricing calculation
+        $defaultArea = Area::where('district_id', $data['district_id'] ?? 0)
+            ->where('is_active', true)
+            ->first();
+
         return new self(
             name: $data['name'] ?? '',
             phone: PhoneNormalizer::normalize($data['phone'] ?? ''),
             email: $data['email'] ?? null,
             districtId: (int) ($data['district_id'] ?? 0),
-            areaId: (int) ($data['area_id'] ?? 0),
+            areaId: $defaultArea?->id ?? 0,
+            area: $data['area'] ?? '',
             address: $data['address'] ?? '',
             paymentMethod: $data['payment_method'] ?? 'cod',
             bkashTrxid: $data['bkash_trxid'] ?? null,
@@ -63,6 +71,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -85,6 +94,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $method,
             bkashTrxid: $this->bkashTrxid,
@@ -107,6 +117,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -129,6 +140,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -151,6 +163,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -173,6 +186,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -195,6 +209,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -217,6 +232,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $trxid,
@@ -239,6 +255,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -261,6 +278,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $this->address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,
@@ -283,6 +301,7 @@ readonly class CheckoutData
             email: $this->email,
             districtId: $this->districtId,
             areaId: $this->areaId,
+            area: $this->area,
             address: $address,
             paymentMethod: $this->paymentMethod,
             bkashTrxid: $this->bkashTrxid,

@@ -152,6 +152,12 @@ class PlaceOrderAction
             $orderNumber = $this->orderNumberService->next();
             $zone = app(DeliveryChargeService::class)->getZone($data->districtId, $data->areaId);
 
+            // Include area text in shipping address for display
+            $shippingAddress = $data->address;
+            if ($data->area) {
+                $shippingAddress = $data->area.', '.$data->address;
+            }
+
             $order = Order::create([
                 'order_number' => $orderNumber,
                 'customer_id' => $customer->id,
@@ -170,7 +176,7 @@ class PlaceOrderAction
                 'customer_email' => $data->email,
                 'shipping_district_id' => $data->districtId,
                 'shipping_area_id' => $data->areaId,
-                'shipping_address' => $data->address,
+                'shipping_address' => $shippingAddress,
                 'delivery_zone_key' => $zone,
                 'note' => $data->note ?: null,
                 'coupon_id' => $pricing['coupon']['id'] ?? null,

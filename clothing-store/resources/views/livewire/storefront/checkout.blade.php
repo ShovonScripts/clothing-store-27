@@ -69,19 +69,14 @@
                         </div>
 
                         <div>
-                            <label for="area_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Area') }} <span class="text-red-500">*</span></label>
-                            <select wire:model="form.area_id" id="area_id" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400" required @disabled(empty($areas))>
-                                <option value="">{{ __('Select area') }}</option>
-                                @foreach ($areas as $area)
-                                    <option value="{{ $area['id'] }}">{{ app()->getLocale() === 'bn' ? $area['name_bn'] : $area['name'] }}</option>
-                                @endforeach
-                            </select>
-                            @error('form.area_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                            <label for="area" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Area / Thana / Upazila') }} <span class="text-red-500">*</span></label>
+                            <input type="text" wire:model.defer="form.area" id="area" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" required placeholder="e.g., Dhanmondi, Gulshan, Uttara...">
+                            @error('form.area') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <div class="mt-4">
-                        <label for="address" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Detailed Address') }} <span class="text-red-500">*</span></label>
+                        <label for="address" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Detailed Address (House/Road/Block)') }} <span class="text-red-500">*</span></label>
                         <textarea wire:model.defer="form.address" id="address" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" required placeholder="House/Road/Block/Post office..."></textarea>
                         @error('form.address') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                     </div>
