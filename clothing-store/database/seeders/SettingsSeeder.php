@@ -14,7 +14,7 @@ class SettingsSeeder extends Seeder
     {
         $settings = [
             ['key' => 'store_name', 'value' => 'R & M Fashion House', 'type' => 'string', 'group' => 'store'],
-            ['key' => 'store_phone', 'value' => '01XXXXXXXXX', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_phone', 'value' => '+880 1713-993667', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_email', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_website', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_description', 'value' => '', 'type' => 'string', 'group' => 'store'],

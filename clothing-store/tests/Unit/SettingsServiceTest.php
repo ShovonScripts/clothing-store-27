@@ -74,7 +74,7 @@ class SettingsServiceTest extends TestCase
     public function test_typed_getters(): void
     {
         $this->assertEquals('R & M Fashion House', $this->service->storeName());
-        $this->assertEquals('01XXXXXXXXX', $this->service->storePhone());
+        $this->assertEquals('+880 1713-993667', $this->service->storePhone());
         $this->assertEquals('01XXXXXXXXX', $this->service->bkashNumber());
         $this->assertEquals(24, $this->service->bkashVerifyHours());
         $this->assertTrue($this->service->codEnabled());

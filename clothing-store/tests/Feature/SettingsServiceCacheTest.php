@@ -103,7 +103,7 @@ class SettingsServiceCacheTest extends TestCase
 
         // Test typed getters
         $this->assertEquals('R & M Fashion House', $this->service->storeName());
-        $this->assertEquals('01XXXXXXXXX', $this->service->storePhone());
+        $this->assertEquals('+880 1713-993667', $this->service->storePhone());
         $this->assertEquals(70, $this->service->deliveryInsideDhaka());
         $this->assertEquals(130, $this->service->deliveryOutsideDhaka());
         $this->assertEquals(24, $this->service->bkashVerifyHours());
