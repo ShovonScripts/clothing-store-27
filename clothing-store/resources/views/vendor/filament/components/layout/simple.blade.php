@@ -70,7 +70,7 @@
                                     </svg>
                                 </div>
                             @endif
-                            <h1 class="text-2xl font-bold text-gray-900">{{ $heading ?? settings('store_name', config('store.name', '{BRAND}')) }}</h1>
+                            <h1 class="text-2xl font-bold text-gray-900">{{ $heading ?? settings('store_name', config('store.name')) }}</h1>
                             @if($subheading)
                                 <p class="text-gray-600 mt-2">{{ $subheading }}</p>
                             @endif

@@ -40,7 +40,7 @@ class SeoSettingsSeeder extends Seeder
             ],
             [
                 'key' => 'seo_website_name',
-                'value' => config('store.name', '{BRAND}'),
+                'value' => config('store.name'),
                 'type' => 'string',
                 'group' => 'seo_general',
             ],

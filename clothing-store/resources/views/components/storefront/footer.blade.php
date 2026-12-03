@@ -1,5 +1,5 @@
 <footer class="bg-gray-50 border-t border-gray-100 mt-auto">
-    @php($storeName = settings('store_name', config('store.name', '{BRAND}')))
+    @php($storeName = settings('store_name', config('store.name')))
     @php($storeLogo = settings('store_logo'))
     <div class="container mx-auto px-4 py-12">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">

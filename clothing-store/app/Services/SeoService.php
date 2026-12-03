@@ -231,7 +231,7 @@ class SeoService
 
         return $this->firstFilled($settings['seo_website_name'] ?? null)
             ?? $this->firstFilled($settings['store_name'] ?? null)
-            ?? config('store.name', '{BRAND}');
+            ?? config('store.name');
     }
 
     public function getCanonicalBaseUrl(?array $settings = null): string

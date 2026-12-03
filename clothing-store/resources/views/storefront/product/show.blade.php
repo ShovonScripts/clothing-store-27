@@ -14,7 +14,7 @@
             'sku' => $product->sku,
             'brand' => [
                 '@type' => 'Brand',
-                'name' => settings('store_name', config('store.name', '{BRAND}')),
+                'name' => settings('store_name', config('store.name')),
             ],
             'offers' => [
                 '@type' => 'Offer',
@@ -24,7 +24,7 @@
                 'availability' => $product->variants->where('is_active', true)->where('stock', '>', 0)->isNotEmpty() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 'seller' => [
                     '@type' => 'Organization',
-                    'name' => settings('store_name', config('store.name', '{BRAND}')),
+                    'name' => settings('store_name', config('store.name')),
                 ],
             ],
         ];

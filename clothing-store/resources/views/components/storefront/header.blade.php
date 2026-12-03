@@ -1,7 +1,7 @@
 <header class="store-header sticky top-0 z-40 bg-white" x-data="{ mobileMenuOpen: false, openDropdown: null, openMobileCategory: null }" @keydown.escape.window="mobileMenuOpen = false; openDropdown = null; openMobileCategory = null">
     @php
         $cartCount = (int) app(\App\Services\CartService::class)->count();
-        $storeName = settings('store_name', config('store.name', 'StyleHub'));
+        $storeName = settings('store_name', config('store.name'));
         $storeLogo = settings('store_logo');
         $rootCategories = collect();
         try {

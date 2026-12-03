@@ -52,7 +52,7 @@ class ProductionSeeder extends Seeder
     private function seedSettings(): void
     {
         $settings = [
-            ['key' => 'store_name', 'value' => '{BRAND}', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'store_name', 'value' => 'R & M Fashion House', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_phone', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'whatsapp_number', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'facebook_url', 'value' => '', 'type' => 'string', 'group' => 'store'],

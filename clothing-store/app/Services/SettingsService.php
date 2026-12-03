@@ -82,7 +82,7 @@ class SettingsService
     // Typed getters for common settings
     public function storeName(): string
     {
-        return $this->get('store_name', '{BRAND}');
+        return $this->get('store_name', config('store.name'));
     }
 
     public function storePhone(): string
