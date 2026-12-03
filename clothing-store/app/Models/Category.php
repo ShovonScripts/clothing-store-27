@@ -130,9 +130,10 @@ class Category extends Model
         if (is_array($name)) {
             $name = $this->name ?? '';
         }
-        if (!is_string($name)) {
+        if (! is_string($name)) {
             $name = '';
         }
+
         return (string) $name;
     }
 
