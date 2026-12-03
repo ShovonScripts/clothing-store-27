@@ -4,7 +4,11 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Widgets\BkashConfigBanner;
+use App\Filament\Widgets\LowStockAlertsWidget;
+use App\Filament\Widgets\PendingActionsWidget;
+use App\Filament\Widgets\QuickMetricsWidget;
 use App\Filament\Widgets\RecentOrders;
+use App\Filament\Widgets\RevenueChartWidget;
 use App\Filament\Widgets\StatsOverview;
 use App\Http\Middleware\AdminIdleTimeout;
 use Filament\Http\Middleware\Authenticate;
@@ -52,7 +56,11 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 StatsOverview::class,
+                QuickMetricsWidget::class,
+                PendingActionsWidget::class,
+                LowStockAlertsWidget::class,
                 RecentOrders::class,
+                RevenueChartWidget::class,
                 BkashConfigBanner::class,
             ])
             ->databaseNotifications()
