@@ -27,7 +27,7 @@ class SettingsServiceTest extends TestCase
     public function test_get_existing_setting(): void
     {
         $value = $this->service->get('store_name');
-        $this->assertEquals('StyleHub', $value);
+        $this->assertEquals('R & M Fashion House', $value);
     }
 
     public function test_get_non_existent_returns_default(): void
@@ -73,7 +73,7 @@ class SettingsServiceTest extends TestCase
 
     public function test_typed_getters(): void
     {
-        $this->assertEquals('StyleHub', $this->service->storeName());
+        $this->assertEquals('R & M Fashion House', $this->service->storeName());
         $this->assertEquals('01XXXXXXXXX', $this->service->storePhone());
         $this->assertEquals('01XXXXXXXXX', $this->service->bkashNumber());
         $this->assertEquals(24, $this->service->bkashVerifyHours());
