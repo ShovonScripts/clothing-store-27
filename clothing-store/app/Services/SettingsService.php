@@ -116,7 +116,7 @@ class SettingsService
         return $this->bkashEnabled() && $this->isBkashNumberValid();
     }
 
-    public function bkashInstructions(string $locale = 'bn'): string
+    public function bkashInstructions(string $locale = 'en'): string
     {
         return $this->get("bkash_instructions_{$locale}", '');
     }

@@ -20,7 +20,7 @@ if (! function_exists('money')) {
     /**
      * Format money amount in BDT.
      */
-    function money(int $taka, string $locale = 'bn'): string
+    function money(int $taka, string $locale = 'en'): string
     {
         return Money::format($taka, $locale);
     }

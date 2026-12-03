@@ -140,9 +140,7 @@ class Product extends Model implements HasMedia
 
     public function getDisplayNameAttribute(): string
     {
-        return app()->getLocale() === 'bn' && $this->name_bn
-            ? $this->name_bn
-            : $this->name;
+        return $this->name;
     }
 
     public function getFirstImageUrl(string $conversion = 'card'): ?string

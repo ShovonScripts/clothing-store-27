@@ -14,7 +14,7 @@ class LocaleController extends Controller
     {
         $locale = $request->input('locale', 'en');
 
-        if (! in_array($locale, ['en', 'bn'], true)) {
+        if (! in_array($locale, ['en'], true)) {
             $locale = 'en';
         }
 

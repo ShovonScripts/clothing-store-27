@@ -62,7 +62,7 @@
                             <select wire:model="form.district_id" id="district_id" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" required>
                                 <option value="">{{ __('Select district') }}</option>
                                 @foreach ($districts as $district)
-                                    <option value="{{ $district['id'] }}">{{ app()->getLocale() === 'bn' ? $district['name_bn'] : $district['name'] }}</option>
+                                    <option value="{{ $district['id'] }}">{{ $district['name'] }}</option>
                                 @endforeach
                             </select>
                             @error('form.district_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

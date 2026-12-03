@@ -6,7 +6,7 @@ namespace App\Support;
 
 class Money
 {
-    public static function format(int $taka, string $locale = 'bn'): string
+    public static function format(int $taka, string $locale = 'en'): string
     {
         $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
         $formatter->setSymbol(\NumberFormatter::CURRENCY_SYMBOL, '৳');

@@ -49,8 +49,6 @@ class District extends Model
 
     public function getDisplayNameAttribute(): string
     {
-        return app()->getLocale() === 'bn' && $this->name_bn
-            ? $this->name_bn
-            : $this->name;
+        return $this->name;
     }
 }
