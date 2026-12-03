@@ -181,7 +181,10 @@ class SeoSettingsSeeder extends Seeder
         ];
 
         foreach ($settings as $setting) {
-            DB::table('settings')->insertOrIgnore($setting);
+            DB::table('settings')->updateOrInsert(
+                ['key' => $setting['key']],
+                $setting
+            );
         }
 
         app(SettingsService::class)->clearCache();
