@@ -21,6 +21,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'store_logo', 'value' => '', 'type' => 'string', 'group' => 'branding'],
             ['key' => 'store_favicon', 'value' => '', 'type' => 'string', 'group' => 'branding'],
             ['key' => 'whatsapp_number', 'value' => '+880 1713-993667', 'type' => 'string', 'group' => 'store'],
+            ['key' => 'whatsapp_api_number', 'value' => '8801713993667', 'type' => 'string', 'group' => 'store'],
             ['key' => 'facebook_url', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'instagram_url', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'tiktok_url', 'value' => '', 'type' => 'string', 'group' => 'store'],

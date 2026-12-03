@@ -119,7 +119,7 @@
             </div>
 
             <p class="text-center text-sm text-gray-500 mt-6">
-                {{ __('Need help? Contact us at') }} <a href="https://wa.me/{{ settings('whatsapp_number') }}" class="text-primary hover:underline" target="_blank">{{ __('WhatsApp') }}</a>
+                {{ __('Need help? Contact us at') }} <a href="https://wa.me/{{ settings('whatsapp_api_number') }}" class="text-primary hover:underline" target="_blank">{{ __('WhatsApp') }}</a>
             </p>
         </div>
     </main>

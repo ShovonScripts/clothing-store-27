@@ -1,5 +1,5 @@
-@if(settings('whatsapp_number'))
-<a href="https://wa.me/{{ settings('whatsapp_number') }}?text={{ urlencode(__('Hi, I have a question about your products.')) }}" 
+@if(settings('whatsapp_api_number'))
+<a href="https://wa.me/{{ settings('whatsapp_api_number') }}?text={{ urlencode(__('Hi, I have a question about your products.')) }}" 
    target="_blank" 
    rel="noopener noreferrer"
    class="fixed bottom-6 right-6 z-50 bg-green-500 text-white p-3 rounded-full shadow-lg hover:bg-green-600 transition-colors animate-bounce"
