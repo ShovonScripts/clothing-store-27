@@ -13,6 +13,8 @@ class SettingsService
 
     public const CACHE_TTL = 3600; // 1 hour
 
+    protected static array $staticCache = [];
+
     public function get(string $key, mixed $default = null): mixed
     {
         $settings = $this->getAll();
@@ -22,7 +24,11 @@ class SettingsService
 
     public function getAll(): array
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+        if (! empty(self::$staticCache)) {
+            return self::$staticCache;
+        }
+
+        return self::$staticCache = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
             return DB::table('settings')
                 ->select('key', 'value', 'type')
                 ->get()
@@ -33,6 +39,11 @@ class SettingsService
                 })
                 ->toArray();
         });
+    }
+
+    public static function clearStaticCache(): void
+    {
+        self::$staticCache = [];
     }
 
     public function set(string $key, mixed $value, string $type = 'string', string $group = 'general'): void
@@ -58,6 +69,7 @@ class SettingsService
     public function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        self::clearStaticCache();
     }
 
     private function castValue(mixed $value, string $type): mixed

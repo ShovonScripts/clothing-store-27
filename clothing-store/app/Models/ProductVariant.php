@@ -49,7 +49,7 @@ class ProductVariant extends Model
 
     public function isLowStock(): bool
     {
-        $threshold = $this->low_stock_threshold ?? $this->product->category->products->first()?->category?->products->first()?->category?->products->first()?->category->settings()?->low_stock_threshold ?? 5;
+        $threshold = $this->low_stock_threshold ?? app(\App\Services\SettingsService::class)->lowStockThreshold();
 
         return $this->stock <= $threshold && $this->stock > 0;
     }

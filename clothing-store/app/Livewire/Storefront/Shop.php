@@ -38,6 +38,9 @@ class Shop extends Component
 
     public int $perPage = 12;
 
+    protected static ?Collection $filterCategoriesStaticCache = null;
+    protected static ?Collection $filterColorsStaticCache = null;
+
     public function mount(string $categorySlug = ''): void
     {
         $this->categorySlug = $categorySlug;
@@ -110,7 +113,11 @@ class Shop extends Component
 
     public function getFilterCategoriesProperty(): Collection
     {
-        return Category::where('is_active', true)
+        if (self::$filterCategoriesStaticCache !== null) {
+            return self::$filterCategoriesStaticCache;
+        }
+
+        return self::$filterCategoriesStaticCache = Category::where('is_active', true)
             ->whereNull('parent_id')
             ->with('activeChildren')
             ->orderBy('sort_order')
@@ -119,7 +126,11 @@ class Shop extends Component
 
     public function getFilterColorsProperty(): Collection
     {
-        return Color::where('is_active', true)->orderBy('sort_order')->get();
+        if (self::$filterColorsStaticCache !== null) {
+            return self::$filterColorsStaticCache;
+        }
+
+        return self::$filterColorsStaticCache = Color::where('is_active', true)->orderBy('sort_order')->get();
     }
 
     public function getActiveCategoryProperty(): ?Category
@@ -134,16 +145,9 @@ class Shop extends Component
         $query = Product::query()
             ->where('is_active', true)
             ->with(['category', 'variants.color', 'media'])
-            ->when($this->categorySlug, function (Builder $query) {
-                $category = Category::where('is_active', true)->where('slug', $this->categorySlug)->first();
-                if (! $category) {
-                    $query->whereRaw('1 = 0');
-
-                    return;
-                }
-
-                $descendantIds = $category->descendants()->pluck('id')->toArray();
-                $descendantIds[] = $category->id;
+            ->when($this->activeCategory, function (Builder $query, $activeCategory) {
+                $descendantIds = $activeCategory->descendants()->pluck('id')->toArray();
+                $descendantIds[] = $activeCategory->id;
                 $query->whereIn('category_id', $descendantIds);
             })
             ->when($this->sizes, function (Builder $query) {
