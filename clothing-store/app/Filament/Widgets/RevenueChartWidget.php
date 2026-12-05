@@ -6,15 +6,20 @@ namespace App\Filament\Widgets;
 
 use App\Enums\PaymentStatus;
 use App\Models\Order;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class RevenueChartWidget extends ChartWidget
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 3;
 
-    protected ?string $heading = 'Revenue (Last 30 Days)';
+    protected ?string $heading = 'Revenue Trend (Last 30 Days)';
+
+    protected ?string $description = 'Daily collected payments in BDT';
 
     protected int|string|array $columnSpan = 'full';
+
+    protected ?string $maxHeight = '280px';
 
     protected function getData(): array
     {
@@ -36,18 +41,21 @@ class RevenueChartWidget extends ChartWidget
         for ($i = 0; $i < $days; $i++) {
             $date = now()->subDays($days - 1 - $i)->format('Y-m-d');
             $labels[] = now()->subDays($days - 1 - $i)->format('M d');
-            $data[] = ($revenueData[$date]->total ?? 0) / 100;
+            $data[] = round(((int) ($revenueData[$date]->total ?? 0)) / 100, 2);
         }
 
         return [
             'datasets' => [
                 [
-                    'label' => 'Revenue (BDT)',
+                    'label' => __('Revenue (BDT)'),
                     'data' => $data,
-                    'borderColor' => '#f59e0b',
-                    'backgroundColor' => 'rgba(245, 158, 11, 0.1)',
+                    'borderColor' => '#d97706',
+                    'backgroundColor' => 'rgba(217, 119, 6, 0.12)',
+                    'borderWidth' => 2,
+                    'pointRadius' => 2,
+                    'pointHoverRadius' => 5,
                     'fill' => true,
-                    'tension' => 0.3,
+                    'tension' => 0.35,
                 ],
             ],
             'labels' => $labels,
@@ -59,26 +67,26 @@ class RevenueChartWidget extends ChartWidget
         return 'line';
     }
 
-    protected function getOptions(): array
+    protected function getOptions(): RawJs
     {
-        return [
-            'plugins' => [
-                'legend' => [
-                    'display' => false,
-                ],
-            ],
-            'scales' => [
-                'y' => [
-                    'beginAtZero' => true,
-                    'ticks' => [
-                        'callback' => 'function(value) { return "৳" + value.toLocaleString(); }',
-                    ],
-                ],
-            ],
-            'interaction' => [
-                'intersect' => false,
-                'mode' => 'index',
-            ],
-        ];
+        return RawJs::make(<<<'JS'
+            {
+                plugins: {
+                    legend: { display: false },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: (value) => '৳' + Number(value).toLocaleString(),
+                        },
+                    },
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+            }
+        JS);
     }
 }

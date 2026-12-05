@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
-use Filament\Infolists\Components\Grid;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\Section;
-use Filament\Infolists\Components\Split;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class ViewUser extends ViewRecord
@@ -20,9 +19,8 @@ class ViewUser extends ViewRecord
 
     public function infolist(Schema $schema): Schema
     {
-        return Schema::make()
+        return $schema
             ->components([
-                Split::make([
                     Section::make(__('User Information'))
                         ->schema([
                             Grid::make(2)->schema([
@@ -67,9 +65,6 @@ class ViewUser extends ViewRecord
                                 ])
                                 ->columns(1),
                         ]),
-                ])
-                    ->columnSpan(3),
-            ])
-            ->columns(4);
+            ]);
     }
 }

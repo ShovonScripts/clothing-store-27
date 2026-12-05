@@ -67,7 +67,7 @@ class CustomersTable
 
                 TextColumn::make('total_spent')
                     ->label(__('Total Spent'))
-                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state))
+                    ->formatStateUsing(fn (?int $state): string => '৳'.number_format(($state ?? 0) / 100, 2))
                     ->sortable()
                     ->alignEnd()
                     ->toggleable(isToggledHiddenByDefault: true),

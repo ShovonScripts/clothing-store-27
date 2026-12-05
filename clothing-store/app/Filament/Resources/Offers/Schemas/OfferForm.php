@@ -7,13 +7,13 @@ namespace App\Filament\Resources\Offers\Schemas;
 use App\Models\Category;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\MarkdownEditor;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -100,8 +100,9 @@ class OfferForm
                                             ->helperText(__('Supported formats: youtube.com/watch?v=..., youtu.be/..., youtube.com/embed/..., youtube.com/shorts/...'))
                                             ->columnSpanFull(),
                                     ]),
+                            ]),
 
-                                Tab::make(__('Pricing & Inventory'))
+                        Tab::make(__('Pricing & Inventory'))
                                     ->icon('heroicon-o-currency-bangladeshi')
                                     ->schema([
                                         Section::make(__('Pricing'))
@@ -144,8 +145,9 @@ class OfferForm
                                                         ->columnSpan(1),
                                                 ]),
                                             ]),
+                                    ]),
 
-                                        Tab::make(__('Media'))
+                        Tab::make(__('Media'))
                                             ->icon('heroicon-o-photo')
                                             ->schema([
                                                 Section::make(__('Image Gallery'))
@@ -169,8 +171,6 @@ class OfferForm
                                                                 '16:9',
                                                             ])
                                                             ->panelLayout('grid')
-                                                            ->panelLazyLoad()
-                                                            ->panelGrouping('gallery')
                                                             ->columnSpanFull(),
                                                     ]),
                                                 Section::make(__('Open Graph Image'))
@@ -281,8 +281,6 @@ class OfferForm
                                                         ]),
                                                     ]),
                                             ]),
-                                    ]),
-                            ]),
                     ]),
             ]);
     }

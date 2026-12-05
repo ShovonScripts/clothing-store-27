@@ -22,16 +22,15 @@ use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Infolists\Components\Grid as InfolistGrid;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\Section as InfolistSection;
-use Filament\Infolists\Components\Split;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Grid as InfolistGrid;
+use Filament\Schemas\Components\Section as InfolistSection;
 use Filament\Schemas\Schema;
 
 class ViewOrder extends ViewRecord
@@ -208,7 +207,6 @@ class ViewOrder extends ViewRecord
     {
         return $schema
             ->components([
-                Split::make([
                     InfolistSection::make(__('Order Information'))
                         ->schema([
                             InfolistGrid::make(2)->schema([
@@ -282,7 +280,7 @@ class ViewOrder extends ViewRecord
                                     ->visible(fn (Order $record) => $record->isBkash()),
                                 TextEntry::make('bkash_amount')
                                     ->label(__('bKash Amount'))
-                                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state))
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                                     ->visible(fn (Order $record) => $record->isBkash()),
                             ]),
                         ]),
@@ -302,13 +300,13 @@ class ViewOrder extends ViewRecord
                                             ->label(__('Color')),
                                         TextEntry::make('price')
                                             ->label(__('Unit Price'))
-                                            ->formatStateUsing(fn (int $state) => '৳'.number_format($state)),
+                                            ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),
                                         TextEntry::make('qty')
                                             ->label(__('Qty'))
                                             ->alignCenter(),
                                         TextEntry::make('line_total')
                                             ->label(__('Total'))
-                                            ->formatStateUsing(fn (int $state) => '৳'.number_format($state)),
+                                            ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),
                                     ]),
                                 ])
                                 ->columns(1),
@@ -319,17 +317,17 @@ class ViewOrder extends ViewRecord
                             InfolistGrid::make(2)->schema([
                                 TextEntry::make('subtotal')
                                     ->label(__('Subtotal'))
-                                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state)),
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),
                                 TextEntry::make('discount')
                                     ->label(__('Discount'))
-                                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state))
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                                     ->color('success'),
                                 TextEntry::make('delivery_charge')
                                     ->label(__('Delivery'))
-                                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state)),
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),
                                 TextEntry::make('total')
                                     ->label(__('Total'))
-                                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state))
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                                     ->weight('bold')
                                     ->size('lg'),
                             ]),
@@ -345,7 +343,7 @@ class ViewOrder extends ViewRecord
                                     ->label(__('Sender Number')),
                                 TextEntry::make('bkash_amount')
                                     ->label(__('Amount Sent'))
-                                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state)),
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),
                                 TextEntry::make('payment.verified_at')
                                     ->label(__('Verified At'))
                                     ->dateTime('M d, Y H:i')
@@ -387,9 +385,6 @@ class ViewOrder extends ViewRecord
                                 ])
                                 ->columns(1),
                         ]),
-                ])
-                    ->columnSpan(3),
-            ])
-            ->columns(4);
+            ]);
     }
 }

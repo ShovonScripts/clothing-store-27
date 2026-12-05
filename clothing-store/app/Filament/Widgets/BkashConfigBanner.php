@@ -13,7 +13,14 @@ class BkashConfigBanner extends Widget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 0;
+
+    public static function canView(): bool
+    {
+        $settings = app(SettingsService::class);
+
+        return ! $settings->isBkashConfigured() && $settings->bkashEnabled();
+    }
 
     public function getViewData(): array
     {

@@ -17,9 +17,9 @@ class LowStockAlertsWidget extends BaseWidget
 
     protected static ?string $heading = 'Low Stock Alerts';
 
-    protected static ?string $subheading = 'Variants at or below threshold';
+    protected static ?string $subheading = 'Active variants at or below the low-stock threshold';
 
-    protected int|string|array $columnSpan = ['lg' => 2];
+    protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
     {
@@ -31,42 +31,51 @@ class LowStockAlertsWidget extends BaseWidget
                     ->where('is_active', true)
                     ->where('stock', '<=', $threshold)
                     ->where('stock', '>', 0)
-                    ->with('product:id,name,slug', 'color:id,name')
+                    ->with('product:id,name,slug,price', 'color:id,name')
                     ->orderBy('stock')
                     ->limit(10)
             )
             ->columns([
                 TextColumn::make('product.name')
-                    ->label('Product')
+                    ->label(__('global.product'))
                     ->searchable()
                     ->weight('medium')
                     ->url(fn ($record): string => route('filament.admin.resources.products.edit', $record->product_id))
-                    ->limit(30),
+                    ->limit(36),
+
+                TextColumn::make('sku')
+                    ->label(__('SKU'))
+                    ->badge()
+                    ->color('gray'),
 
                 TextColumn::make('variant_label')
-                    ->label('Variant')
-                    ->formatStateUsing(fn ($state, $record): string => "Size: {$record->size}".($record->color ? ", Color: {$record->color->name}" : '')),
+                    ->label(__('Variant'))
+                    ->state(fn ($record): string => "Size: {$record->size}".($record->color ? ", Color: {$record->color->name}" : '')),
 
                 TextColumn::make('stock')
-                    ->label('Stock')
+                    ->label(__('Stock'))
                     ->badge()
                     ->color(fn (int $state): string => $state <= 2 ? 'danger' : 'warning')
-                    ->formatStateUsing(fn (int $state): string => "{$state} left")
+                    ->formatStateUsing(fn (int $state): string => __(':count left', ['count' => $state]))
                     ->alignCenter(),
 
-                TextColumn::make('price')
-                    ->label('Price')
-                    ->formatStateUsing(fn (int $state): string => "\u{09F3} ".number_format($state / 100, 2))
+                TextColumn::make('effective_price')
+                    ->label(__('Price'))
+                    ->state(function ($record): string {
+                        $minor = (int) ($record->price ?? $record->product?->price ?? 0);
+
+                        return "\u{09F3}".number_format($minor / 100, 2);
+                    })
                     ->alignEnd(),
             ])
             ->defaultSort('stock', 'asc')
             ->paginated(false)
-            ->emptyStateHeading('Stock looks good!')
-            ->emptyStateDescription('All variants have healthy stock levels.')
+            ->emptyStateHeading(__('Stock levels look healthy'))
+            ->emptyStateDescription(__('No active variants are currently at or below the low-stock threshold.'))
             ->emptyStateIcon('heroicon-o-check-circle')
             ->headerActions([
                 Action::make('view_all_products')
-                    ->label('Manage Products')
+                    ->label(__('Manage Products'))
                     ->url(route('filament.admin.resources.products.index'))
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('primary'),

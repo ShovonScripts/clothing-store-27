@@ -24,7 +24,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -37,16 +37,13 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->brandName(fn () => settings('store_name', config('app.name')))
-            ->brandLogo(fn () => settings('store_logo')
-                ? Storage::disk('public')->url(settings('store_logo'))
-                : null)
-            ->brandLogoHeight('2rem')
-            ->favicon(fn () => settings('store_favicon')
-                ? Storage::disk('public')->url(settings('store_favicon'))
-                : null)
+            ->brandLogo(fn () => $this->resolvePublicAsset(settings('store_logo'), '/storage/branding/store-logo.png'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(fn () => $this->resolvePublicAsset(settings('store_favicon'), '/storage/branding/store-favicon.png'))
             ->colors([
                 'primary' => Color::Amber,
             ])
+            ->sidebarCollapsibleOnDesktop()
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -55,13 +52,13 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                StatsOverview::class,
-                QuickMetricsWidget::class,
-                PendingActionsWidget::class,
-                LowStockAlertsWidget::class,
-                RecentOrders::class,
-                RevenueChartWidget::class,
                 BkashConfigBanner::class,
+                StatsOverview::class,
+                PendingActionsWidget::class,
+                RevenueChartWidget::class,
+                RecentOrders::class,
+                LowStockAlertsWidget::class,
+                QuickMetricsWidget::class,
             ])
             ->databaseNotifications()
             ->middleware([
@@ -79,5 +76,25 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
                 AdminIdleTimeout::class,
             ]);
+    }
+
+    private function resolvePublicAsset(?string $value, string $fallback): string
+    {
+        if (! filled($value)) {
+            return $fallback;
+        }
+
+        if (Str::startsWith($value, ['http://', 'https://', '/'])) {
+            $path = parse_url($value, PHP_URL_PATH);
+            $host = parse_url($value, PHP_URL_HOST);
+
+            if ($path && $host && in_array($host, ['localhost', '127.0.0.1'], true) && str_starts_with($path, '/storage/')) {
+                return $path;
+            }
+
+            return $value;
+        }
+
+        return '/storage/'.ltrim($value, '/');
     }
 }

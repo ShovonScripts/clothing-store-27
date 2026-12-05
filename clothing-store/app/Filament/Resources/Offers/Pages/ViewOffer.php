@@ -6,12 +6,11 @@ namespace App\Filament\Resources\Offers\Pages;
 
 use App\Filament\Resources\Offers\OfferResource;
 use App\Models\Offer;
-use Filament\Infolists\Components\Grid as InfolistGrid;
 use Filament\Infolists\Components\ImageEntry;
-use Filament\Infolists\Components\Section as InfolistSection;
-use Filament\Infolists\Components\Split;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Grid as InfolistGrid;
+use Filament\Schemas\Components\Section as InfolistSection;
 use Filament\Schemas\Schema;
 
 class ViewOffer extends ViewRecord
@@ -22,7 +21,6 @@ class ViewOffer extends ViewRecord
     {
         return $schema
             ->components([
-                Split::make([
                     InfolistSection::make(__('Basic Information'))
                         ->schema([
                             InfolistGrid::make(2)->schema([
@@ -36,11 +34,11 @@ class ViewOffer extends ViewRecord
                                     ->label(__('Category')),
                                 TextEntry::make('type')
                                     ->label(__('Type'))
-                                    ->getStateUsing(fn (Offer $record) => $record->is_combo ? __('Combo') : __('Product'))
+                                    ->getStateUsing(fn (Offer $record) => $record->is_combo ? __('Combo') : __('Single Product'))
                                     ->badge()
                                     ->colors([
-                                        'info' => 'Combo',
-                                        'success' => 'Product',
+                                        'info' => __('Combo'),
+                                        'success' => __('Single Product'),
                                     ]),
                                 TextEntry::make('sort_order')
                                     ->label(__('Sort Order'))
@@ -131,8 +129,6 @@ class ViewOffer extends ViewRecord
                                     ->columnSpanFull(),
                             ]),
                         ]),
-                ])
-                    ->columnSpan(3),
             ]);
     }
 }

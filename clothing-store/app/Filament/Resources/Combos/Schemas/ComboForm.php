@@ -8,14 +8,14 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -138,7 +138,7 @@ class ComboForm
                                             ->schema([
                                                 Grid::make(3)->schema([
                                                     Select::make('product_id')
-                                                        ->label(__('Product'))
+                                                        ->label(__('global.product'))
                                                         ->options(Product::active()->pluck('name', 'id'))
                                                         ->searchable()
                                                         ->preload()

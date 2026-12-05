@@ -47,17 +47,17 @@ class ProductsTable
 
                 TextColumn::make('price')
                     ->label(__('Price'))
-                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state))
+                    ->formatStateUsing(fn (?int $state): string => '৳'.number_format(($state ?? 0) / 100, 2))
                     ->sortable()
                     ->alignEnd(),
 
                 TextColumn::make('variants_sum_stock')
                     ->label(__('Total Stock'))
-                    ->formatStateUsing(fn (int $state) => $state)
+                    ->formatStateUsing(fn ($state): int => (int) ($state ?? 0))
                     ->numeric()
                     ->sortable()
                     ->alignCenter()
-                    ->color(fn (int $state) => $state <= 5 ? 'danger' : ($state <= 20 ? 'warning' : 'success')),
+                    ->color(fn ($state): string => (int) ($state ?? 0) <= 5 ? 'danger' : ((int) ($state ?? 0) <= 20 ? 'warning' : 'success')),
 
                 IconColumn::make('is_active')
                     ->label(__('Active'))

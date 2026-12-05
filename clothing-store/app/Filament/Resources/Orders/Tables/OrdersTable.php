@@ -9,6 +9,7 @@ use App\Actions\CancelOrderAction;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -99,7 +100,7 @@ class OrdersTable
 
                 TextColumn::make('total')
                     ->label(__('Total'))
-                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state))
+                    ->formatStateUsing(fn (?int $state): string => '৳'.number_format(($state ?? 0) / 100, 2))
                     ->sortable()
                     ->alignEnd()
                     ->weight('medium'),
@@ -148,7 +149,7 @@ class OrdersTable
                 Action::make('view')
                     ->label(__('View'))
                     ->icon('heroicon-o-eye')
-                    ->url(fn (Order $record) => static::getResource()::getUrl('view', ['record' => $record]))
+                    ->url(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
                     ->color('primary'),
             ])
             ->toolbarActions([

@@ -83,10 +83,10 @@ class OffersTable
 
                 BadgeColumn::make('type')
                     ->label(__('Type'))
-                    ->getStateUsing(fn (Offer $record) => $record->is_combo ? __('Combo') : __('Product'))
+                    ->getStateUsing(fn (Offer $record) => $record->is_combo ? __('Combo') : __('Single Product'))
                     ->colors([
-                        'info' => 'Combo',
-                        'success' => 'Product',
+                        'info' => __('Combo'),
+                        'success' => __('Single Product'),
                     ])
                     ->sortable()
                     ->toggleable(),
@@ -129,7 +129,7 @@ class OffersTable
                     ->label(__('Type'))
                     ->placeholder(__('All'))
                     ->trueLabel(__('Combo'))
-                    ->falseLabel(__('Product')),
+                    ->falseLabel(__('Single Product')),
 
                 SelectFilter::make('category_id')
                     ->label(__('Category'))

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
 use Filament\Actions\Action;
@@ -14,96 +15,99 @@ use Filament\Widgets\TableWidget as BaseWidget;
 
 class PendingActionsWidget extends BaseWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 2;
 
     protected static ?string $heading = 'Pending Actions';
 
-    protected static ?string $subheading = 'Orders requiring your attention';
+    protected static ?string $subheading = 'Orders awaiting confirmation, verification, or COD settlement';
 
-    protected int|string|array $columnSpan = ['lg' => 2];
+    protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
     {
         return $table
             ->query(
                 Order::query()
-                    ->where(function ($q) {
-                        $q->where('status', OrderStatus::Pending)
-                            ->where('payment_method', 'cod');
-                    })
-                    ->orWhere(function ($q) {
-                        $q->where('status', OrderStatus::Pending)
-                            ->where('payment_method', 'bkash_send_money')
-                            ->where('payment_status', PaymentStatus::AwaitingVerification);
-                    })
-                    ->orWhere(function ($q) {
-                        $q->where('status', OrderStatus::Delivered)
-                            ->where('payment_method', 'cod')
-                            ->where('payment_status', PaymentStatus::Unpaid);
-                    })
-                    ->orWhere(function ($q) {
-                        $q->where('status', OrderStatus::Shipped)
-                            ->where('payment_method', 'cod')
-                            ->where('payment_status', PaymentStatus::Unpaid);
+                    ->where(function ($outer): void {
+                        $outer->where(function ($q): void {
+                            $q->where('status', OrderStatus::Pending)
+                                ->where('payment_method', PaymentMethod::Cod);
+                        })->orWhere(function ($q): void {
+                            $q->where('status', OrderStatus::Pending)
+                                ->where('payment_method', PaymentMethod::BkashSendMoney)
+                                ->where('payment_status', PaymentStatus::AwaitingVerification);
+                        })->orWhere(function ($q): void {
+                            $q->whereIn('status', [OrderStatus::Shipped, OrderStatus::Delivered])
+                                ->where('payment_method', PaymentMethod::Cod)
+                                ->where('payment_status', PaymentStatus::Unpaid);
+                        });
                     })
                     ->latest()
                     ->limit(10)
             )
             ->columns([
                 TextColumn::make('order_number')
-                    ->label('Order #')
+                    ->label(__('Order #'))
                     ->searchable()
-                    ->weight('medium')
+                    ->weight('semibold')
+                    ->color('primary')
                     ->url(fn (Order $record): string => route('filament.admin.resources.orders.view', $record)),
 
                 TextColumn::make('shipping_name')
-                    ->label('Customer')
+                    ->label(__('Customer'))
                     ->searchable(['shipping_name', 'shipping_phone'])
-                    ->placeholder('Guest'),
+                    ->placeholder(__('Guest')),
 
                 TextColumn::make('status')
+                    ->label(__('Status'))
                     ->badge()
                     ->color(fn (OrderStatus $state): string => $state->color())
                     ->formatStateUsing(fn (OrderStatus $state): string => $state->label()),
 
                 TextColumn::make('payment_method')
-                    ->label('Payment')
+                    ->label(__('Payment'))
                     ->badge()
-                    ->color(fn ($state): string => $state === 'cod' ? 'gray' : 'success')
-                    ->formatStateUsing(fn ($state): string => ucfirst(str_replace('_', ' ', $state))),
+                    ->color(fn (PaymentMethod $state): string => $state === PaymentMethod::Cod ? 'gray' : 'purple')
+                    ->formatStateUsing(fn (PaymentMethod $state): string => $state->label()),
 
                 TextColumn::make('payment_status')
-                    ->label('Pay Status')
+                    ->label(__('Pay Status'))
                     ->badge()
-                    ->color(fn ($state): string => match ($state) {
-                        'awaiting_verification' => 'warning',
-                        'unpaid' => 'gray',
-                        'paid' => 'success',
+                    ->color(fn (PaymentStatus $state): string => match ($state) {
+                        PaymentStatus::AwaitingVerification => 'warning',
+                        PaymentStatus::Paid => 'success',
+                        PaymentStatus::Rejected => 'danger',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn ($state): string => ucfirst(str_replace('_', ' ', $state))),
+                    ->formatStateUsing(fn (PaymentStatus $state): string => $state->label()),
 
                 TextColumn::make('total')
-                    ->label('Total')
-                    ->formatStateUsing(fn (int $state): string => "\u{09F3} ".number_format($state / 100, 2))
+                    ->label(__('Total'))
+                    ->formatStateUsing(fn (int $state): string => "\u{09F3}".number_format($state / 100, 2))
+                    ->alignEnd()
                     ->weight('bold'),
 
                 TextColumn::make('created_at')
-                    ->label('Date')
-                    ->dateTime('M d, Y H:i')
+                    ->label(__('Ordered'))
+                    ->since()
+                    ->tooltip(fn (Order $record): string => $record->created_at?->format('M d, Y H:i') ?? '')
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'asc')
             ->paginated(false)
-            ->emptyStateHeading('All caught up!')
-            ->emptyStateDescription('No orders requiring action at the moment.')
+            ->emptyStateHeading(__('All caught up'))
+            ->emptyStateDescription(__('No pending orders or payment verifications require attention right now.'))
             ->emptyStateIcon('heroicon-o-check-circle')
+            ->recordActions([
+                Action::make('review')
+                    ->label(__('Review'))
+                    ->icon('heroicon-o-eye')
+                    ->url(fn (Order $record): string => route('filament.admin.resources.orders.view', $record)),
+            ])
             ->headerActions([
-                Action::make('view_all_pending')
-                    ->label('View All Pending')
-                    ->url(route('filament.admin.resources.orders.index', [
-                        'tableFilters' => ['status' => ['values' => [OrderStatus::Pending->value]]],
-                    ]))
+                Action::make('view_pending')
+                    ->label(__('Open Orders Queue'))
+                    ->url(route('filament.admin.resources.orders.index'))
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('primary'),
             ]);

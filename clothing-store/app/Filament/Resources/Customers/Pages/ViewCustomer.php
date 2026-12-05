@@ -6,12 +6,11 @@ namespace App\Filament\Resources\Customers\Pages;
 
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Models\Customer;
-use Filament\Infolists\Components\Grid;
 use Filament\Infolists\Components\IconEntry;
-use Filament\Infolists\Components\Section;
-use Filament\Infolists\Components\Split;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class ViewCustomer extends ViewRecord
@@ -20,9 +19,8 @@ class ViewCustomer extends ViewRecord
 
     public function infolist(Schema $schema): Schema
     {
-        return Schema::make()
+        return $schema
             ->components([
-                Split::make([
                     Section::make(__('Customer Information'))
                         ->schema([
                             Grid::make(2)->schema([
@@ -77,7 +75,7 @@ class ViewCustomer extends ViewRecord
                                     ->numeric(),
                                 TextEntry::make('total_spent')
                                     ->label(__('Total Spent'))
-                                    ->formatStateUsing(fn (int $state) => '৳'.number_format($state)),
+                                    ->formatStateUsing(fn (?int $state): string => '৳'.number_format(($state ?? 0) / 100, 2)),
                             ]),
                         ]),
 
@@ -95,9 +93,6 @@ class ViewCustomer extends ViewRecord
                                 ->placeholder('—')
                                 ->columnSpanFull(),
                         ]),
-                ])
-                    ->columnSpan(3),
-            ])
-            ->columns(4);
+            ]);
     }
 }

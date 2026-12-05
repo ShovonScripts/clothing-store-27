@@ -97,9 +97,9 @@ test.describe('Deepcheck Storefront Routes, Banners & Error Pages', () => {
     await page.getByRole('button', { name: 'Buy Now' }).click();
     await expect(page.locator('#offer-checkout')).toBeVisible();
 
-    await page.locator('input[type="radio"][value="bkash_send_money"]').check();
-    await expect(page.locator('#offer-checkout')).toContainText('01713993667');
-    await expect(page.locator('#offer-checkout')).toContainText('Send Money to 01713993667');
+    await page.locator('label', { hasText: 'bKash Send Money' }).click();
+    await expect(page.locator('#offer-checkout')).toContainText('01713993667', { timeout: 10000 });
+    await expect(page.locator('#offer-checkout')).toContainText('Send Money to 01713993667', { timeout: 10000 });
 
     expect(pageErrors).toEqual([]);
   });
@@ -151,6 +151,36 @@ test.describe('Deepcheck Storefront Routes, Banners & Error Pages', () => {
     await page.waitForURL(/\/order\/success\//, { timeout: 15000 });
     await expect(page.locator('h1')).toContainText('Order Confirmed!');
     await expect(page.locator('body')).toContainText('৳920.00');
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('/admin dashboard and key admin resources render cleanly without runtime errors', async ({ page }) => {
+    test.setTimeout(60000);
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/admin/login');
+    await page.waitForLoadState('domcontentloaded');
+
+    await page.getByRole('textbox', { name: /Email address/i }).fill('jishovon.job@gmail.com');
+    await page.getByRole('textbox', { name: /Password/i }).fill('12345678');
+    await page.getByRole('button', { name: /Sign in/i }).click();
+
+    await page.waitForURL(/\/admin$/, { timeout: 15000 });
+    await expect(page.locator('body')).toContainText('Pending Actions', { timeout: 10000 });
+    await expect(page.locator('body')).toContainText('Revenue Trend (Last 30 Days)', { timeout: 10000 });
+    await expect(page.locator('body')).toContainText('Recent Orders', { timeout: 10000 });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.locator('body')).toContainText('Delivery Completion', { timeout: 10000 });
+    await expect(page.locator('body')).not.toContainText('bKash needs setup');
+
+    for (const adminPath of ['/admin/coupons', '/admin/offers', '/admin/orders', '/admin/products']) {
+      const resp = await page.goto(adminPath, { waitUntil: 'domcontentloaded' });
+      expect(resp?.status()).toBe(200);
+      await expect(page.locator('h1').first()).toBeVisible({ timeout: 10000 });
+    }
 
     expect(pageErrors).toEqual([]);
   });

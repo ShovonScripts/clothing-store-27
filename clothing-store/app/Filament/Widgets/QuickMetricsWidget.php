@@ -16,56 +16,62 @@ class QuickMetricsWidget extends BaseWidget
 {
     protected static ?int $sort = 6;
 
-    protected ?string $heading = 'Quick Metrics';
+    protected ?string $heading = 'Store Performance';
 
     protected int|string|array $columnSpan = 'full';
+
+    protected function getColumns(): int
+    {
+        return 4;
+    }
 
     protected function getStats(): array
     {
         $totalOrders = Order::count();
         $deliveredOrders = Order::where('status', OrderStatus::Delivered)->count();
-        $totalRevenue = Order::where('payment_status', PaymentStatus::Paid)->sum('total');
-        $avgOrderValue = $deliveredOrders > 0 ? $totalRevenue / $deliveredOrders : 0;
+        $paidOrdersQuery = Order::where('payment_status', PaymentStatus::Paid);
+        $paidCount = (clone $paidOrdersQuery)->count();
+        $avgOrderValue = $paidCount > 0 ? (int) round((float) $paidOrdersQuery->avg('total')) : 0;
         $conversionRate = $totalOrders > 0 ? ($deliveredOrders / $totalOrders) * 100 : 0;
+
+        $totalCustomers = Customer::count();
         $repeatCustomers = Customer::where('total_orders', '>', 1)->count();
-        $repeatRate = Customer::count() > 0 ? ($repeatCustomers / Customer::count()) * 100 : 0;
+        $repeatRate = $totalCustomers > 0 ? ($repeatCustomers / $totalCustomers) * 100 : 0;
+
+        $awaitingBkashCount = Order::where('payment_status', PaymentStatus::AwaitingVerification)->count();
+        $awaitingBkashAmount = (int) Order::where('payment_status', PaymentStatus::AwaitingVerification)->sum('total');
+        $activeCatalogCount = Product::where('is_active', true)->count();
 
         return [
-            Stat::make('Conversion Rate', number_format($conversionRate, 1).'%')
-                ->description('Delivered / Total Orders')
+            Stat::make(__('Delivery Completion'), number_format($conversionRate, 1).'%')
+                ->description(__(':delivered of :total orders delivered', ['delivered' => $deliveredOrders, 'total' => $totalOrders]))
                 ->descriptionIcon('heroicon-m-chart-bar')
-                ->color($conversionRate >= 50 ? 'success' : ($conversionRate >= 25 ? 'warning' : 'danger'))
+                ->color($conversionRate >= 50 ? 'success' : ($conversionRate >= 25 ? 'warning' : 'gray'))
                 ->url(route('filament.admin.resources.orders.index')),
 
-            Stat::make('Avg Order Value', "\u{09F3} ".number_format($avgOrderValue / 100, 2))
-                ->description('Revenue / Delivered Orders')
+            Stat::make(__('Avg Order Value'), "\u{09F3}".number_format($avgOrderValue / 100, 2))
+                ->description(__('Across :count paid orders', ['count' => $paidCount]))
                 ->descriptionIcon('heroicon-m-currency-bangladeshi')
                 ->color('info')
                 ->url(route('filament.admin.resources.orders.index')),
 
-            Stat::make('Repeat Customers', "{$repeatRate}%")
-                ->description("{$repeatCustomers} of ".Customer::count().' customers')
-                ->descriptionIcon('heroicon-m-users')
-                ->color($repeatRate >= 20 ? 'success' : 'warning')
+            Stat::make(__('Repeat Customer Rate'), number_format($repeatRate, 1).'%')
+                ->description(__(':repeat of :total buyers | :products products', [
+                    'repeat' => $repeatCustomers,
+                    'total' => $totalCustomers,
+                    'products' => $activeCatalogCount,
+                ]))
+                ->descriptionIcon('heroicon-m-arrow-path')
+                ->color($repeatRate >= 20 ? 'success' : 'gray')
                 ->url(route('filament.admin.resources.customers.index')),
 
-            Stat::make('Total Revenue', "\u{09F3} ".number_format($totalRevenue / 100, 2))
-                ->description('All time collected payments')
-                ->descriptionIcon('heroicon-m-banknotes')
-                ->color('success')
-                ->url(route('filament.admin.resources.orders.index')),
-
-            Stat::make('Active Products', Product::where('is_active', true)->count())
-                ->description('Currently selling')
-                ->descriptionIcon('heroicon-m-cube')
-                ->color('info')
-                ->url(route('filament.admin.resources.products.index')),
-
-            Stat::make('Total Customers', Customer::count())
-                ->description('Registered customers')
-                ->descriptionIcon('heroicon-m-user-group')
-                ->color('primary')
-                ->url(route('filament.admin.resources.customers.index')),
+            Stat::make(__('Awaiting bKash Verify'), number_format($awaitingBkashCount))
+                ->description("\u{09F3}".number_format($awaitingBkashAmount / 100, 2).' '.__('pending review'))
+                ->descriptionIcon('heroicon-m-device-phone-mobile')
+                ->color($awaitingBkashCount > 0 ? 'warning' : 'success')
+                ->url(route('filament.admin.resources.orders.index', [
+                    'tableFilters' => ['payment_status' => ['value' => PaymentStatus::AwaitingVerification->value]],
+                ])),
         ];
     }
 }

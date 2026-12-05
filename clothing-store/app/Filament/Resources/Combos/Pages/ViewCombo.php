@@ -6,11 +6,10 @@ namespace App\Filament\Resources\Combos\Pages;
 
 use App\Filament\Resources\Combos\ComboResource;
 use App\Models\Combo;
-use Filament\Infolists\Components\Grid as InfolistGrid;
-use Filament\Infolists\Components\Section as InfolistSection;
-use Filament\Infolists\Components\Split;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Grid as InfolistGrid;
+use Filament\Schemas\Components\Section as InfolistSection;
 use Filament\Schemas\Schema;
 
 class ViewCombo extends ViewRecord
@@ -21,7 +20,6 @@ class ViewCombo extends ViewRecord
     {
         return $schema
             ->components([
-                Split::make([
                     InfolistSection::make(__('Basic Information'))
                         ->schema([
                             InfolistGrid::make(2)->schema([
@@ -87,8 +85,6 @@ class ViewCombo extends ViewRecord
                         ->schema([
                             // Items will be displayed via relation manager
                         ]),
-                ])
-                    ->columnSpan(3),
             ]);
     }
 }
