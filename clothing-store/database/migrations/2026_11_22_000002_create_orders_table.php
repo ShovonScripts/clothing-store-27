@@ -14,11 +14,6 @@ return new class extends Migration
             $table->id();
             $table->string('order_number', 20)->unique(); // YYMMDD+4-digit seq
             $table->foreignId('customer_id');
-            // SQLite accepts a reference to a later table; MySQL requires the
-            // customers table to exist before the foreign key is created.
-            if (config('database.default') === 'sqlite') {
-                $table->foreign('customer_id')->references('id')->on('customers')->restrictOnDelete();
-            }
             $table->unsignedInteger('subtotal');
             $table->unsignedInteger('delivery_charge');
             $table->unsignedInteger('discount')->default(0);

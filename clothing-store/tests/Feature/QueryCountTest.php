@@ -102,7 +102,7 @@ class QueryCountTest extends TestCase
         $queryCount = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        // Exact target: 11 queries (optimized from 14)
+        // Exact target: 11 queries (stable)
         // Breakdown:
         // - 1 session read, 1 session write
         // - 1 products count, 1 products page

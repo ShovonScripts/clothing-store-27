@@ -48,12 +48,17 @@ class StockService
 
     public function releaseForOrder(Order $order): void
     {
+        if ($order->stock_released_at) {
+            return;
+        }
+
         $items = $order->items()->get(['variant_id', 'qty'])
             ->map(fn ($item) => ['variant_id' => $item->variant_id, 'qty' => $item->qty])
             ->all();
 
         if (! empty($items)) {
             $this->release($items);
+            $order->update(['stock_released_at' => now()]);
         }
     }
 

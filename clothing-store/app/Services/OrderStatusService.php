@@ -105,13 +105,23 @@ class OrderStatusService
             return;
         }
 
+        // Check if Purchase event was already fired for this order
+        if ($order->pixel_purchase_event_id) {
+            return;
+        }
+
         $lines = $order->items->map(fn ($item) => [
             'id' => (string) $item->variant_id,
             'quantity' => $item->qty,
             'item_price' => $item->price / 100,
         ])->toArray();
 
-        $eventId = (string) Str::uuid();
+        // Use the event ID from checkout (set during order placement)
+        // This ensures the same event ID is used for both client-side and server-side events
+        $eventId = $order->pixel_purchase_event_id ?? (string) Str::uuid();
+
+        // Store the event ID on the order to prevent duplicate firing
+        $order->update(['pixel_purchase_event_id' => $eventId]);
 
         // Queue the server-side event
         Queue::push(function () use ($order, $lines, $eventId) {

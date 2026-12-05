@@ -152,6 +152,23 @@ class ViewOrder extends ViewRecord
                 ->action(fn (Order $record, array $data) => app(ReturnOrderAction::class)->execute($record, Filament::getAuthUser(), $data['restock'] ?? false, $data['note'] ?? null))
                 ->successNotificationTitle(__('Order returned')),
 
+            Action::make('return_failed_delivery')
+                ->label(__('Return (Failed Delivery)'))
+                ->icon('heroicon-o-arrow-uturn-left')
+                ->color('danger')
+                ->visible(fn (Order $record) => $record->status === OrderStatus::FailedDelivery)
+                ->form([
+                    Toggle::make('restock')
+                        ->label(__('Restock items'))
+                        ->default(true)
+                        ->helperText(__('Restocking is recommended for failed deliveries')),
+                    Textarea::make('note')
+                        ->label(__('Return Note'))
+                        ->rows(2),
+                ])
+                ->action(fn (Order $record, array $data) => app(ReturnOrderAction::class)->execute($record, Filament::getAuthUser(), $data['restock'] ?? true, $data['note'] ?? null))
+                ->successNotificationTitle(__('Order returned')),
+
             Action::make('collect_cod')
                 ->label(__('Collect COD'))
                 ->icon('heroicon-o-currency-dollar')

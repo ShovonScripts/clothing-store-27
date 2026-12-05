@@ -33,4 +33,10 @@ enum PaymentStatus: string
             self::Refunded => 'gray',
         };
     }
+
+    /**
+     * Refunded is reserved for future manual refund implementation.
+     * No automated refund process exists; refunds must be manually verified
+     * and recorded by an admin. Do not set this status programmatically.
+     */
 }

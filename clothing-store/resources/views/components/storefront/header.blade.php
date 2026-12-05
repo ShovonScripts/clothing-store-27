@@ -29,6 +29,15 @@
 
             <nav class="store-header__primary hidden lg:flex" aria-label="{{ __('Main navigation') }}">
                 <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
+                <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif class="store-header__offers-link" aria-label="{{ __('Products & Combos') }}">
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7l8 4 8-4M4 7l8 4 8-4"/>
+                        </svg>
+                        <span>{{ __('Products & Combos') }}</span>
+                        <span class="px-1.5 py-0.5 text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-full">{{ __('NEW') }}</span>
+                    </span>
+                </a>
                 <a href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif>{{ __('Shop') }}</a>
                 <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif>{{ __('Categories') }}</a>
                 <a href="{{ route('pages.show', 'size-guide') }}">{{ __('Size Guide') }}</a>

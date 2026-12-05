@@ -6,6 +6,7 @@ use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CategoryController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\LocaleController;
+use App\Http\Controllers\Storefront\OfferController;
 use App\Http\Controllers\Storefront\PageController;
 use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\RobotsController;
@@ -82,9 +83,18 @@ Route::get('/admin/orders/export', [OrderExportController::class, 'csv'])
     ->name('orders.export.csv')
     ->middleware('role:admin');
 
-// API for performance measurement
-Route::get('/api/product-slug', function () {
-    $slug = Product::where('is_active', true)->value('slug');
+// API for performance measurement (local only)
+if (app()->environment('local')) {
+    Route::get('/api/product-slug', function () {
+        $slug = Product::where('is_active', true)->value('slug');
 
-    return response()->json(['slug' => $slug]);
-})->name('api.product-slug');
+        return response()->json(['slug' => $slug]);
+    })->name('api.product-slug');
+}
+
+// Offers & Combos Routes
+Route::prefix('offers')->name('offers.')->group(function () {
+    Route::get('/', [OfferController::class, 'index'])->name('index');
+    Route::get('/{offer:slug}', [OfferController::class, 'show'])->name('show');
+    Route::get('/combo/{combo:slug}', [OfferController::class, 'comboShow'])->name('combo');
+});

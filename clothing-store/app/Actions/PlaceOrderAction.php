@@ -195,6 +195,7 @@ class PlaceOrderAction
                 'gclid' => session('utm_params.gclid'),
                 'landing_page' => session('utm_params.landing_page'),
                 'referrer' => session('utm_params.referrer'),
+                'pixel_purchase_event_id' => $data->metaPixelEventId,
             ]);
 
             foreach ($pricing['breakdown']['items'] as $item) {

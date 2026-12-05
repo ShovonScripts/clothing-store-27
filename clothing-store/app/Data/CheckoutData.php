@@ -29,6 +29,7 @@ readonly class CheckoutData
         public string $idempotencyToken,
         public string $ipAddress,
         public Collection $lines, // CartLineData objects
+        public ?string $metaPixelEventId = null,
     ) {}
 
     public static function fromRequest(array|self $data, Collection $lines, string $ip): self
@@ -60,6 +61,7 @@ readonly class CheckoutData
             idempotencyToken: $data['idempotency_token'] ?? Str::random(8),
             ipAddress: $data['ip'] ?? '127.0.0.1',
             lines: $lines,
+            metaPixelEventId: $data['meta_pixel_event_id'] ?? null,
         );
     }
 
@@ -83,6 +85,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $ip,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -106,6 +109,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -129,6 +133,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -152,6 +157,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -175,6 +181,7 @@ readonly class CheckoutData
             idempotencyToken: $token,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -198,6 +205,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -221,6 +229,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -244,6 +253,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -267,6 +277,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -290,6 +301,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 
@@ -313,6 +325,7 @@ readonly class CheckoutData
             idempotencyToken: $this->idempotencyToken,
             ipAddress: $this->ipAddress,
             lines: $this->lines,
+            metaPixelEventId: $this->metaPixelEventId,
         );
     }
 }

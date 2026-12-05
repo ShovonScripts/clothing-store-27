@@ -11,13 +11,19 @@ class CartService
 {
     public const SESSION_KEY = 'cart';
 
+    private ?Collection $cachedCart = null;
+
     public function get(): Collection
     {
+        if ($this->cachedCart !== null) {
+            return $this->cachedCart;
+        }
+
         $sessionCart = session()->get(self::SESSION_KEY, []);
         $variantIds = array_keys($sessionCart);
 
         if (empty($variantIds)) {
-            return collect();
+            return $this->cachedCart = collect();
         }
 
         $variants = ProductVariant::with(['product', 'color'])
@@ -26,7 +32,7 @@ class CartService
             ->get()
             ->keyBy('id');
 
-        return collect($sessionCart)->map(function (int $qty, string $variantId) use ($variants) {
+        return $this->cachedCart = collect($sessionCart)->map(function (int $qty, string $variantId) use ($variants) {
             $variant = $variants->get((int) $variantId);
             if (! $variant) {
                 return null;
@@ -34,6 +40,15 @@ class CartService
 
             return $this->revalidateItemFromLoaded($variant, (int) $qty);
         })->filter()->values();
+    }
+
+    /**
+     * Invalidate the request-scoped cart cache.
+     * Call after any mutation (add, update, remove, clear).
+     */
+    public function invalidateCache(): void
+    {
+        $this->cachedCart = null;
     }
 
     public function getRaw(): array
@@ -67,6 +82,8 @@ class CartService
         $cart[$variantId] = $validated['qty'];
         session()->put(self::SESSION_KEY, $cart);
 
+        $this->invalidateCache();
+
         return $validated;
     }
 
@@ -79,6 +96,8 @@ class CartService
             unset($cart[$variantId]);
             session()->put(self::SESSION_KEY, $cart);
 
+            $this->invalidateCache();
+
             return null;
         }
 
@@ -90,6 +109,8 @@ class CartService
         $cart[$variantId] = $validated['qty'];
         session()->put(self::SESSION_KEY, $cart);
 
+        $this->invalidateCache();
+
         return $validated;
     }
 
@@ -99,6 +120,8 @@ class CartService
         $cart = $this->getRaw();
         unset($cart[$variantId]);
         session()->put(self::SESSION_KEY, $cart);
+
+        $this->invalidateCache();
     }
 
     public function has(string|int $variantId): bool
@@ -112,6 +135,7 @@ class CartService
     public function clear(): void
     {
         session()->forget(self::SESSION_KEY);
+        $this->invalidateCache();
     }
 
     private function revalidateItem(string|int $variantId, int $requestedQty): ?array

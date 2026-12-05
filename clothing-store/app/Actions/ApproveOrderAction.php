@@ -24,6 +24,10 @@ class ApproveOrderAction
             throw new \InvalidArgumentException('bKash orders must be verified through the payment verification flow');
         }
 
+        if (! $order->isCod()) {
+            throw new \InvalidArgumentException('Only COD orders can be approved directly');
+        }
+
         return DB::transaction(function () use ($order, $approvedBy, $note) {
             return $this->statusService->transition(
                 $order,

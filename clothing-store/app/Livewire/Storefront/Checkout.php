@@ -255,8 +255,12 @@ class Checkout extends Component
         $this->error = null;
         $pixelItems = collect($pricing['breakdown']['items']);
 
-        // Fire Meta Pixel InitiateCheckout
+        // Generate a single event ID for the entire checkout flow
+        // This will be used for all client-side events and passed to the server
+        // to ensure the server-side Purchase event uses the same event ID
         $eventId = (string) Str::uuid();
+
+        // Fire Meta Pixel InitiateCheckout
         $this->dispatch('meta-pixel:initiate-checkout', params: [
             'content_type' => 'product',
             'content_ids' => $pixelItems->map(fn (array $item) => (string) $item['variant_id'])->toArray(),
@@ -293,6 +297,7 @@ class Checkout extends Component
                 'idempotency_token' => $this->form['idempotency_token'],
                 'total' => $pricing['total'],
                 'ip' => request()->ip(),
+                'meta_pixel_event_id' => $eventId,
             ], $lines, request()->ip());
 
             $order = app(PlaceOrderAction::class)->execute($data);

@@ -20,6 +20,10 @@ class ShipOrderAction
             throw new \InvalidArgumentException('Courier and consignment ID are required');
         }
 
+        if ($order->status !== OrderStatus::Processing) {
+            throw new \InvalidArgumentException('Only processing orders can be shipped');
+        }
+
         return DB::transaction(function () use ($order, $by, $courier, $consignmentId, $trackingUrl) {
             $order->update([
                 'courier' => $courier,
