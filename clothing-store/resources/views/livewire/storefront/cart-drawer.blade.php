@@ -1,7 +1,7 @@
 <div wire:ignore.self x-cloak x-show="$wire.isOpen" x-transition.opacity class="fixed inset-0 z-50 lg:hidden" wire:click="close" @keydown.escape.window="$wire.close()">
-    <div class="absolute inset-0 bg-black/50 transition-opacity" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-black/50 transition-opacity duration-200" aria-hidden="true"></div>
 
-    <div class="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-white shadow-xl transition-transform" x-on:click.stop x-trap.inert="$wire.isOpen" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-white shadow-xl" x-show="$wire.isOpen" x-transition:enter="transition transform ease-out duration-250" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition transform ease-in duration-200" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" x-on:click.stop x-trap.inert="$wire.isOpen" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div class="flex items-center justify-between p-4 border-b">
             <h2 id="cart-title" class="text-lg font-semibold text-gray-900">{{ __('global.cart') }} ({{ $count }})</h2>
             <button wire:click="close" class="text-gray-400 hover:text-gray-600" aria-label="{{ __('cart.close_cart') }}">
@@ -27,7 +27,7 @@
                             <div class="flex-1 min-w-0">
                                 <h3 class="text-sm font-medium text-gray-900 truncate">{{ $item['product_name'] }}</h3>
                                 <p class="text-xs text-gray-500">{{ $item['variant_size'] }} / {{ $item['variant_color'] }}</p>
-                                <p class="text-sm font-medium text-primary">{{ moneyShort($item['price']) }}</p>
+                                <p class="text-sm font-medium text-primary">৳{{ number_format($item['price'] / 100, 2) }}</p>
 
                                 <div class="flex items-center gap-2 mt-2">
                                     <button wire:click="updateQty({{ $item['variant_id'] }}, {{ $item['qty'] - 1 }})" class="w-8 h-8 rounded border border-gray-300 flex items-center justify-center hover:bg-gray-50" aria-label="Decrease quantity">
@@ -49,7 +49,7 @@
                 <div class="mt-6 pt-4 border-t">
                     <div class="flex justify-between text-sm">
                         <span class="text-gray-500">{{ __('Subtotal') }}</span>
-                        <span class="font-medium text-gray-900">{{ moneyShort($subtotal) }}</span>
+                        <span class="font-medium text-gray-900">৳{{ number_format($subtotal / 100, 2) }}</span>
                     </div>
                     <p class="text-xs text-gray-400 mt-1">{{ __('Delivery charges calculated at checkout') }}</p>
 

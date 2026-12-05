@@ -33,7 +33,7 @@ class SecurityHeaders
                "font-src 'self' https://fonts.gstatic.com data:; ".
                "img-src 'self' data: https:; ".
                "connect-src 'self' https://connect.facebook.net https://www.google-analytics.com; ".
-               'frame-src https://www.facebook.com; '.
+               'frame-src https://www.facebook.com https://www.youtube.com https://www.youtube-nocookie.com; '.
                "frame-ancestors 'none'; ".
                "base-uri 'self'; ".
                "form-action 'self';";

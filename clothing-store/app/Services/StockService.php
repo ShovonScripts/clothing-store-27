@@ -13,18 +13,41 @@ class StockService
 {
     public function reserve(array $items): bool
     {
-        DB::transaction(function () use ($items) {
-            foreach ($items as $item) {
-                $variant = ProductVariant::where('id', $item['variant_id'])
+        if (empty($items)) {
+            return true;
+        }
+
+        // Aggregate required quantities per variant and lock in deterministic ID order
+        // so every component is validated before any stock is decremented.
+        $requiredByVariant = [];
+        foreach ($items as $item) {
+            $variantId = (int) $item['variant_id'];
+            $qty = (int) $item['qty'];
+            if ($qty <= 0) {
+                throw new \InvalidArgumentException('Quantity must be at least 1');
+            }
+            $requiredByVariant[$variantId] = ($requiredByVariant[$variantId] ?? 0) + $qty;
+        }
+        ksort($requiredByVariant);
+
+        DB::transaction(function () use ($requiredByVariant) {
+            $lockedVariants = [];
+
+            foreach ($requiredByVariant as $variantId => $qty) {
+                $variant = ProductVariant::where('id', $variantId)
                     ->where('is_active', true)
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if ($variant->stock < $item['qty']) {
-                    throw new OutOfStockException($variant, $item['qty']);
+                if ($variant->stock < $qty) {
+                    throw new OutOfStockException($variant, $qty);
                 }
 
-                $variant->decrement('stock', $item['qty']);
+                $lockedVariants[$variantId] = $variant;
+            }
+
+            foreach ($requiredByVariant as $variantId => $qty) {
+                $lockedVariants[$variantId]->decrement('stock', $qty);
             }
         });
 

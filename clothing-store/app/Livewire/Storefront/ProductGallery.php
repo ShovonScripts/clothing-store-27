@@ -27,10 +27,23 @@ class ProductGallery extends Component
     {
         $media = $this->product->getMedia('gallery');
         $this->images = $media->map(function ($media) {
+            $normalize = function (?string $url): ?string {
+                if (! $url) {
+                    return null;
+                }
+                $path = parse_url($url, PHP_URL_PATH);
+                $host = parse_url($url, PHP_URL_HOST);
+                if ($path && $host && in_array($host, ['localhost', '127.0.0.1'], true) && str_starts_with($path, '/storage/')) {
+                    return $path;
+                }
+
+                return $url;
+            };
+
             return [
                 'id' => $media->id,
-                'url' => $media->getUrl('large'),
-                'thumb' => $media->getUrl('thumb'),
+                'url' => $normalize($media->getUrl('large')),
+                'thumb' => $normalize($media->getUrl('thumb')),
                 'alt' => $media->getCustomProperty('alt') ?? $this->product->getDisplayNameAttribute(),
             ];
         })->toArray();

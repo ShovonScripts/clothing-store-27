@@ -34,6 +34,11 @@
             $seo = $page ? $seoService->getPageMetadata($page) : $seoService->getMetadata('page');
         } elseif ($routeName === 'search') {
             $seo = $seoService->getSearchMetadata((string) request()->query('q', ''));
+        } elseif ($routeName === 'offers.index') {
+            $landing = $landing ?? \App\Models\OfferLandingPage::current();
+            $seo = ($landing && $landing->isPublishedAndReady())
+                ? $seoService->getOfferLandingMetadata($landing)
+                : $seoService->getMetadata('general');
         } else {
             $seo = $seoService->getMetadata('general');
         }
@@ -43,7 +48,7 @@
         $canonicalUrl = $seo['canonical_url'];
         $robots = $seo['robots'];
 
-        $livewireRoutes = ['shop', 'product.show', 'cart.page', 'checkout', 'order.success', 'track.order', 'categories', 'search', 'pages.show'];
+        $livewireRoutes = ['shop', 'product.show', 'cart.page', 'checkout', 'order.success', 'track.order', 'categories', 'search', 'pages.show', 'offers.index'];
         $needsLivewire = in_array($routeName, $livewireRoutes, true);
         $metaPixel = app(\App\Services\MetaPixelService::class);
     ?>
@@ -71,7 +76,15 @@
 
     <!-- Favicon -->
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!empty($seo['favicon_url'])): ?>
-        <link rel="icon" type="image/png" href="<?php echo e($seo['favicon_url']); ?>">
+        <?php
+            $faviconHref = $seo['favicon_url'];
+            $faviconPath = parse_url($faviconHref, PHP_URL_PATH);
+            $faviconHost = parse_url($faviconHref, PHP_URL_HOST);
+            if ($faviconPath && $faviconHost && in_array($faviconHost, ['localhost', '127.0.0.1'], true) && str_starts_with($faviconPath, '/storage/')) {
+                $faviconHref = $faviconPath;
+            }
+        ?>
+        <link rel="icon" type="image/png" href="<?php echo e($faviconHref); ?>">
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     <!-- Open Graph -->
@@ -137,20 +150,70 @@
 
     <?php echo $__env->yieldPushContent('scripts'); ?>
 
+    <div id="store-toast" role="status" aria-live="polite" class="store-toast hidden">
+        <div class="store-toast__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="store-toast__body">
+            <p id="store-toast-message" class="store-toast__message"></p>
+        </div>
+        <a id="store-toast-action" href="<?php echo e(route('cart.page')); ?>" class="store-toast__action"><?php echo e(__('View Cart')); ?></a>
+    </div>
+
     <script>
-        document.addEventListener('cart-count-changed', function (event) {
-            if (event.detail && typeof event.detail.count !== 'undefined') {
-                var count = Number(event.detail.count);
-                document.querySelectorAll('#cart-count, .store-header__mobile-cart-count').forEach(function (badge) {
-                    badge.textContent = count;
-                    badge.classList.toggle('hidden', count === 0);
+        (function () {
+            var toastTimer = null;
+            function triggerCartPop() {
+                document.querySelectorAll('.store-header__cart, #cart-count, .store-header__mobile-cart-count').forEach(function (el) {
+                    el.classList.remove('is-cart-popping');
+                    void el.offsetWidth;
+                    el.classList.add('is-cart-popping');
                 });
-                var cartLink = document.querySelector('.store-header__cart');
-                if (cartLink) {
-                    cartLink.setAttribute('aria-label', count > 0 ? '<?php echo e(__('global.cart')); ?> (' + count + ')' : '<?php echo e(__('global.cart')); ?>');
-                }
             }
-        });
+
+            function showStoreToast(message, type) {
+                var toast = document.getElementById('store-toast');
+                var msgEl = document.getElementById('store-toast-message');
+                var actionEl = document.getElementById('store-toast-action');
+                if (!toast || !msgEl) return;
+
+                msgEl.textContent = message || '<?php echo e(__('messages.added_to_cart')); ?>';
+                toast.classList.toggle('store-toast--error', type === 'error');
+                if (actionEl) {
+                    actionEl.classList.toggle('hidden', type === 'error');
+                }
+                toast.classList.remove('hidden', 'is-visible');
+                void toast.offsetWidth;
+                toast.classList.add('is-visible');
+
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.remove('is-visible');
+                    setTimeout(function () { toast.classList.add('hidden'); }, 220);
+                }, 2600);
+            }
+
+            document.addEventListener('cart-count-changed', function (event) {
+                if (event.detail && typeof event.detail.count !== 'undefined') {
+                    var count = Number(event.detail.count);
+                    document.querySelectorAll('#cart-count, .store-header__mobile-cart-count').forEach(function (badge) {
+                        badge.textContent = count;
+                        badge.classList.toggle('hidden', count === 0);
+                    });
+                    var cartLink = document.querySelector('.store-header__cart');
+                    if (cartLink) {
+                        cartLink.setAttribute('aria-label', count > 0 ? '<?php echo e(__('global.cart')); ?> (' + count + ')' : '<?php echo e(__('global.cart')); ?>');
+                    }
+                    triggerCartPop();
+                }
+            });
+
+            document.addEventListener('notify', function (event) {
+                if (event.detail && event.detail.message) {
+                    showStoreToast(event.detail.message, event.detail.type || 'success');
+                }
+            });
+        })();
 
         // Meta Pixel event dispatcher
         window.MetaPixel = {

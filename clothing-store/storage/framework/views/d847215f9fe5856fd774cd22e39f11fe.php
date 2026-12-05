@@ -88,19 +88,45 @@
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-        <button type="button"
-            wire:click="addToCart"
-            class="w-full bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors
-                <?php echo e($variantPicker->isOutOfStock() ? 'opacity-50 cursor-not-allowed' : ''); ?>"
-            <?php echo e($variantPicker->isOutOfStock() ? 'disabled' : ''); ?>>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($variantPicker->isOutOfStock()): ?>
-                <?php echo e(__('product.out_of_stock')); ?>
+        <div x-data="{ justAdded: false, timer: null }"
+             @added-to-cart-feedback.window="justAdded = false; $nextTick(() => { justAdded = true; clearTimeout(timer); timer = setTimeout(() => justAdded = false, 1800); })"
+             class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button type="button"
+                wire:click="addToCart"
+                wire:loading.attr="disabled"
+                wire:target="addToCart,buyNow"
+                :class="justAdded ? 'bg-emerald-600 hover:bg-emerald-600 text-white add-cart-pop' : 'bg-primary hover:bg-primary/90 text-white'"
+                class="w-full min-h-[48px] py-3 px-5 rounded-lg font-medium inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all duration-200 <?php echo e($variantPicker->isOutOfStock() ? 'opacity-50 cursor-not-allowed' : ''); ?>"
+                <?php echo e($variantPicker->isOutOfStock() ? 'disabled' : ''); ?>>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($variantPicker->isOutOfStock()): ?>
+                    <?php echo e(__('product.out_of_stock')); ?>
 
-            <?php else: ?>
-                <?php echo e(__('product.add_to_cart')); ?>
+                <?php else: ?>
+                    <svg x-show="!justAdded" class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L21 8H6" />
+                        <circle cx="10" cy="20" r="1" fill="currentColor" />
+                        <circle cx="18" cy="20" r="1" fill="currentColor" />
+                    </svg>
+                    <svg x-show="justAdded" x-cloak class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span x-show="!justAdded"><?php echo e(__('product.add_to_cart')); ?></span>
+                    <span x-show="justAdded" x-cloak><?php echo e(__('Added!')); ?></span>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </button>
 
-            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-        </button>
+            <button type="button"
+                wire:click="buyNow"
+                wire:loading.attr="disabled"
+                wire:target="addToCart,buyNow"
+                class="w-full min-h-[48px] py-3 px-5 rounded-lg font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[#1a1a2e] inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 transition-colors <?php echo e($variantPicker->isOutOfStock() ? 'opacity-50 cursor-not-allowed' : ''); ?>"
+                <?php echo e($variantPicker->isOutOfStock() ? 'disabled' : ''); ?>>
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+                <span><?php echo e(__('Buy Now')); ?></span>
+            </button>
+        </div>
     </div>
 
     <div wire:show="!selectedVariantId" wire:transition class="text-center py-8 text-gray-500">

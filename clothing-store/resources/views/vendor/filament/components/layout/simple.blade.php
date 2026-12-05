@@ -62,7 +62,7 @@
                     <div class="bg-white rounded-2xl shadow-xl p-8 sm:p-10 border border-gray-100">
                         <div class="text-center mb-8">
                             @if(settings('store_logo'))
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(settings('store_logo')) }}" alt="" class="mx-auto mb-4 max-h-16 max-w-48 object-contain">
+                                <img src="{{ \Illuminate\Support\Str::startsWith(settings('store_logo'), ['http://', 'https://', '/']) ? settings('store_logo') : '/storage/'.ltrim(settings('store_logo'), '/') }}" alt="" class="mx-auto mb-4 max-h-16 max-w-48 object-contain">
                             @else
                                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-100 text-primary-600 mb-4">
                                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

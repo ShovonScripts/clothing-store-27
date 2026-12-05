@@ -27,6 +27,7 @@ class TrackOrder extends Component
 
     public function track(): void
     {
+        $this->error = null;
         $this->validate([
             'orderNumber' => 'required|string|min:10|max:20',
             'phone' => 'required|string|min:11|max:14',
@@ -106,6 +107,9 @@ class TrackOrder extends Component
 
     public function render()
     {
-        return view('livewire.storefront.track-order');
+        return view('livewire.storefront.track-order')
+            ->layout('layouts.app', [
+                'title' => __('Track Order').' - '.settings('store_name', config('store.name')),
+            ]);
     }
 }

@@ -1,9 +1,10 @@
 <div class="relative">
     <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($currentImage): ?>
-            <img src="<?php echo e($currentImage['url']); ?>"
+            <img <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'gallery-main-'.e($currentImageIndex).''; ?>wire:key="gallery-main-<?php echo e($currentImageIndex); ?>"
+                 src="<?php echo e($currentImage['url']); ?>"
                  alt="<?php echo e($currentImage['alt']); ?>"
-                 class="w-full h-full object-cover transition-opacity duration-300"
+                 class="w-full h-full object-cover animate-gallery-fade"
                  loading="eager"
                  fetchpriority="high">
         <?php else: ?>

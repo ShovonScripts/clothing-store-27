@@ -6,7 +6,7 @@
             <div class="lg:col-span-1">
                 <a href="{{ route('home') }}" class="flex items-center gap-2 mb-4" aria-label="{{ $storeName }} - Home">
                     @if($storeLogo)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($storeLogo) }}" alt="" class="max-h-10 max-w-40 object-contain">
+                        <img src="{{ \Illuminate\Support\Str::startsWith($storeLogo, ['http://', 'https://', '/']) ? $storeLogo : '/storage/'.ltrim($storeLogo, '/') }}" alt="" class="max-h-10 max-w-40 object-contain">
                     @else
                         <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
                             <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

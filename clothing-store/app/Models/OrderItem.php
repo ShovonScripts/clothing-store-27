@@ -16,6 +16,8 @@ class OrderItem extends Model
         'order_id',
         'product_id',
         'variant_id',
+        'combo_id',
+        'offer_landing_page_id',
         'product_name',
         'product_slug',
         'variant_size',
@@ -25,12 +27,16 @@ class OrderItem extends Model
         'price',
         'qty',
         'line_total',
+        'bundle_price',
     ];
 
     protected $casts = [
+        'combo_id' => 'integer',
+        'offer_landing_page_id' => 'integer',
         'price' => 'integer',
         'qty' => 'integer',
         'line_total' => 'integer',
+        'bundle_price' => 'integer',
     ];
 
     public function order(): BelongsTo
@@ -46,5 +52,15 @@ class OrderItem extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'variant_id');
+    }
+
+    public function combo(): BelongsTo
+    {
+        return $this->belongsTo(Combo::class);
+    }
+
+    public function offerLandingPage(): BelongsTo
+    {
+        return $this->belongsTo(OfferLandingPage::class);
     }
 }

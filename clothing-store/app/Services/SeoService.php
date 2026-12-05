@@ -225,6 +225,40 @@ class SeoService
         return $base;
     }
 
+    public function getOfferLandingMetadata(\App\Models\OfferLandingPage $landing): array
+    {
+        $base = $this->getMetadata('offer_landing');
+
+        $title = $this->firstFilled($landing->meta_title)
+            ?? $this->firstFilled($landing->headline)
+            ?? $landing->getTargetDisplayName().' - '.$base['title'];
+
+        $description = $this->firstFilled($landing->meta_description)
+            ?? $this->firstFilled($landing->description)
+            ?? Str::limit(strip_tags((string) ($landing->promo_content ?? '')), 160);
+
+        $canonicalUrl = $this->canonicalUrl('offers');
+
+        $base['title'] = $title;
+        $base['description'] = $description !== '' ? $description : $base['description'];
+        $base['keywords'] = $this->firstFilled($landing->meta_keywords) ?? $base['keywords'];
+        $base['canonical_url'] = $canonicalUrl;
+        $base['og_url'] = $canonicalUrl;
+        $base['og_title'] = $title;
+        $base['og_description'] = $base['description'];
+        $base['twitter_title'] = $title;
+        $base['twitter_description'] = $base['description'];
+        $base['og_type'] = 'product';
+
+        $ogImage = $this->resolveImageUrl($landing->getOgImageUrl());
+        if ($ogImage !== '') {
+            $base['og_image'] = $ogImage;
+            $base['twitter_image'] = $ogImage;
+        }
+
+        return $base;
+    }
+
     public function websiteName(?array $settings = null): string
     {
         $settings ??= $this->getAll();

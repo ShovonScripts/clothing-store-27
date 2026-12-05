@@ -90,10 +90,13 @@ class PlaceOrderAction
         return DB::transaction(function () use ($data, $phone, $method, $isBkash, $trxid, $items, $cacheKey) {
             $this->stockService->reserve($items);
 
-            $customer = Customer::firstOrCreate(
+            $customer = Customer::withTrashed()->firstOrCreate(
                 ['phone' => $phone],
                 ['name' => $data->name ?? null, 'email' => $data->email ?? null]
             );
+            if ($customer->trashed()) {
+                $customer->restore();
+            }
 
             if ($customer->is_blacklisted) {
                 throw new \InvalidArgumentException('Order cannot be processed');
@@ -203,6 +206,8 @@ class PlaceOrderAction
                     'order_id' => $order->id,
                     'product_id' => $item['product_id'],
                     'variant_id' => $item['variant_id'],
+                    'combo_id' => $item['combo_id'] ?? null,
+                    'offer_landing_page_id' => $item['offer_landing_page_id'] ?? null,
                     'product_name' => $item['name'],
                     'product_slug' => $item['product_slug'],
                     'variant_size' => $item['size'],
@@ -211,6 +216,7 @@ class PlaceOrderAction
                     'price' => $item['price'],
                     'qty' => $item['qty'],
                     'line_total' => $item['line_total'],
+                    'bundle_price' => $item['bundle_price'] ?? null,
                 ]);
             }
 
@@ -261,7 +267,9 @@ class PlaceOrderAction
                 'last_order_date' => now()->toDateString(),
             ]);
 
-            $this->cartService->clear();
+            if ($data->clearCart) {
+                $this->cartService->clear();
+            }
 
             cache()->put($cacheKey, $order, now()->addMinutes(10));
 

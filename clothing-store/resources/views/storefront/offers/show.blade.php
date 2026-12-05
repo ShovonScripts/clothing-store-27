@@ -417,7 +417,7 @@
                         @if($offer->is_combo)
                             <span class="badge badge-combo">{{ __('Combo') }}</span>
                         @else
-                            <span class="badge badge-product">{{ __('Product') }}</span>
+                            <span class="badge badge-product">{{ __('Product Offer') }}</span>
                         @endif
 
                         @if($offer->is_featured)

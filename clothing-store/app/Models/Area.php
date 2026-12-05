@@ -14,10 +14,12 @@ class Area extends Model
         'name',
         'name_bn',
         'is_inside_city',
+        'is_active',
     ];
 
     protected $casts = [
         'is_inside_city' => 'boolean',
+        'is_active' => 'boolean',
     ];
 
     public function district(): BelongsTo

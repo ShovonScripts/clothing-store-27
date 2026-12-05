@@ -139,25 +139,51 @@ class VariantPicker extends Component
             app(CartService::class)->add($this->selectedVariantId, $this->quantity);
             $this->dispatch('cart-updated');
             $this->dispatch('cart-count-changed', count: app(CartService::class)->count());
+            $this->dispatch('added-to-cart-feedback', variantId: $this->selectedVariantId);
             $this->dispatch('open-cart');
             $this->dispatch('notify', message: __('messages.added_to_cart'), type: 'success');
 
             // Fire Meta Pixel AddToCart event
-            $variant = $this->selectedVariant();
-            if ($variant) {
-                $eventId = (string) Str::uuid();
-                $this->dispatch('meta-pixel:add-to-cart', params: [
-                    'content_type' => 'product',
-                    'content_ids' => [(string) $this->product->id],
-                    'content_name' => $this->product->getDisplayNameAttribute(),
-                    'content_category' => $this->product->category?->getDisplayNameAttribute() ?? '',
-                    'value' => (($variant->price ?? $this->product->price) * $this->quantity) / 100,
-                    'currency' => 'BDT',
-                ], eventId: $eventId);
-            }
+            $this->dispatchAddToCartPixel();
         } catch (\InvalidArgumentException $e) {
             $this->dispatch('notify', message: $e->getMessage(), type: 'error');
         }
+    }
+
+    public function buyNow(): void
+    {
+        if (! $this->selectedVariantId || $this->quantity < 1) {
+            return;
+        }
+
+        try {
+            app(CartService::class)->add($this->selectedVariantId, $this->quantity);
+            $this->dispatch('cart-updated');
+            $this->dispatch('cart-count-changed', count: app(CartService::class)->count());
+            $this->dispatchAddToCartPixel();
+
+            $this->redirect(route('cart.page'));
+        } catch (\InvalidArgumentException $e) {
+            $this->dispatch('notify', message: $e->getMessage(), type: 'error');
+        }
+    }
+
+    private function dispatchAddToCartPixel(): void
+    {
+        $variant = $this->selectedVariant();
+        if (! $variant) {
+            return;
+        }
+
+        $eventId = (string) Str::uuid();
+        $this->dispatch('meta-pixel:add-to-cart', params: [
+            'content_type' => 'product',
+            'content_ids' => [(string) $this->product->id],
+            'content_name' => $this->product->getDisplayNameAttribute(),
+            'content_category' => $this->product->category?->getDisplayNameAttribute() ?? '',
+            'value' => (($variant->price ?? $this->product->price) * $this->quantity) / 100,
+            'currency' => 'BDT',
+        ], eventId: $eventId);
     }
 
     public function availableColorOptions(): Collection

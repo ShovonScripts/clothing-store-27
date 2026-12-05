@@ -20,7 +20,7 @@
 
             <a href="<?php echo e(route('home')); ?>" class="store-header__brand" aria-label="<?php echo e($storeName); ?> - <?php echo e(__('Home')); ?>">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($storeLogo): ?>
-                    <img src="<?php echo e(\Illuminate\Support\Facades\Storage::disk('public')->url($storeLogo)); ?>" alt="" class="store-header__logo">
+                    <img src="<?php echo e(\Illuminate\Support\Str::startsWith($storeLogo, ['http://', 'https://', '/']) ? $storeLogo : '/storage/'.ltrim($storeLogo, '/')); ?>" alt="" class="store-header__logo">
                 <?php else: ?>
                     <span class="store-header__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -29,19 +29,14 @@
 
             <nav class="store-header__primary hidden lg:flex" aria-label="<?php echo e(__('Main navigation')); ?>">
                 <a href="<?php echo e(route('home')); ?>" <?php if(request()->routeIs('home')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Home')); ?></a>
-                <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?> class="store-header__offers-link" aria-label="<?php echo e(__('Products & Combos')); ?>">
-                    <span class="flex items-center gap-1.5">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7l8 4 8-4M4 7l8 4 8-4"/>
-                        </svg>
-                        <span><?php echo e(__('Products & Combos')); ?></span>
-                        <span class="px-1.5 py-0.5 text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-full"><?php echo e(__('NEW')); ?></span>
-                    </span>
+                <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?> class="store-header__offers-link">
+                    <span><?php echo e(__('Products & Combos')); ?></span>
+                    <span class="store-header__offers-badge"><?php echo e(__('HOT')); ?></span>
                 </a>
                 <a href="<?php echo e(route('shop')); ?>" <?php if(request()->routeIs('shop')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Shop')); ?></a>
                 <a href="<?php echo e(route('categories')); ?>" <?php if(request()->routeIs('categories')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Categories')); ?></a>
-                <a href="<?php echo e(route('pages.show', 'size-guide')); ?>"><?php echo e(__('Size Guide')); ?></a>
-                <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>"><?php echo e(__('Delivery')); ?></a>
+                <a href="<?php echo e(route('pages.show', 'size-guide')); ?>" <?php if(request()->is('page/size-guide')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Size Guide')); ?></a>
+                <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>" <?php if(request()->is('page/delivery-info')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Delivery')); ?></a>
             </nav>
 
             <div class="store-header__actions">
@@ -92,10 +87,11 @@
         <nav aria-label="<?php echo e(__('Mobile navigation')); ?>">
             <div class="store-header__mobile-main">
                 <a href="<?php echo e(route('home')); ?>" <?php if(request()->routeIs('home')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Home')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Products & Combos')); ?><span class="store-header__offers-badge"><?php echo e(__('HOT')); ?></span></a>
                 <a href="<?php echo e(route('shop')); ?>" <?php if(request()->routeIs('shop')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Shop')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 <a href="<?php echo e(route('categories')); ?>" <?php if(request()->routeIs('categories')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Categories')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="<?php echo e(route('pages.show', 'size-guide')); ?>"><?php echo e(__('Size Guide')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>"><?php echo e(__('Delivery')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a href="<?php echo e(route('pages.show', 'size-guide')); ?>" <?php if(request()->is('page/size-guide')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Size Guide')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>" <?php if(request()->is('page/delivery-info')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Delivery')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($rootCategories->isNotEmpty()): ?>
                 <div class="store-header__mobile-categories">
@@ -106,9 +102,9 @@
                         <div class="store-header__mobile-category">
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($category->activeChildren->isNotEmpty()): ?>
                                 <button type="button" @click="openMobileCategory = openMobileCategory === '<?php echo e($category->id); ?>' ? null : '<?php echo e($category->id); ?>'" :aria-expanded="openMobileCategory === '<?php echo e($category->id); ?>'" aria-controls="mobile-category-<?php echo e($category->id); ?>">
-                                    <?php echo e($catName); ?><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" :class="openMobileCategory === '<?php echo e($category->id); ?>' ? 'rotate-180' : ''"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    <?php echo e($catName); ?><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="transition-transform duration-200" :class="openMobileCategory === '<?php echo e($category->id); ?>' ? 'rotate-180' : ''"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 </button>
-                                <div id="mobile-category-<?php echo e($category->id); ?>" x-cloak x-show="openMobileCategory === '<?php echo e($category->id); ?>'" x-transition class="store-header__mobile-children">
+                                <div id="mobile-category-<?php echo e($category->id); ?>" x-cloak x-show="openMobileCategory === '<?php echo e($category->id); ?>'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="store-header__mobile-children">
                                     <a href="<?php echo e(route('shop', ['category' => $category->slug])); ?>"><?php echo e(__('Shop all')); ?> <?php echo e($catName); ?></a>
                                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $category->activeChildren; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $child): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                         <?php ($childName = $child->displayName()); ?>

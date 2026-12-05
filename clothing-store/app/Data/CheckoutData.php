@@ -30,6 +30,7 @@ readonly class CheckoutData
         public string $ipAddress,
         public Collection $lines, // CartLineData objects
         public ?string $metaPixelEventId = null,
+        public bool $clearCart = true,
     ) {}
 
     public static function fromRequest(array|self $data, Collection $lines, string $ip): self
@@ -62,6 +63,7 @@ readonly class CheckoutData
             ipAddress: $data['ip'] ?? '127.0.0.1',
             lines: $lines,
             metaPixelEventId: $data['meta_pixel_event_id'] ?? null,
+            clearCart: (bool) ($data['clear_cart'] ?? true),
         );
     }
 
@@ -86,6 +88,7 @@ readonly class CheckoutData
             ipAddress: $ip,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -110,6 +113,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -158,6 +162,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -182,6 +187,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -206,6 +212,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -230,6 +237,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -254,6 +262,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -278,6 +287,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -302,6 +312,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 
@@ -326,6 +337,7 @@ readonly class CheckoutData
             ipAddress: $this->ipAddress,
             lines: $this->lines,
             metaPixelEventId: $this->metaPixelEventId,
+            clearCart: $this->clearCart,
         );
     }
 }

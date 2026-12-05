@@ -10,7 +10,7 @@
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $product->getDisplayNameAttribute(),
-            'description' => $product->short_description ?? strip_tags($product->description ?? ''),
+            'description' => strip_tags((string) ($product->short_description ?: ($product->description ?? ''))),
             'sku' => $product->sku,
             'brand' => [
                 '@type' => 'Brand',
@@ -105,7 +105,7 @@ unset($__split);
                 </div>
 
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->short_description): ?>
-                    <div class="product-page__short-description"><?php echo e($product->short_description); ?></div>
+                    <div class="product-page__short-description prose prose-sm prose-gray max-w-none"><?php echo clean($product->short_description); ?></div>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                 <?php
@@ -176,30 +176,30 @@ unset($__split);
             </div>
 
             <div class="prose prose-gray max-w-none">
-                <div x-show="tab === 'description'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+                <div x-show="tab === 'description'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->description): ?>
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4"><?php echo e(__('Description')); ?></h2>
-                            <div><?php echo $product->description; ?></div>
+                            <div><?php echo clean($product->description); ?></div>
                         </div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->fabric): ?>
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4"><?php echo e(__('Fabric & Material')); ?></h2>
-                            <div><?php echo $product->fabric; ?></div>
+                            <div><?php echo clean($product->fabric); ?></div>
                         </div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->fit): ?>
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4"><?php echo e(__('Fit')); ?></h2>
-                            <div><?php echo $product->fit; ?></div>
+                            <div><?php echo clean($product->fit); ?></div>
                         </div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
 
-                <div x-show="tab === 'size-guide'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" hidden>
+                <div x-show="tab === 'size-guide'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->size_chart): ?>
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4"><?php echo e(__('Size Chart')); ?></h2>
@@ -229,25 +229,25 @@ unset($__split);
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
 
-                <div x-show="tab === 'care'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" hidden>
+                <div x-show="tab === 'care'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->care): ?>
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4"><?php echo e(__('Care Instructions')); ?></h2>
-                            <div><?php echo $product->care; ?></div>
+                            <div><?php echo clean($product->care); ?></div>
                         </div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->fabric): ?>
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4"><?php echo e(__('Fabric & Material')); ?></h2>
-                            <div><?php echo $product->fabric; ?></div>
+                            <div><?php echo clean($product->fabric); ?></div>
                         </div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($product->fit): ?>
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4"><?php echo e(__('Fit')); ?></h2>
-                            <div><?php echo $product->fit; ?></div>
+                            <div><?php echo clean($product->fit); ?></div>
                         </div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 

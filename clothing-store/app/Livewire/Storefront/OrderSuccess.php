@@ -27,6 +27,8 @@ class OrderSuccess extends Component
     {
         return view('livewire.storefront.order-success', [
             'order' => $this->order,
+        ])->layout('layouts.app', [
+            'title' => __('Order Confirmed').' - '.settings('store_name', config('store.name')),
         ]);
     }
 }

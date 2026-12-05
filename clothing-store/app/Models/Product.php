@@ -75,19 +75,22 @@ class Product extends Model implements HasMedia
                     ->height(400)
                     ->fit(Fit::Crop)
                     ->format('webp')
-                    ->quality(80);
+                    ->quality(80)
+                    ->nonQueued();
                 $this->addMediaConversion('card')
                     ->width(600)
                     ->height(600)
                     ->fit(Fit::Crop)
                     ->format('webp')
-                    ->quality(80);
+                    ->quality(80)
+                    ->nonQueued();
                 $this->addMediaConversion('large')
                     ->width(1200)
                     ->height(1200)
                     ->fit(Fit::Crop)
                     ->format('webp')
-                    ->quality(85);
+                    ->quality(85)
+                    ->nonQueued();
             });
     }
 
@@ -149,12 +152,28 @@ class Product extends Model implements HasMedia
         if ($this->relationLoaded('media')) {
             $media = $this->getRelation('media')->first();
 
-            return $media?->getUrl($conversion);
+            return $this->normalizeStorageUrl($media?->getUrl($conversion));
         }
 
         $media = $this->getFirstMedia('gallery');
 
-        return $media?->getUrl($conversion);
+        return $this->normalizeStorageUrl($media?->getUrl($conversion));
+    }
+
+    protected function normalizeStorageUrl(?string $url): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH);
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if ($path && $host && in_array($host, ['localhost', '127.0.0.1'], true) && str_starts_with($path, '/storage/')) {
+            return $path;
+        }
+
+        return $url;
     }
 
     public function getActiveVariantsWithStock(): SupportCollection

@@ -33,14 +33,16 @@ class CartPage extends Component
     {
         app(CartService::class)->remove($variantId);
         $this->dispatch('cart-updated');
-        $this->dispatch('notify', message: 'Item removed', type: 'success');
+        $this->dispatch('cart-count-changed', count: app(CartService::class)->count());
+        $this->dispatch('notify', message: __('messages.item_removed'), type: 'success');
     }
 
     public function clear(): void
     {
         app(CartService::class)->clear();
         $this->dispatch('cart-updated');
-        $this->dispatch('notify', message: 'Cart cleared', type: 'success');
+        $this->dispatch('cart-count-changed', count: 0);
+        $this->dispatch('notify', message: __('Cart cleared'), type: 'success');
     }
 
     public function getCartItemsProperty()

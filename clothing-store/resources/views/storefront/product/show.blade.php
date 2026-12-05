@@ -10,7 +10,7 @@
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $product->getDisplayNameAttribute(),
-            'description' => $product->short_description ?? strip_tags($product->description ?? ''),
+            'description' => strip_tags((string) ($product->short_description ?: ($product->description ?? ''))),
             'sku' => $product->sku,
             'brand' => [
                 '@type' => 'Brand',
@@ -79,7 +79,7 @@
                 </div>
 
                 @if($product->short_description)
-                    <div class="product-page__short-description">{{ $product->short_description }}</div>
+                    <div class="product-page__short-description prose prose-sm prose-gray max-w-none">{!! clean($product->short_description) !!}</div>
                 @endif
 
                 @livewire('storefront.variant-picker', ['product' => $product], key('variant-picker-' . $product->id))
@@ -124,30 +124,30 @@
             </div>
 
             <div class="prose prose-gray max-w-none">
-                <div x-show="tab === 'description'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+                <div x-show="tab === 'description'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
                     @if($product->description)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Description') }}</h2>
-                            <div>{!! $product->description !!}</div>
+                            <div>{!! clean($product->description) !!}</div>
                         </div>
                     @endif
 
                     @if($product->fabric)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fabric & Material') }}</h2>
-                            <div>{!! $product->fabric !!}</div>
+                            <div>{!! clean($product->fabric) !!}</div>
                         </div>
                     @endif
 
                     @if($product->fit)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fit') }}</h2>
-                            <div>{!! $product->fit !!}</div>
+                            <div>{!! clean($product->fit) !!}</div>
                         </div>
                     @endif
                 </div>
 
-                <div x-show="tab === 'size-guide'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" hidden>
+                <div x-show="tab === 'size-guide'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
                     @if($product->size_chart)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Size Chart') }}</h2>
@@ -177,25 +177,25 @@
                     @endif
                 </div>
 
-                <div x-show="tab === 'care'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" hidden>
+                <div x-show="tab === 'care'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
                     @if($product->care)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Care Instructions') }}</h2>
-                            <div>{!! $product->care !!}</div>
+                            <div>{!! clean($product->care) !!}</div>
                         </div>
                     @endif
 
                     @if($product->fabric)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fabric & Material') }}</h2>
-                            <div>{!! $product->fabric !!}</div>
+                            <div>{!! clean($product->fabric) !!}</div>
                         </div>
                     @endif
 
                     @if($product->fit)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Fit') }}</h2>
-                            <div>{!! $product->fit !!}</div>
+                            <div>{!! clean($product->fit) !!}</div>
                         </div>
                     @endif
 

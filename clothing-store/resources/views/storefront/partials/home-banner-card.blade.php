@@ -1,6 +1,19 @@
-@php($isPrimary = $variant === 'primary')
-@php($headingTag = $isPrimary ? 'h1' : 'h2')
-@php($imageUrl = $banner->image_path ? asset('storage/' . $banner->image_path) : null)
+@php
+    $isPrimary = $variant === 'primary';
+    $headingTag = $isPrimary ? 'h1' : 'h2';
+    $imageUrl = null;
+    if ($banner->image_path) {
+        $imageUrl = \Illuminate\Support\Str::startsWith($banner->image_path, ['http://', 'https://', '/'])
+            ? $banner->image_path
+            : '/storage/'.ltrim($banner->image_path, '/');
+    } elseif ($banner->relationLoaded('media') && ($mediaUrl = $banner->getFirstMediaUrl('images', 'large'))) {
+        $path = parse_url($mediaUrl, PHP_URL_PATH);
+        $host = parse_url($mediaUrl, PHP_URL_HOST);
+        $imageUrl = ($path && $host && in_array($host, ['localhost', '127.0.0.1'], true) && str_starts_with($path, '/storage/'))
+            ? $path
+            : $mediaUrl;
+    }
+@endphp
 
 @if($banner->button_link)
     <a class="home-banner-card home-banner-card--{{ $variant }}" href="{{ $banner->button_link }}" aria-label="{{ $banner->button_text ? $banner->title . ': ' . $banner->button_text : $banner->title }}">

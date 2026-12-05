@@ -1,15 +1,10 @@
-@extends('layouts.app')
-
-@section('title', __('Order Confirmed') . ' - ' . settings('store_name', config('store.name')))
-
-@section('content')
 <div class="min-h-screen bg-gray-50">
     @livewire('storefront.cart-drawer')
 
     <main class="container mx-auto px-4 py-12">
         <div class="max-w-2xl mx-auto">
             <!-- Success Animation -->
-            <div class="text-center mb-8">
+            <div class="text-center mb-8 animate-fade-slide-in">
                 <div class="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-4">
                     <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -68,7 +63,7 @@
                                     <p class="font-medium text-gray-900">{{ $item->product_name }}</p>
                                     <p class="text-sm text-gray-500">{{ $item->variant_size }} / {{ $item->variant_color }} × {{ $item->qty }}</p>
                                 </div>
-                                <p class="font-medium text-gray-900">{{ moneyShort($item->line_total) }}</p>
+                                <p class="font-medium text-gray-900">৳{{ number_format($item->line_total / 100, 2) }}</p>
                             </div>
                         @endforeach
                     </div>
@@ -78,21 +73,21 @@
                     <dl class="space-y-2 text-sm">
                         <div class="flex justify-between">
                             <dt class="text-gray-500">{{ __('Subtotal') }}</dt>
-                            <dd class="font-medium text-gray-900">{{ moneyShort($order->subtotal) }}</dd>
+                            <dd class="font-medium text-gray-900">৳{{ number_format($order->subtotal / 100, 2) }}</dd>
                         </div>
                         @if ($order->discount > 0)
                             <div class="flex justify-between text-green-600">
                                 <dt>{{ __('Discount') }}</dt>
-                                <dd class="font-medium">-{{ moneyShort($order->discount) }}</dd>
+                                <dd class="font-medium">-৳{{ number_format($order->discount / 100, 2) }}</dd>
                             </div>
                         @endif
                         <div class="flex justify-between">
                             <dt class="text-gray-500">{{ __('Delivery') }}</dt>
-                            <dd class="font-medium text-gray-900">{{ moneyShort($order->delivery_charge) }}</dd>
+                            <dd class="font-medium text-gray-900">৳{{ number_format($order->delivery_charge / 100, 2) }}</dd>
                         </div>
                         <div class="border-t pt-2 flex justify-between">
                             <dt class="font-semibold text-gray-900">{{ __('Total Paid') }}</dt>
-                            <dd class="font-bold text-lg text-gray-900">{{ moneyShort($order->total) }}</dd>
+                            <dd class="font-bold text-lg text-gray-900">৳{{ number_format($order->total / 100, 2) }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -124,4 +119,3 @@
         </div>
     </main>
 </div>
-@endsection

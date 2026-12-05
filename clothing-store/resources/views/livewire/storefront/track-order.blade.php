@@ -1,8 +1,3 @@
-@extends('layouts.app')
-
-@section('title', __('Track Order') . ' - ' . settings('store_name', config('store.name')))
-
-@section('content')
 <div class="min-h-screen bg-gray-50">
     @livewire('storefront.cart-drawer')
 
@@ -33,8 +28,9 @@
                         </div>
                     @endif
 
-                    <button type="submit" :disabled="submitted" class="w-full py-3 px-6 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                        {{ $submitted ? __('Tracking...') : __('Track Order') }}
+                    <button type="submit" wire:loading.attr="disabled" wire:target="track" class="w-full py-3 px-6 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span wire:loading.remove wire:target="track">{{ __('Track Order') }}</span>
+                        <span wire:loading wire:target="track">{{ __('Tracking...') }}</span>
                     </button>
                 </form>
             </div>
@@ -43,7 +39,7 @@
                 <div class="bg-white rounded-xl border border-gray-100 p-6 mb-6">
                     <div class="flex items-center justify-between mb-6">
                         <h2 class="text-xl font-bold text-gray-900">{{ __('Order Details') }}</h2>
-                        <span class="px-3 py-1 rounded-full text-sm font-medium {{ $getStatusBadgeClass($order->status) }}">
+                        <span class="px-3 py-1 rounded-full text-sm font-medium {{ $this->getStatusBadgeClass($order->status) }}">
                             {{ $order->status->label() }}
                         </span>
                     </div>
@@ -63,7 +59,7 @@
                         </div>
                         <div>
                             <p class="text-gray-500">{{ __('Payment Status') }}</p>
-                            <span class="px-2 py-1 rounded-full text-xs font-medium {{ $getPaymentStatusBadgeClass($order->payment_status) }}">
+                            <span class="px-2 py-1 rounded-full text-xs font-medium {{ $this->getPaymentStatusBadgeClass($order->payment_status) }}">
                                 {{ $order->payment_status->label() }}
                             </span>
                         </div>
@@ -88,7 +84,7 @@
                                         <p class="font-medium text-gray-900">{{ $item->product_name }}</p>
                                         <p class="text-sm text-gray-500">{{ $item->variant_size }} / {{ $item->variant_color }} × {{ $item->qty }}</p>
                                     </div>
-                                    <p class="font-medium text-gray-900">{{ moneyShort($item->line_total) }}</p>
+                                    <p class="font-medium text-gray-900">৳{{ number_format($item->line_total / 100, 2) }}</p>
                                 </div>
                             @endforeach
                         </div>
@@ -117,21 +113,21 @@
                         <dl class="space-y-2 text-sm">
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('Subtotal') }}</dt>
-                                <dd class="font-medium text-gray-900">{{ moneyShort($order->subtotal) }}</dd>
+                                <dd class="font-medium text-gray-900">৳{{ number_format($order->subtotal / 100, 2) }}</dd>
                             </div>
                             @if ($order->discount > 0)
                                 <div class="flex justify-between text-green-600">
                                     <dt>{{ __('Discount') }}</dt>
-                                    <dd class="font-medium">-{{ moneyShort($order->discount) }}</dd>
+                                    <dd class="font-medium">-৳{{ number_format($order->discount / 100, 2) }}</dd>
                                 </div>
                             @endif
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('Delivery') }}</dt>
-                                <dd class="font-medium text-gray-900">{{ moneyShort($order->delivery_charge) }}</dd>
+                                <dd class="font-medium text-gray-900">৳{{ number_format($order->delivery_charge / 100, 2) }}</dd>
                             </div>
                             <div class="border-t pt-2 flex justify-between">
                                 <dt class="font-semibold text-gray-900">{{ __('Total') }}</dt>
-                                <dd class="font-bold text-lg text-gray-900">{{ moneyShort($order->total) }}</dd>
+                                <dd class="font-bold text-lg text-gray-900">৳{{ number_format($order->total / 100, 2) }}</dd>
                             </div>
                         </dl>
                     </div>
@@ -147,4 +143,3 @@
         </div>
     </main>
 </div>
-@endsection

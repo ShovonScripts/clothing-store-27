@@ -1,9 +1,10 @@
 <div class="relative">
     <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
         @if($currentImage)
-            <img src="{{ $currentImage['url'] }}"
+            <img wire:key="gallery-main-{{ $currentImageIndex }}"
+                 src="{{ $currentImage['url'] }}"
                  alt="{{ $currentImage['alt'] }}"
-                 class="w-full h-full object-cover transition-opacity duration-300"
+                 class="w-full h-full object-cover animate-gallery-fade"
                  loading="eager"
                  fetchpriority="high">
         @else

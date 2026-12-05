@@ -50,7 +50,7 @@
                                         <p class="text-sm text-gray-500">{{ $item['variant_size'] }} / {{ $item['variant_color'] }}</p>
                                     </td>
                                     <td class="px-4 py-4 text-right">
-                                        <span class="text-sm font-medium text-gray-900">{{ moneyShort($item['price']) }}</span>
+                                        <span class="text-sm font-medium text-gray-900">৳{{ number_format($item['price'] / 100, 2) }}</span>
                                     </td>
                                     <td class="px-4 py-4 text-center">
                                         <div class="flex items-center justify-center gap-2">
@@ -64,7 +64,7 @@
                                         </div>
                                     </td>
                                     <td class="px-4 py-4 text-right">
-                                        <span class="text-sm font-medium text-gray-900">{{ moneyShort($item['price'] * $item['qty']) }}</span>
+                                        <span class="text-sm font-medium text-gray-900">৳{{ number_format(($item['price'] * $item['qty']) / 100, 2) }}</span>
                                     </td>
                                     <td class="px-4 py-4 text-right">
                                         <button wire:click="remove({{ $item['variant_id'] }})" class="text-gray-400 hover:text-red-500" aria-label="Remove">
@@ -95,7 +95,7 @@
                     <dl class="space-y-3 text-sm">
                         <div class="flex justify-between">
                             <dt class="text-gray-500">{{ __('Subtotal') }}</dt>
-                            <dd class="font-medium text-gray-900">{{ moneyShort($subtotal) }}</dd>
+                            <dd class="font-medium text-gray-900">৳{{ number_format($subtotal / 100, 2) }}</dd>
                         </div>
                         <div class="flex justify-between">
                             <dt class="text-gray-500">{{ __('Estimated Delivery') }}</dt>
@@ -103,7 +103,7 @@
                         </div>
                         <div class="border-t pt-3 flex justify-between">
                             <dt class="font-medium text-gray-900">{{ __('Total') }}</dt>
-                            <dd class="font-bold text-lg text-gray-900">{{ moneyShort($subtotal) }}</dd>
+                            <dd class="font-bold text-lg text-gray-900">৳{{ number_format($subtotal / 100, 2) }}</dd>
                         </div>
                     </dl>
                     <p class="mt-4 text-xs text-gray-500 text-center">{{ __('Delivery charges will be calculated at checkout based on your location.') }}</p>
