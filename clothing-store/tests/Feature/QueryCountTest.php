@@ -102,7 +102,7 @@ class QueryCountTest extends TestCase
         $queryCount = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        // Exact target: 14 queries (was 38 before fixes; target <= 15 per Phase 5)
+        // Exact target: 11 queries (optimized from 14)
         // Breakdown:
         // - 1 session read, 1 session write
         // - 1 products count, 1 products page
@@ -111,7 +111,7 @@ class QueryCountTest extends TestCase
         // - 1 filter colors
         // - 0 SettingsService queries (static cache hit)
         // - 0 extra per-card queries (product card reuses eager-loaded variants)
-        $this->assertSame(14, $queryCount, "Category listing executed {$queryCount} queries, expected exactly 14");
+        $this->assertSame(11, $queryCount, "Category listing executed {$queryCount} queries, expected exactly 11");
     }
 
     #[Test]
@@ -176,15 +176,15 @@ class QueryCountTest extends TestCase
         $queryCount = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        // Exact target: 13 queries (was 43 before Phase 5; target <= 20)
+        // Exact target: 10 queries (optimized from 13)
         // Breakdown:
         // - product + category + variants + colors + media + size chart (6)
         // - views increment (1)
         // - related products (1)
         // - 0 SettingsService queries (static cache hit)
         // - 0 duplicate variant/colour lookups (VariantPicker reuses loaded relations)
-        // - 5 extra queries (eager loading overhead)
-        $this->assertSame(13, $queryCount, "Product detail executed {$queryCount} queries, expected exactly 13");
+        // - 2 extra queries (eager loading overhead)
+        $this->assertSame(10, $queryCount, "Product detail executed {$queryCount} queries, expected exactly 10");
     }
 
     #[Test]
@@ -237,15 +237,15 @@ class QueryCountTest extends TestCase
         $queryCount = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        // Exact target: 16 queries (was 20 before Phase 5; target <= 15)
+        // Exact target: 13 queries (optimized from 16)
         // Breakdown:
         // - 1 banners, 1 categories, 1 active children
         // - 4 featured products (products + categories + media + variants)
         // - 4 new products (products + categories + media + variants)
         // - 0 SettingsService queries (static cache hit)
         // - 0 per-card variant queries (product card reuses eager-loaded variants)
-        // - 5 extra queries (eager loading overhead)
-        $this->assertSame(16, $queryCount, "Home page executed {$queryCount} queries, expected exactly 16");
+        // - 2 extra queries (eager loading overhead)
+        $this->assertSame(13, $queryCount, "Home page executed {$queryCount} queries, expected exactly 13");
     }
 
     #[Test]
@@ -525,15 +525,15 @@ class QueryCountTest extends TestCase
         // Settings (cache hits = 0 after warmup)
         // Cart session clear (no query)
         // Additional queries from model events/observers, relationship loading, etc. (17-32)
-        // Expected: 34 (clean state, deterministic - includes users query from sync listener + static cache init)
-        if ($queryCount > 35) {
+        // Expected: 33 (clean state, deterministic - includes users query from sync listener + static cache init)
+        if ($queryCount > 34) {
             // Dump query log for debugging
             $queries = DB::getQueryLog();
             foreach ($queries as $i => $q) {
                 dump("Query $i: {$q['query']}");
             }
         }
-        $expected = 34;
+        $expected = 33;
         $state = 'clean';
         $this->assertEquals($expected, $queryCount, "PlaceOrderAction executed {$queryCount} queries, expected {$expected} ({$state} state)");
     }

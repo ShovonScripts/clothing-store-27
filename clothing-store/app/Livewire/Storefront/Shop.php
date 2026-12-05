@@ -39,7 +39,14 @@ class Shop extends Component
     public int $perPage = 12;
 
     protected static ?Collection $filterCategoriesStaticCache = null;
+
     protected static ?Collection $filterColorsStaticCache = null;
+
+    public static function clearFilterCaches(): void
+    {
+        self::$filterCategoriesStaticCache = null;
+        self::$filterColorsStaticCache = null;
+    }
 
     public function mount(string $categorySlug = ''): void
     {

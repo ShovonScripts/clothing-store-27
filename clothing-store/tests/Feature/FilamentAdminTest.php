@@ -28,6 +28,9 @@ class FilamentAdminTest extends TestCase
         $this->seed(ColorSeeder::class);
         $this->seed(SizeChartSeeder::class);
 
+        SettingsService::clearStaticCache();
+        Cache::forget(SettingsService::CACHE_KEY);
+
         $this->admin = User::factory()->create()->assignRole('owner');
     }
 

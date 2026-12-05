@@ -71,12 +71,14 @@ class SeoManagerTest extends TestCase
 
         $this->actingAs($owner, 'web');
 
+        $originalRobotsTxt = app(SettingsService::class)->get('robots_txt');
+
         Livewire::test(SeoManager::class)
             ->set('data.robots_txt', '<p>User-agent: *</p>')
             ->call('save')
             ->assertHasErrors('data.robots_txt');
 
-        $this->assertNull(app(SettingsService::class)->get('robots_txt'));
+        $this->assertEquals($originalRobotsTxt, app(SettingsService::class)->get('robots_txt'));
     }
 
     #[Test]

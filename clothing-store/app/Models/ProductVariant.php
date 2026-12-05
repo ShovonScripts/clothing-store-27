@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\SettingsService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,7 +50,7 @@ class ProductVariant extends Model
 
     public function isLowStock(): bool
     {
-        $threshold = $this->low_stock_threshold ?? app(\App\Services\SettingsService::class)->lowStockThreshold();
+        $threshold = $this->low_stock_threshold ?? app(SettingsService::class)->lowStockThreshold();
 
         return $this->stock <= $threshold && $this->stock > 0;
     }

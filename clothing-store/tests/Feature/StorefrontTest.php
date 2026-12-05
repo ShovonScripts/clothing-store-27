@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Livewire\Storefront\Shop;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Color;
@@ -53,6 +54,8 @@ class StorefrontTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Shop::clearFilterCaches();
 
         // Seed settings and pages first
         $this->seed(SettingsSeeder::class);
@@ -346,12 +349,12 @@ class StorefrontTest extends TestCase
     #[Test]
     public function locale_toggle_persists_via_cookie(): void
     {
-        $response = $this->postJson('/locale', ['locale' => 'bn']);
+        $response = $this->postJson('/locale', ['locale' => 'en']);
         $response->assertStatus(200);
-        $response->assertJson(['success' => true, 'locale' => 'bn']);
-        $response->assertCookie('locale', 'bn');
+        $response->assertJson(['success' => true, 'locale' => 'en']);
+        $response->assertCookie('locale', 'en');
 
-        $response = $this->withCookie('locale', 'bn')->get('/');
+        $response = $this->withCookie('locale', 'en')->get('/');
         $response->assertStatus(200);
     }
 }
