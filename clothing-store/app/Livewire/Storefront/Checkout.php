@@ -103,11 +103,32 @@ class Checkout extends Component
 
     public function applyCoupon(): void
     {
+        $this->resetErrorBag('form.coupon_code');
+        $this->form['coupon_code'] = strtoupper(trim((string) $this->form['coupon_code']));
+
+        if ($this->form['coupon_code'] === '') {
+            $this->calculatePricing();
+
+            return;
+        }
+
+        if (! $this->form['district_id']) {
+            $this->addError('form.coupon_code', __('Please select a district first to validate your coupon code.'));
+
+            return;
+        }
+
         $this->calculatePricing();
+
+        if ($this->pricing && empty($this->pricing['coupon'])) {
+            $this->form['coupon_code'] = '';
+            $this->addError('form.coupon_code', __('Coupon code is invalid, expired, or does not meet order requirements.'));
+        }
     }
 
     public function removeCoupon(): void
     {
+        $this->resetErrorBag('form.coupon_code');
         $this->form['coupon_code'] = '';
         $this->calculatePricing();
     }

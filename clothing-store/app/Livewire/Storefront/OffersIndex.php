@@ -367,11 +367,26 @@ class OffersIndex extends Component
 
     public function applyCoupon(): void
     {
+        $this->resetErrorBag('form.coupon_code');
+        $this->form['coupon_code'] = strtoupper(trim((string) $this->form['coupon_code']));
+
+        if ($this->form['coupon_code'] === '') {
+            $this->calculatePricing();
+
+            return;
+        }
+
         $this->calculatePricing();
+
+        if ($this->pricing && empty($this->pricing['coupon'])) {
+            $this->form['coupon_code'] = '';
+            $this->addError('form.coupon_code', __('Coupon code is invalid, expired, or does not meet order requirements.'));
+        }
     }
 
     public function removeCoupon(): void
     {
+        $this->resetErrorBag('form.coupon_code');
         $this->form['coupon_code'] = '';
         $this->calculatePricing();
     }

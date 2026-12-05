@@ -126,6 +126,11 @@ test.describe('Deepcheck Storefront Routes, Banners & Error Pages', () => {
     await expect(page.locator('body')).toContainText('70.00 BDT', { timeout: 5000 });
     await expect(page.locator('body')).toContainText('920.00 BDT', { timeout: 5000 });
 
+    // Invalid coupon code displays feedback without breaking pricing
+    await page.fill('input[placeholder="Enter coupon code"]', 'INVALIDCODE99');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.locator('body')).toContainText('Coupon code is invalid, expired, or does not meet order requirements.', { timeout: 5000 });
+
     // Select bKash Send Money -> live reveal of Store bKash number & inputs
     await page.locator('label', { hasText: 'bKash Send Money' }).click();
     await expect(page.locator('#bkash_trxid')).toBeVisible({ timeout: 5000 });
@@ -137,7 +142,8 @@ test.describe('Deepcheck Storefront Routes, Banners & Error Pages', () => {
     await page.fill('#phone', '01711223388');
     await page.fill('#area', 'Dhanmondi');
     await page.fill('#address', 'House 12, Road 6');
-    await page.fill('#bkash_trxid', 'TRX99887766');
+    const uniqueTrxId = 'TRX' + Date.now().toString().slice(-7);
+    await page.fill('#bkash_trxid', uniqueTrxId);
     await page.fill('#bkash_sender', '01711223388');
     await page.fill('#bkash_amount', '920');
 

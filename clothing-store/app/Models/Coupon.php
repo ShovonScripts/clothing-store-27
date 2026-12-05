@@ -106,7 +106,9 @@ class Coupon extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true)
-            ->where('starts_at', '<=', now())
+            ->where(function ($q) {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
             ->where(function ($q) {
                 $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
             });

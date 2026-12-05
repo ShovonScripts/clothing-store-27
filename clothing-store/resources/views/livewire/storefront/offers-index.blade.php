@@ -596,6 +596,9 @@
                                             {{ __('Apply') }}
                                         </button>
                                     </div>
+                                    @error('form.coupon_code')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
                                 @endif
                             </div>
 

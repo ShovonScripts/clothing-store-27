@@ -67,9 +67,11 @@ class PricingService
         $coupon = null;
 
         if ($couponCode && strlen(trim($couponCode)) > 0) {
-            $coupon = Coupon::where('code', strtoupper($couponCode))
+            $coupon = Coupon::where('code', strtoupper(trim($couponCode)))
                 ->where('is_active', true)
-                ->where('starts_at', '<=', now())
+                ->where(function ($q) {
+                    $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+                })
                 ->where(function ($q) {
                     $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
                 })

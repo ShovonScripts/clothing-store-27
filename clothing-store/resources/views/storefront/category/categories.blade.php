@@ -52,7 +52,9 @@
             </div>
         @else
             <div class="category-index__empty">
-                <div class="category-index__empty-icon" aria-hidden="true">✳</div>
+                <div class="category-index__empty-icon" aria-hidden="true">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </div>
                 <h2>{{ __('No categories available') }}</h2>
                 <p>{{ __('Check back soon for new collections.') }}</p>
                 <a href="{{ route('shop') }}">{{ __('Browse all products') }} <span aria-hidden="true">→</span></a>
