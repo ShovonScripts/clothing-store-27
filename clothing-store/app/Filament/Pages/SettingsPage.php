@@ -6,7 +6,6 @@ namespace App\Filament\Pages;
 
 use App\Enums\NavigationGroup;
 use App\Models\Setting;
-use App\Services\MailConfigService;
 use App\Services\SettingsService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -44,58 +43,30 @@ class SettingsPage extends Page implements HasForms
     public function mount(SettingsService $settingsService): void
     {
         $state = $settingsService->getAll();
-        $state['mail_password'] = '';
+
+        if (($state['bkash_number'] ?? '') === '01XXXXXXXXX') {
+            $state['bkash_number'] = '';
+        }
+
+        $state['announcement_speed'] = filled($state['announcement_speed'] ?? null) ? $state['announcement_speed'] : 'normal';
+        $state['invoice_prefix'] = filled($state['invoice_prefix'] ?? null) ? $state['invoice_prefix'] : 'INV-';
+        $state['invoice_paper_size'] = filled($state['invoice_paper_size'] ?? null) ? $state['invoice_paper_size'] : 'A4';
+        $state['invoice_auto_email_on'] = filled($state['invoice_auto_email_on'] ?? null) ? $state['invoice_auto_email_on'] : 'placed';
+        $state['bkash_verify_hours'] = ((int) ($state['bkash_verify_hours'] ?? 0)) > 0 ? (int) $state['bkash_verify_hours'] : 24;
+        $state['max_pending_orders_per_phone_per_day'] = ((int) ($state['max_pending_orders_per_phone_per_day'] ?? 0)) > 0 ? (int) $state['max_pending_orders_per_phone_per_day'] : 3;
+        $state['low_stock_threshold'] = ((int) ($state['low_stock_threshold'] ?? 0)) > 0 ? (int) $state['low_stock_threshold'] : 5;
+
         $this->form->fill($state);
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('send_test_email')
-                ->label(__('Send Test Email'))
-                ->icon('heroicon-o-paper-airplane')
+            Action::make('email_smtp_settings')
+                ->label(__('Email & SMTP Setup'))
+                ->icon('heroicon-o-envelope')
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()?->can('manage_settings') ?? false)
-                ->form([
-                    TextInput::make('recipient')
-                        ->label(__('Recipient Email'))
-                        ->email()
-                        ->required()
-                        ->default(fn () => auth()->user()?->email ?? settings('store_email', '')),
-                ])
-                ->action(function (array $data, MailConfigService $mailConfigService): void {
-                    Gate::authorize('manage_settings');
-
-                    $formState = $this->data ?? [];
-                    $overrides = array_filter([
-                        'mail_driver' => $formState['mail_driver'] ?? null,
-                        'mail_host' => $formState['mail_host'] ?? null,
-                        'mail_port' => $formState['mail_port'] ?? null,
-                        'mail_encryption' => $formState['mail_encryption'] ?? null,
-                        'mail_username' => $formState['mail_username'] ?? null,
-                        'mail_password' => $formState['mail_password'] ?? null,
-                        'mail_from_address' => $formState['mail_from_address'] ?? null,
-                        'mail_from_name' => $formState['mail_from_name'] ?? null,
-                        'mail_reply_to' => $formState['mail_reply_to'] ?? null,
-                    ], fn ($v) => $v !== null && $v !== '');
-
-                    try {
-                        $mailConfigService->sendTestEmail($data['recipient'], $overrides);
-
-                        Notification::make()
-                            ->title(__('Test email sent'))
-                            ->body(__('Successfully sent test email to :email.', ['email' => $data['recipient']]))
-                            ->success()
-                            ->send();
-                    } catch (\Throwable $e) {
-                        Notification::make()
-                            ->title(__('Failed to send test email'))
-                            ->body($e->getMessage())
-                            ->danger()
-                            ->persistent()
-                            ->send();
-                    }
-                }),
+                ->url(fn (): string => EmailSettingsPage::getUrl()),
         ];
     }
 
@@ -191,14 +162,31 @@ class SettingsPage extends Page implements HasForms
                                             ->columnSpanFull(),
                                     ])->columns(2),
 
-                                Section::make(__('Announcement Bar'))
+                                Section::make(__('Top Marquee / Announcement Bar'))
+                                    ->description(__('Continuously scrolling text banner displayed at the very top above the navigation bar.'))
                                     ->schema([
                                         Toggle::make('announcement_enabled')
-                                            ->label(__('Enabled')),
+                                            ->label(__('Enable Top Marquee Bar'))
+                                            ->default(false),
+                                        Select::make('announcement_speed')
+                                            ->label(__('Scroll Speed'))
+                                            ->options([
+                                                'slow' => __('Slow'),
+                                                'normal' => __('Normal'),
+                                                'fast' => __('Fast'),
+                                            ])
+                                            ->default('normal'),
                                         TextInput::make('announcement_text')
-                                            ->label(__('Announcement Text'))
+                                            ->label(__('Marquee Text'))
                                             ->maxLength(500)
-                                            ->placeholder(__('Enter announcement message')),
+                                            ->placeholder(__('e.g. Free delivery over ৳2,000! • New Eid Collection Live Now'))
+                                            ->columnSpanFull(),
+                                        TextInput::make('announcement_link')
+                                            ->label(__('Optional Click URL'))
+                                            ->maxLength(255)
+                                            ->placeholder('/offers')
+                                            ->helperText(__('Optional link when a customer clicks the running marquee text (e.g. /offers or /shop).'))
+                                            ->columnSpanFull(),
                                     ])->columns(2),
                             ]),
 
@@ -350,78 +338,6 @@ class SettingsPage extends Page implements HasForms
                                             ->columnSpanFull(),
                                     ])->columns(1),
                             ]),
-
-                        Tab::make(__('Email & SMTP'))
-                            ->icon('heroicon-o-envelope')
-                            ->schema([
-                                Section::make(__('SMTP Configuration'))
-                                    ->description(__('Configure your SMTP server so customers automatically receive PDF invoices by email.'))
-                                    ->schema([
-                                        Toggle::make('mail_enabled')
-                                            ->label(__('Enable Customer Email Notifications'))
-                                            ->default(true)
-                                            ->columnSpanFull(),
-                                        Select::make('mail_driver')
-                                            ->label(__('Mail Driver'))
-                                            ->options([
-                                                'smtp' => __('SMTP Server (Production)'),
-                                                'sendmail' => __('Sendmail'),
-                                                'log' => __('Log Only (Local Testing)'),
-                                            ])
-                                            ->placeholder(__('Use .env default (:driver)', ['driver' => config('mail.default', 'log')]))
-                                            ->helperText(__('Choose SMTP Server to override .env settings from here.')),
-                                        Select::make('mail_encryption')
-                                            ->label(__('Encryption'))
-                                            ->options([
-                                                'tls' => __('TLS / STARTTLS (Port 587 — Recommended)'),
-                                                'ssl' => __('SSL (Port 465)'),
-                                                'none' => __('None (Port 25 / 2525)'),
-                                            ])
-                                            ->default('tls'),
-                                        TextInput::make('mail_host')
-                                            ->label(__('SMTP Host'))
-                                            ->placeholder('smtp.gmail.com')
-                                            ->maxLength(255),
-                                        TextInput::make('mail_port')
-                                            ->label(__('SMTP Port'))
-                                            ->numeric()
-                                            ->default(587)
-                                            ->minValue(1)
-                                            ->maxValue(65535),
-                                        TextInput::make('mail_username')
-                                            ->label(__('SMTP Username'))
-                                            ->placeholder('your-email@gmail.com')
-                                            ->maxLength(255),
-                                        TextInput::make('mail_password')
-                                            ->label(__('SMTP Password / App Password'))
-                                            ->password()
-                                            ->revealable()
-                                            ->dehydrated(fn (?string $state): bool => filled($state))
-                                            ->placeholder(fn (SettingsService $settingsService): string => filled($settingsService->mailPassword())
-                                                ? __('•••••••• (saved — leave blank to keep)')
-                                                : __('Enter SMTP password or Gmail App Password'))
-                                            ->helperText(__('Stored encrypted. For Gmail, generate a 16-character App Password.'))
-                                            ->maxLength(255),
-                                    ])->columns(2),
-
-                                Section::make(__('Sender Identity'))
-                                    ->schema([
-                                        TextInput::make('mail_from_address')
-                                            ->label(__('From Email Address'))
-                                            ->email()
-                                            ->placeholder('orders@yourdomain.com')
-                                            ->maxLength(255),
-                                        TextInput::make('mail_from_name')
-                                            ->label(__('From Name'))
-                                            ->placeholder(fn (SettingsService $settingsService): string => $settingsService->storeName())
-                                            ->maxLength(255),
-                                        TextInput::make('mail_reply_to')
-                                            ->label(__('Reply-To Email (optional)'))
-                                            ->email()
-                                            ->placeholder('support@yourdomain.com')
-                                            ->maxLength(255),
-                                    ])->columns(2),
-                            ]),
                     ]),
             ]);
     }
@@ -433,16 +349,18 @@ class SettingsPage extends Page implements HasForms
         $data = $this->form->getState();
 
         $typeMap = [
+            'announcement_enabled' => 'bool',
             'invoice_show_logo' => 'bool',
             'invoice_show_payment_details' => 'bool',
-            'mail_enabled' => 'bool',
-            'mail_port' => 'int',
-            'mail_password' => 'encrypted',
         ];
 
         $groupMap = [
             'store_logo' => 'branding',
             'store_favicon' => 'branding',
+            'announcement_enabled' => 'marketing',
+            'announcement_text' => 'marketing',
+            'announcement_link' => 'marketing',
+            'announcement_speed' => 'marketing',
             'invoice_prefix' => 'invoice',
             'invoice_paper_size' => 'invoice',
             'invoice_show_logo' => 'invoice',
@@ -450,24 +368,10 @@ class SettingsPage extends Page implements HasForms
             'invoice_auto_email_on' => 'invoice',
             'invoice_footer_note' => 'invoice',
             'invoice_terms' => 'invoice',
-            'mail_enabled' => 'mail',
-            'mail_driver' => 'mail',
-            'mail_host' => 'mail',
-            'mail_port' => 'mail',
-            'mail_encryption' => 'mail',
-            'mail_username' => 'mail',
-            'mail_password' => 'mail',
-            'mail_from_address' => 'mail',
-            'mail_from_name' => 'mail',
-            'mail_reply_to' => 'mail',
         ];
 
         foreach ($data as $key => $value) {
             if ($key === 'settings_tabs') {
-                continue;
-            }
-
-            if ($key === 'mail_password' && ! filled($value)) {
                 continue;
             }
 
@@ -486,10 +390,6 @@ class SettingsPage extends Page implements HasForms
         }
 
         $settingsService->clearCache();
-
-        $refreshed = $settingsService->getAll();
-        $refreshed['mail_password'] = '';
-        $this->form->fill($refreshed);
 
         Notification::make()
             ->title(__('Settings saved successfully'))

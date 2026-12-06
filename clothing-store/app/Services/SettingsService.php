@@ -197,12 +197,22 @@ class SettingsService
 
     public function announcementText(): string
     {
-        return $this->get('announcement_text', '');
+        return (string) $this->get('announcement_text', '');
     }
 
     public function announcementEnabled(): bool
     {
-        return $this->get('announcement_enabled', false);
+        return (bool) $this->get('announcement_enabled', false);
+    }
+
+    public function announcementLink(): string
+    {
+        return (string) $this->get('announcement_link', '');
+    }
+
+    public function announcementSpeed(): string
+    {
+        return (string) $this->get('announcement_speed', 'normal');
     }
 
     public function metaPixelId(): string

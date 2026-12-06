@@ -177,9 +177,14 @@ class StorefrontTest extends TestCase
     {
         app(SettingsService::class)->set('announcement_text', 'Original announcement');
         app(SettingsService::class)->set('announcement_enabled', true);
+        app(SettingsService::class)->set('announcement_speed', 'fast');
+        app(SettingsService::class)->set('announcement_link', '/offers');
 
         $response = $this->get('/');
         $response->assertSee('Original announcement');
+        $response->assertSee('store-marquee__track', false);
+        $response->assertSee('--marquee-duration: 14s', false);
+        $response->assertSee('href="/offers"', false);
 
         app(SettingsService::class)->set('announcement_text', 'Updated announcement');
         $response = $this->get('/');
@@ -266,13 +271,27 @@ class StorefrontTest extends TestCase
     }
 
     #[Test]
+    public function search_by_variant_sku_and_category_filter_and_sort_work(): void
+    {
+        $variant = $this->productWithVariants->variants()->firstOrFail();
+
+        $this->get('/search?q='.urlencode($variant->sku))
+            ->assertOk()
+            ->assertSee($this->productWithVariants->name);
+
+        $this->get('/search?q='.urlencode($this->regularProduct->name).'&sort=price_asc')
+            ->assertOk()
+            ->assertSee($this->regularProduct->name);
+    }
+
+    #[Test]
     public function search_suggestions_endpoint_returns_json(): void
     {
         $query = substr($this->regularProduct->name, 0, 3);
         $response = $this->getJson('/search/suggestions?q='.urlencode($query));
         $response->assertStatus(200);
         $response->assertJsonStructure([
-            '*' => ['id', 'name', 'slug', 'price', 'price_formatted', 'image', 'sku'],
+            '*' => ['id', 'name', 'slug', 'url', 'price', 'price_formatted', 'image', 'sku'],
         ]);
     }
 

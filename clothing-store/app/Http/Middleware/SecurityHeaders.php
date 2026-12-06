@@ -26,13 +26,14 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set('X-XSS-Protection', '1; mode=block');
 
-        // CSP - allow inline scripts/styles for Livewire/Alpine and eval for Alpine expressions
+        // CSP - allow inline scripts/styles for Livewire/Alpine and blob: workers/previews for Filament FilePond uploads
         $csp = "default-src 'self'; ".
                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://www.googletagmanager.com; ".
                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; ".
                "font-src 'self' https://fonts.gstatic.com data:; ".
-               "img-src 'self' data: https:; ".
-               "connect-src 'self' https://connect.facebook.net https://www.google-analytics.com; ".
+               "img-src 'self' data: blob: https:; ".
+               "connect-src 'self' blob: https://connect.facebook.net https://www.google-analytics.com; ".
+               "worker-src 'self' blob:; ".
                'frame-src https://www.facebook.com https://www.youtube.com https://www.youtube-nocookie.com; '.
                "frame-ancestors 'none'; ".
                "base-uri 'self'; ".

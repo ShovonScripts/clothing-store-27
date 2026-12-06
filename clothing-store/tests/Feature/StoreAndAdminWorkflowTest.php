@@ -18,8 +18,11 @@ use App\Filament\Resources\Offers\Pages\EditOffer;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Pages\Pages\CreatePage;
+use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Filament\Resources\SizeCharts\Pages\CreateSizeChart;
+use App\Filament\Resources\SizeCharts\Pages\EditSizeChart;
 use App\Livewire\Storefront\Checkout;
 use App\Livewire\Storefront\TrackOrder;
 use App\Livewire\Storefront\VariantPicker;
@@ -32,6 +35,7 @@ use App\Models\District;
 use App\Models\Offer;
 use App\Models\OfferLandingPage;
 use App\Models\Order;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\SizeChart;
 use App\Models\User;
@@ -45,7 +49,9 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\SizeChartSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -89,11 +95,15 @@ class StoreAndAdminWorkflowTest extends TestCase
     {
         $this->actingAs($this->owner);
 
-        // 1. Category
+        // 1. Category (including public disk image upload + storefront rendering)
+        Storage::fake('public');
+        $categoryImage = UploadedFile::fake()->image('jackets.jpg', 800, 600);
+
         Livewire::test(CreateCategory::class)
             ->fillForm([
                 'name' => 'Winter Jackets',
                 'slug' => 'winter-jackets',
+                'image_path' => $categoryImage,
                 'sort_order' => 1,
                 'is_active' => true,
                 'show_on_home' => true,
@@ -102,6 +112,9 @@ class StoreAndAdminWorkflowTest extends TestCase
             ->assertHasNoFormErrors();
 
         $category = Category::where('slug', 'winter-jackets')->firstOrFail();
+        $this->assertNotEmpty($category->image_path);
+        Storage::disk('public')->assertExists($category->image_path);
+        $this->get('/categories')->assertOk()->assertSee('/storage/'.$category->image_path, false);
 
         // 2. Product Create & Edit (prices in BDT -> stored in minor units)
         Livewire::test(CreateProduct::class)
@@ -302,6 +315,59 @@ class StoreAndAdminWorkflowTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->get('/offers')->assertOk()->assertSee('Special Combo Sale');
+
+        // 8. Size Charts (Catalog -> Size Charts) & Size Guide Page (Content -> Pages)
+        $this->get('/admin/size-charts')->assertOk();
+        Livewire::test(CreateSizeChart::class)
+            ->fillForm([
+                'name' => 'Hoodie Measurements',
+                'is_active' => true,
+                'headers' => ['Size', 'Chest', 'Length'],
+                'rows' => [
+                    ['values' => 'M, 42, 28'],
+                    ['values' => 'L, 44, 29'],
+                ],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $createdChart = SizeChart::where('name', 'Hoodie Measurements')->firstOrFail();
+        $this->assertSame(['Size', 'Chest', 'Length'], $createdChart->headers);
+        $this->assertSame([['M', '42', '28'], ['L', '44', '29']], $createdChart->rows);
+
+        Livewire::test(EditSizeChart::class, ['record' => $createdChart->getRouteKey()])
+            ->fillForm([
+                'rows' => [
+                    ['values' => 'M, 42, 28'],
+                    ['values' => 'L, 44, 29'],
+                    ['values' => 'XL, 46, 30'],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertCount(3, $createdChart->fresh()->rows);
+
+        $product->update(['size_chart_id' => $createdChart->id]);
+        $this->get(route('product.show', $product->slug))
+            ->assertOk()
+            ->assertSee('Size Guide')
+            ->assertSee('Size Chart')
+            ->assertSee('46');
+
+        $sizeGuidePage = Page::where('slug', 'size-guide')->firstOrFail();
+        Livewire::test(EditPage::class, ['record' => $sizeGuidePage->getRouteKey()])
+            ->fillForm([
+                'title' => 'Updated Size Guide',
+                'body' => '<p>Updated measurement instructions</p>',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->get('/page/size-guide')
+            ->assertOk()
+            ->assertSee('Updated Size Guide')
+            ->assertSee('Updated measurement instructions');
     }
 
     #[Test]
@@ -455,23 +521,43 @@ class StoreAndAdminWorkflowTest extends TestCase
             '/admin/delivery-zones',
             '/admin/delivery-zones/create',
             '/admin/settings-page',
+            '/admin/email-settings',
         ] as $adminPath) {
             $this->get($adminPath)->assertOk();
         }
 
-        Mail::fake();
+        // Saving Store settings works cleanly without touching Email & SMTP
+        Storage::fake('public');
+        $fakeLogo = UploadedFile::fake()->image('new-logo.png', 300, 100);
+
         Livewire::test(\App\Filament\Pages\SettingsPage::class)
             ->fillForm([
                 'store_name' => 'R & M Fashion House',
                 'bkash_number' => '01712345678',
-                'invoice_prefix' => 'INV-',
-                'invoice_paper_size' => 'A4',
-                'invoice_auto_email_on' => 'placed',
+                'announcement_enabled' => true,
+                'announcement_text' => 'Eid Collection Live!',
+                'store_logo' => $fakeLogo,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertNotified();
+
+        $savedLogoPath = app(\App\Services\SettingsService::class)->get('store_logo');
+        $this->assertNotEmpty($savedLogoPath);
+        Storage::disk('public')->assertExists($savedLogoPath);
+
+        $settingsResponse = $this->get('/admin/settings-page');
+        $settingsResponse->assertOk();
+        $csp = (string) $settingsResponse->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("img-src 'self' data: blob: https:;", $csp);
+        $this->assertStringContainsString("worker-src 'self' blob:;", $csp);
+        $this->assertStringContainsString("connect-src 'self' blob:", $csp);
+
+        Mail::fake();
+        Livewire::test(\App\Filament\Pages\EmailSettingsPage::class)
+            ->fillForm([
                 'mail_enabled' => true,
-                'mail_driver' => 'smtp',
-                'mail_host' => 'smtp.example.com',
-                'mail_port' => 587,
-                'mail_encryption' => 'tls',
+                'provider_preset' => 'gmail',
                 'mail_username' => 'orders@example.com',
                 'mail_password' => 'app-password-123',
                 'mail_from_address' => 'orders@example.com',

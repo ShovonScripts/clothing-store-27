@@ -41,6 +41,8 @@ class SettingsSeeder extends Seeder
             ['key' => 'min_order_amount', 'value' => '0', 'type' => 'int', 'group' => 'orders'],
             ['key' => 'announcement_text', 'value' => '', 'type' => 'string', 'group' => 'marketing'],
             ['key' => 'announcement_enabled', 'value' => '0', 'type' => 'bool', 'group' => 'marketing'],
+            ['key' => 'announcement_link', 'value' => '', 'type' => 'string', 'group' => 'marketing'],
+            ['key' => 'announcement_speed', 'value' => 'normal', 'type' => 'string', 'group' => 'marketing'],
             ['key' => 'meta_pixel_id', 'value' => '', 'type' => 'string', 'group' => 'marketing'],
             ['key' => 'pixel_purchase_on', 'value' => 'approved', 'type' => 'string', 'group' => 'marketing'],
             ['key' => 'invoice_footer_note', 'value' => 'Thank you for shopping with us!', 'type' => 'string', 'group' => 'invoice'],

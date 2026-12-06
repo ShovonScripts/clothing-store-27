@@ -106,7 +106,7 @@
                             :class="tab === 'description' ? 'pb-4 border-b-2 border-primary text-primary font-medium' : 'pb-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium'"
                             :aria-selected="tab === 'description'"
                             class="transition-colors">{{ __('Description') }}</button>
-                    @if($product->size_chart)
+                    @if($product->sizeChart)
                     <button type="button"
                             @click="tab = 'size-guide'"
                             :class="tab === 'size-guide' ? 'pb-4 border-b-2 border-primary text-primary font-medium' : 'pb-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium'"
@@ -148,20 +148,20 @@
                 </div>
 
                 <div x-show="tab === 'size-guide'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-                    @if($product->size_chart)
+                    @if($product->sizeChart)
                         <div class="mb-8">
                             <h2 class="text-xl font-bold text-gray-900 mb-4">{{ __('Size Chart') }}</h2>
                             <div class="overflow-x-auto">
                                 <table class="min-w-full divide-y divide-gray-200">
                                     <thead class="bg-gray-50">
                                         <tr>
-                                            @foreach($product->size_chart->headers as $header)
+                                            @foreach($product->sizeChart->headers ?? [] as $header)
                                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ $header }}</th>
                                             @endforeach
                                         </tr>
                                     </thead>
                                     <tbody class="bg-white divide-y divide-gray-200">
-                                        @foreach($product->size_chart->rows as $row)
+                                        @foreach($product->sizeChart->rows ?? [] as $row)
                                             <tr>
                                                 @foreach($row as $cell)
                                                     <td class="px-4 py-3 text-sm text-gray-900">{{ $cell }}</td>

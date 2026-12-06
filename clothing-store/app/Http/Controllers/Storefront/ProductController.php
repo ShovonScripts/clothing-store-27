@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -43,57 +45,105 @@ class ProductController extends Controller
 
     public function search(Request $request): View
     {
-        $query = $request->get('q', '');
+        $query = trim((string) $request->query('q', ''));
+        $categorySlug = trim((string) $request->query('category', ''));
+        $sort = (string) $request->query('sort', 'newest');
 
-        $products = Product::where('is_active', true)
-            ->where(function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('name_bn', 'like', "%{$query}%")
-                    ->orWhere('short_description', 'like', "%{$query}%")
-                    ->orWhere('description', 'like', "%{$query}%")
-                    ->orWhere('sku', 'like', "%{$query}%");
+        if (! in_array($sort, ['newest', 'price_asc', 'price_desc', 'popular'], true)) {
+            $sort = 'newest';
+        }
+
+        $productsQuery = Product::query()
+            ->where('is_active', true)
+            ->when($query !== '', function (Builder $builder) use ($query): void {
+                $terms = preg_split('/\s+/u', $query, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+                foreach ($terms as $term) {
+                    $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+
+                    $builder->where(function (Builder $q) use ($like): void {
+                        $q->whereRaw("name LIKE ? ESCAPE '!'", [$like])
+                            ->orWhereRaw("name_bn LIKE ? ESCAPE '!'", [$like])
+                            ->orWhereRaw("short_description LIKE ? ESCAPE '!'", [$like])
+                            ->orWhereRaw("description LIKE ? ESCAPE '!'", [$like])
+                            ->orWhereRaw("fabric LIKE ? ESCAPE '!'", [$like])
+                            ->orWhereRaw("sku LIKE ? ESCAPE '!'", [$like])
+                            ->orWhereHas('variants', fn (Builder $vq) => $vq->where('is_active', true)->whereRaw("sku LIKE ? ESCAPE '!'", [$like]))
+                            ->orWhereHas('category', fn (Builder $cq) => $cq->whereRaw("name LIKE ? ESCAPE '!'", [$like])->orWhereRaw("name_bn LIKE ? ESCAPE '!'", [$like]));
+                    });
+                }
             })
-            ->with(['category', 'media', 'variants'])
-            ->latest('published_at')
+            ->when($categorySlug !== '', function (Builder $builder) use ($categorySlug): void {
+                $category = Category::query()->where('slug', $categorySlug)->where('is_active', true)->first();
+                if ($category) {
+                    $ids = $category->children()->where('is_active', true)->pluck('id')->push($category->id);
+                    $builder->whereIn('category_id', $ids);
+                }
+            })
+            ->with(['category', 'media', 'variants']);
+
+        match ($sort) {
+            'price_asc' => $productsQuery->orderBy('price', 'asc'),
+            'price_desc' => $productsQuery->orderBy('price', 'desc'),
+            'popular' => $productsQuery->orderByDesc('sold_count')->orderByDesc('views'),
+            default => $productsQuery->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id'),
+        };
+
+        $products = $productsQuery
             ->paginate(12)
             ->withQueryString();
 
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'name_bn', 'slug', 'parent_id']);
+
         return view('storefront.search', [
             'query' => $query,
+            'categorySlug' => $categorySlug,
+            'sort' => $sort,
+            'categories' => $categories,
             'products' => $products,
         ]);
     }
 
     public function suggestions(Request $request): JsonResponse
     {
-        if (RateLimiter::tooManyAttempts('search-suggestions', 30)) {
+        $rateKey = 'search-suggestions:'.sha1((string) $request->ip());
+        if (RateLimiter::tooManyAttempts($rateKey, 60)) {
             return response()->json(['error' => 'Too many requests'], 429);
         }
-        RateLimiter::hit('search-suggestions');
+        RateLimiter::hit($rateKey);
 
-        $query = $request->get('q', '');
+        $query = trim((string) $request->query('q', ''));
 
-        if (strlen($query) < 2) {
+        if (mb_strlen($query) < 2) {
             return response()->json([]);
         }
 
-        $products = Product::where('is_active', true)
-            ->where(function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('name_bn', 'like', "%{$query}%")
-                    ->orWhere('sku', 'like', "%{$query}%");
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $query).'%';
+
+        $products = Product::query()
+            ->where('is_active', true)
+            ->where(function (Builder $q) use ($like): void {
+                $q->whereRaw("name LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereRaw("name_bn LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereRaw("sku LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereHas('variants', fn (Builder $vq) => $vq->where('is_active', true)->whereRaw("sku LIKE ? ESCAPE '!'", [$like]))
+                    ->orWhereHas('category', fn (Builder $cq) => $cq->whereRaw("name LIKE ? ESCAPE '!'", [$like])->orWhereRaw("name_bn LIKE ? ESCAPE '!'", [$like]));
             })
             ->with('media')
-            ->limit(5)
+            ->limit(6)
             ->get(['id', 'name', 'name_bn', 'slug', 'price', 'sku']);
 
-        return response()->json($products->map(function ($product) {
+        return response()->json($products->map(function (Product $product): array {
             return [
                 'id' => $product->id,
                 'name' => $product->getDisplayNameAttribute(),
                 'slug' => $product->slug,
+                'url' => route('product.show', $product->slug),
                 'price' => $product->price,
-                'price_formatted' => number_format($product->price / 100, 2).' '.config('store.currency', 'BDT'),
+                'price_formatted' => '৳'.number_format($product->price / 100, 2),
                 'image' => $product->getFirstImageUrl('thumb'),
                 'sku' => $product->sku,
             ];

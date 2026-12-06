@@ -32,7 +32,7 @@
                         <a href="<?php echo e(route('shop', ['category' => $category->slug])); ?>" class="home-category-card group">
                             <div class="home-category-card__media">
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($category->image_path): ?>
-                                    <img src="<?php echo e(asset('storage/' . $category->image_path)); ?>"
+                                    <img src="<?php echo e(\Illuminate\Support\Str::startsWith($category->image_path, ['http://', 'https://', '/']) ? $category->image_path : '/storage/' . ltrim($category->image_path, '/')); ?>"
                                          alt=""
                                          class="home-category-card__image"
                                          loading="lazy">

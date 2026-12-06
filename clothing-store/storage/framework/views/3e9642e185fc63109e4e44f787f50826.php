@@ -20,7 +20,7 @@
 
             <a href="<?php echo e(route('home')); ?>" class="store-header__brand" aria-label="<?php echo e($storeName); ?> - <?php echo e(__('Home')); ?>">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($storeLogo): ?>
-                    <img src="<?php echo e(\Illuminate\Support\Str::startsWith($storeLogo, ['http://', 'https://', '/']) ? $storeLogo : '/storage/'.ltrim($storeLogo, '/')); ?>" alt="" class="store-header__logo">
+                    <img src="<?php echo e(\Illuminate\Support\Str::startsWith($storeLogo, ['http://', 'https://', '/']) ? $storeLogo : '/storage/'.ltrim($storeLogo, '/')); ?>" alt="<?php echo e($storeName); ?>" class="store-header__logo">
                 <?php else: ?>
                     <span class="store-header__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -85,6 +85,10 @@
 
     <div id="mobile-navigation" x-cloak x-show="mobileMenuOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="store-header__mobile lg:hidden">
         <nav aria-label="<?php echo e(__('Mobile navigation')); ?>">
+            <form action="<?php echo e(route('search')); ?>" method="GET" class="mb-3 flex items-center gap-2">
+                <input type="search" name="q" value="<?php echo e(request('q', '')); ?>" placeholder="<?php echo e(__('Search products...')); ?>" aria-label="<?php echo e(__('Search products')); ?>" class="flex-1 min-w-0 px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                <button type="submit" class="px-3.5 py-2 text-sm font-medium bg-primary text-white rounded-lg"><?php echo e(__('Search')); ?></button>
+            </form>
             <div class="store-header__mobile-main">
                 <a href="<?php echo e(route('home')); ?>" <?php if(request()->routeIs('home')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Home')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Products & Combos')); ?><span class="store-header__offers-badge"><?php echo e(__('HOT')); ?></span></a>

@@ -49,6 +49,7 @@ class CategoriesTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 ImageColumn::make('image_path')
                     ->label(__('Image'))
+                    ->disk('public')
                     ->square()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('sort_order')

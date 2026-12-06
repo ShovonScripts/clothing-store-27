@@ -34,7 +34,7 @@
                         <a href="{{ route('shop', ['category' => $category->slug]) }}" class="home-category-card group">
                             <div class="home-category-card__media">
                                 @if($category->image_path)
-                                    <img src="{{ asset('storage/' . $category->image_path) }}"
+                                    <img src="{{ \Illuminate\Support\Str::startsWith($category->image_path, ['http://', 'https://', '/']) ? $category->image_path : '/storage/' . ltrim($category->image_path, '/') }}"
                                          alt=""
                                          class="home-category-card__image"
                                          loading="lazy">

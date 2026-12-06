@@ -24,7 +24,7 @@
                         <a class="category-index__image-link" href="{{ route('shop', ['category' => $category->slug]) }}" aria-label="{{ __('Shop') }} {{ $category->displayName() }}">
                             <div class="category-index__image">
                                 @if($category->image_path)
-                                    <img src="{{ asset('storage/' . $category->image_path) }}" alt="{{ $category->displayName() }}" loading="lazy">
+                                    <img src="{{ \Illuminate\Support\Str::startsWith($category->image_path, ['http://', 'https://', '/']) ? $category->image_path : '/storage/' . ltrim($category->image_path, '/') }}" alt="{{ $category->displayName() }}" loading="lazy">
                                 @else
                                     <div class="category-index__placeholder" aria-hidden="true"></div>
                                 @endif

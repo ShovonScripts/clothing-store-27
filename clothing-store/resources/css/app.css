@@ -311,18 +311,16 @@
         .store-header__inner { width: calc(100% - 2rem); height: 64px; grid-template-columns: 42px 1fr 88px; gap: .5rem; }
         .store-header__menu-toggle { display: inline-grid; width: 42px; height: 42px; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--color-primary); }
         .store-header__menu-toggle:hover { background: #f5f5f7; }
-        .store-header__brand { justify-self: center; }
-        .store-header__brand { max-width: 100%; overflow: hidden; }
-        .store-header__name { font-size: 1.05rem; }
-        .store-header__name { max-width: 128px; }
-        .store-header__logo { max-width: 128px; max-height: 36px; }
+        .store-header__brand { justify-self: center; gap: .45rem; max-width: 100%; overflow: hidden; }
+        .store-header__name { font-size: .82rem; max-width: 145px; line-height: 1.15; }
+        .store-header__logo { max-width: 90px; max-height: 30px; object-fit: contain; flex-shrink: 0; }
         .store-header__mark { width: 33px; height: 33px; }
         .store-header__actions { gap: .1rem; }
         .store-header__search { width: 40px; height: 40px; }
         .store-header__cart { width: 42px; min-height: 42px; justify-content: center; padding: 0; border: 0; }
         .store-header__cart-count { position: absolute; top: -1px; right: -3px; }
     }
-    @media (max-width: 380px) { .store-header__inner { width: calc(100% - 1rem); } .store-header__name { max-width: calc(100vw - 250px); } .store-header__mobile nav { width: calc(100% - 1rem); } .store-header__mobile-main { gap: .1rem; } .store-header__mobile-main a { padding-inline: .55rem; font-size: .84rem; } }
+    @media (max-width: 380px) { .store-header__inner { width: calc(100% - 1rem); } .store-header__logo { max-width: 72px; max-height: 26px; } .store-header__name { font-size: .74rem; max-width: calc(100vw - 215px); } .store-header__mobile nav { width: calc(100% - 1rem); } .store-header__mobile-main { gap: .1rem; } .store-header__mobile-main a { padding-inline: .55rem; font-size: .84rem; } }
     @media (prefers-reduced-motion: reduce) { .store-header *, .store-header *::before, .store-header *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 }
 @layer components {
@@ -569,8 +567,68 @@
         transform: scale(0.97);
     }
 
+    .store-marquee {
+        position: relative;
+        z-index: 50;
+        width: 100%;
+        overflow: hidden;
+        background: var(--color-primary);
+        color: #ffffff;
+        border-bottom: 1px solid rgb(255 255 255 / 12%);
+    }
+
+    .store-marquee__track {
+        display: flex;
+        align-items: center;
+        width: max-content;
+        will-change: transform;
+        animation: store-marquee-scroll var(--marquee-duration, 24s) linear infinite;
+    }
+
+    .store-marquee:hover .store-marquee__track,
+    .store-marquee:focus-within .store-marquee__track {
+        animation-play-state: paused;
+    }
+
+    .store-marquee__group {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .store-marquee__item {
+        display: inline-flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 0.55rem 1.5rem 0.55rem 0;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        white-space: nowrap;
+        color: #ffffff;
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+
+    a.store-marquee__item:hover {
+        color: var(--color-accent);
+    }
+
+    .store-marquee__sep {
+        color: var(--color-accent);
+        font-size: 0.65rem;
+        line-height: 1;
+    }
+
+    @keyframes store-marquee-scroll {
+        from { transform: translate3d(0, 0, 0); }
+        to { transform: translate3d(-50%, 0, 0); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .add-cart-pop, .is-cart-popping, .animate-fade-slide-in, .animate-gallery-fade { animation: none; }
+        .store-marquee__track { animation: none; width: 100%; justify-content: center; }
+        .store-marquee__group[aria-hidden="true"] { display: none; }
         .store-toast { transition: none; transform: none; }
         .btn-primary:active, .btn-secondary:active, .btn-accent:active, .home-banner-card__cta:active, .store-product-card__action:active { transform: none; }
     }

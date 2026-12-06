@@ -22,7 +22,7 @@
                         <a class="category-index__image-link" href="<?php echo e(route('shop', ['category' => $category->slug])); ?>" aria-label="<?php echo e(__('Shop')); ?> <?php echo e($category->displayName()); ?>">
                             <div class="category-index__image">
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($category->image_path): ?>
-                                    <img src="<?php echo e(asset('storage/' . $category->image_path)); ?>" alt="<?php echo e($category->displayName()); ?>" loading="lazy">
+                                    <img src="<?php echo e(\Illuminate\Support\Str::startsWith($category->image_path, ['http://', 'https://', '/']) ? $category->image_path : '/storage/' . ltrim($category->image_path, '/')); ?>" alt="<?php echo e($category->displayName()); ?>" loading="lazy">
                                 <?php else: ?>
                                     <div class="category-index__placeholder" aria-hidden="true"></div>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
