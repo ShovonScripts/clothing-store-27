@@ -50,7 +50,7 @@ class ViewOrder extends ViewRecord
                 ->color('success')
                 ->visible(fn (Order $record) => $record->status === OrderStatus::Pending && $record->payment_method !== PaymentMethod::BkashSendMoney)
                 ->requiresConfirmation()
-                ->action(fn (Order $record) => app(ApproveOrderAction::class)->execute($record, Filament::getAuthUser()))
+                ->action(fn (Order $record) => app(ApproveOrderAction::class)->execute($record, Filament::auth()->user()))
                 ->successNotificationTitle(__('Order approved')),
 
             Action::make('verify_bkash')
@@ -59,7 +59,7 @@ class ViewOrder extends ViewRecord
                 ->color('success')
                 ->visible(fn (Order $record) => $record->isBkash() && $record->status === OrderStatus::Pending && $record->payment_status === PaymentStatus::AwaitingVerification)
                 ->requiresConfirmation()
-                ->action(fn (Order $record) => app(VerifyBkashPaymentAction::class)->execute($record, Filament::getAuthUser()))
+                ->action(fn (Order $record) => app(VerifyBkashPaymentAction::class)->execute($record, Filament::auth()->user()))
                 ->successNotificationTitle(__('bKash payment verified')),
 
             Action::make('reject_bkash')
@@ -73,7 +73,7 @@ class ViewOrder extends ViewRecord
                         ->required()
                         ->rows(3),
                 ])
-                ->action(fn (Order $record, array $data) => app(RejectBkashPaymentAction::class)->execute($record, Filament::getAuthUser(), $data['reason']))
+                ->action(fn (Order $record, array $data) => app(RejectBkashPaymentAction::class)->execute($record, Filament::auth()->user(), $data['reason']))
                 ->successNotificationTitle(__('bKash payment rejected')),
 
             Action::make('cancel')
@@ -88,7 +88,7 @@ class ViewOrder extends ViewRecord
                         ->required()
                         ->rows(3),
                 ])
-                ->action(fn (Order $record, array $data) => app(CancelOrderAction::class)->execute($record, Filament::getAuthUser(), $data['reason']))
+                ->action(fn (Order $record, array $data) => app(CancelOrderAction::class)->execute($record, Filament::auth()->user(), $data['reason']))
                 ->successNotificationTitle(__('Order cancelled')),
 
             Action::make('process')
@@ -96,7 +96,7 @@ class ViewOrder extends ViewRecord
                 ->icon('heroicon-o-cog-6-tooth')
                 ->color('primary')
                 ->visible(fn (Order $record) => $record->status === OrderStatus::Confirmed)
-                ->action(fn (Order $record) => app(ProcessOrderAction::class)->execute($record, Filament::getAuthUser()))
+                ->action(fn (Order $record) => app(ProcessOrderAction::class)->execute($record, Filament::auth()->user()))
                 ->successNotificationTitle(__('Order moved to processing')),
 
             Action::make('ship')
@@ -118,7 +118,7 @@ class ViewOrder extends ViewRecord
                             ->placeholder('https://track.courier.com/...'),
                     ]),
                 ])
-                ->action(fn (Order $record, array $data) => app(ShipOrderAction::class)->execute($record, Filament::getAuthUser(), $data['courier'], $data['consignment_id'], $data['tracking_url'] ?? null))
+                ->action(fn (Order $record, array $data) => app(ShipOrderAction::class)->execute($record, Filament::auth()->user(), $data['courier'], $data['consignment_id'], $data['tracking_url'] ?? null))
                 ->successNotificationTitle(__('Order shipped')),
 
             Action::make('deliver')
@@ -126,7 +126,7 @@ class ViewOrder extends ViewRecord
                 ->icon('heroicon-o-check-badge')
                 ->color('success')
                 ->visible(fn (Order $record) => $record->status === OrderStatus::Shipped)
-                ->action(fn (Order $record) => app(MarkDeliveredAction::class)->execute($record, Filament::getAuthUser()))
+                ->action(fn (Order $record) => app(MarkDeliveredAction::class)->execute($record, Filament::auth()->user()))
                 ->successNotificationTitle(__('Order marked as delivered')),
 
             Action::make('failed_delivery')
@@ -134,7 +134,7 @@ class ViewOrder extends ViewRecord
                 ->icon('heroicon-o-exclamation-triangle')
                 ->color('warning')
                 ->visible(fn (Order $record) => $record->status === OrderStatus::Shipped)
-                ->action(fn (Order $record) => app(MarkFailedDeliveryAction::class)->execute($record, Filament::getAuthUser()))
+                ->action(fn (Order $record) => app(MarkFailedDeliveryAction::class)->execute($record, Filament::auth()->user()))
                 ->successNotificationTitle(__('Delivery marked as failed')),
 
             Action::make('return')
@@ -150,7 +150,7 @@ class ViewOrder extends ViewRecord
                         ->label(__('Return Note'))
                         ->rows(2),
                 ])
-                ->action(fn (Order $record, array $data) => app(ReturnOrderAction::class)->execute($record, Filament::getAuthUser(), $data['restock'] ?? false, $data['note'] ?? null))
+                ->action(fn (Order $record, array $data) => app(ReturnOrderAction::class)->execute($record, Filament::auth()->user(), $data['restock'] ?? false, $data['note'] ?? null))
                 ->successNotificationTitle(__('Order returned')),
 
             Action::make('return_failed_delivery')
@@ -167,7 +167,7 @@ class ViewOrder extends ViewRecord
                         ->label(__('Return Note'))
                         ->rows(2),
                 ])
-                ->action(fn (Order $record, array $data) => app(ReturnOrderAction::class)->execute($record, Filament::getAuthUser(), $data['restock'] ?? true, $data['note'] ?? null))
+                ->action(fn (Order $record, array $data) => app(ReturnOrderAction::class)->execute($record, Filament::auth()->user(), $data['restock'] ?? true, $data['note'] ?? null))
                 ->successNotificationTitle(__('Order returned')),
 
             Action::make('collect_cod')
@@ -175,7 +175,7 @@ class ViewOrder extends ViewRecord
                 ->icon('heroicon-o-currency-dollar')
                 ->color('success')
                 ->visible(fn (Order $record) => $record->isCod() && $record->status === OrderStatus::Delivered && $record->payment_status !== PaymentStatus::Paid)
-                ->action(fn (Order $record) => app(MarkCodCollectedAction::class)->execute($record, Filament::getAuthUser()))
+                ->action(fn (Order $record) => app(MarkCodCollectedAction::class)->execute($record, Filament::auth()->user()))
                 ->successNotificationTitle(__('COD collected')),
 
             Action::make('add_note')
@@ -188,7 +188,7 @@ class ViewOrder extends ViewRecord
                         ->required()
                         ->rows(3),
                 ])
-                ->action(fn (Order $record, array $data) => app(AddOrderNoteAction::class)->execute($record, Filament::getAuthUser(), $data['note']))
+                ->action(fn (Order $record, array $data) => app(AddOrderNoteAction::class)->execute($record, Filament::auth()->user(), $data['note']))
                 ->successNotificationTitle(__('Note added')),
 
             Action::make('print_invoice')
@@ -221,7 +221,7 @@ class ViewOrder extends ViewRecord
                             $record,
                             recipientEmail: $data['email'],
                             trigger: 'manual',
-                            sentBy: Filament::getAuthUser(),
+                            sentBy: Filament::auth()->user(),
                         );
 
                         Notification::make()

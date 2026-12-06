@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -18,6 +19,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -77,20 +79,17 @@ class ProductForm
                                             ->label(__('Price (৳)'))
                                             ->required()
                                             ->numeric()
-                                            ->integer()
                                             ->minValue(0)
                                             ->prefix('৳'),
                                         TextInput::make('compare_at_price')
                                             ->label(__('Compare At Price (৳)'))
                                             ->numeric()
-                                            ->integer()
                                             ->gt('price')
                                             ->minValue(0)
                                             ->prefix('৳'),
                                         TextInput::make('cost_price')
                                             ->label(__('Cost Price (৳)'))
                                             ->numeric()
-                                            ->integer()
                                             ->minValue(0)
                                             ->prefix('৳')
                                             ->visible(fn () => auth()->user()?->can('view_cost_price')),
@@ -152,6 +151,7 @@ class ProductForm
                                             ->schema([
                                                 Grid::make(4)
                                                     ->schema([
+                                                        Hidden::make('id'),
                                                         Select::make('size')
                                                             ->label(__('Size'))
                                                             ->options([
@@ -175,7 +175,6 @@ class ProductForm
                                                         TextInput::make('price')
                                                             ->label(__('Price Override (৳)'))
                                                             ->numeric()
-                                                            ->integer()
                                                             ->minValue(0)
                                                             ->prefix('৳')
                                                             ->helperText(__('Leave empty to use product price')),
@@ -190,7 +189,12 @@ class ProductForm
                                                             ->label(__('SKU'))
                                                             ->maxLength(100)
                                                             ->helperText(__('Optional. A unique SKU is generated if left blank.'))
-                                                            ->unique(ProductVariant::class, 'sku', ignoreRecord: true),
+                                                            ->unique(
+                                                                table: ProductVariant::class,
+                                                                column: 'sku',
+                                                                ignoreRecord: false,
+                                                                modifyRuleUsing: fn ($rule, Get $get) => filled($get('id')) ? $rule->ignore($get('id')) : $rule,
+                                                            ),
                                                         Toggle::make('is_active')
                                                             ->label(__('Active'))
                                                             ->default(true),

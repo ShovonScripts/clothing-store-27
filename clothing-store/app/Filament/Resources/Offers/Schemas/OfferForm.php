@@ -147,7 +147,7 @@ class OfferForm
                                             ]),
                                     ]),
 
-                        Tab::make(__('Media'))
+                                                        Tab::make(__('Media'))
                                             ->icon('heroicon-o-photo')
                                             ->schema([
                                                 Section::make(__('Image Gallery'))
@@ -173,19 +173,6 @@ class OfferForm
                                                             ->panelLayout('grid')
                                                             ->columnSpanFull(),
                                                     ]),
-                                                Section::make(__('Open Graph Image'))
-                                                    ->schema([
-                                                        FileUpload::make('og_image_path')
-                                                            ->label(__('Open Graph Image'))
-                                                            ->image()
-                                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                                                            ->maxSize(2048)
-                                                            ->disk('public')
-                                                            ->directory('offers/og')
-                                                            ->visibility('public')
-                                                            ->imagePreviewHeight('150')
-                                                            ->columnSpanFull(),
-                                                    ]),
                                             ]),
 
                                         Tab::make(__('Publishing'))
@@ -206,11 +193,6 @@ class OfferForm
                                                                 ->columnSpan(1),
                                                             Toggle::make('is_combo')
                                                                 ->label(__('Is a Combo'))
-                                                                ->default(false)
-                                                                ->inline(false)
-                                                                ->columnSpan(1),
-                                                            Toggle::make('is_featured')
-                                                                ->label(__('Featured'))
                                                                 ->default(false)
                                                                 ->inline(false)
                                                                 ->columnSpan(1),

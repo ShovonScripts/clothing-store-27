@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Offers\Tables;
 
 use App\Models\Offer;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
@@ -40,13 +42,13 @@ class OffersTable
 
                 TextColumn::make('offer_price')
                     ->label(__('Offer Price'))
-                    ->money('BDT', locale: 'bn')
+                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                     ->sortable()
                     ->toggleable(),
 
                 TextColumn::make('regular_price')
                     ->label(__('Regular Price'))
-                    ->money('BDT', locale: 'bn')
+                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                     ->sortable()
                     ->toggleable()
                     ->toggledHiddenByDefault(),
@@ -158,12 +160,11 @@ class OffersTable
                         }
                     }),
             ])
-            ->actions([
-                // Actions will be added by the resource pages
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                // Bulk actions
-            ])
+            ->toolbarActions([])
             ->defaultSort('sort_order', 'asc')
             ->striped()
             ->paginated([10, 25, 50, 100]);

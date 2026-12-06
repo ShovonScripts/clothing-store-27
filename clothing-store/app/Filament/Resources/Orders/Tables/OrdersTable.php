@@ -181,7 +181,7 @@ class OrdersTable
                         ->action(function (Collection $records) {
                             foreach ($records as $record) {
                                 if ($record->status === OrderStatus::Pending && $record->payment_method !== PaymentMethod::BkashSendMoney) {
-                                    app(ApproveOrderAction::class)->execute($record, Filament::getAuthUser());
+                                    app(ApproveOrderAction::class)->execute($record, Filament::auth()->user());
                                 }
                             }
                         })
@@ -201,7 +201,7 @@ class OrdersTable
                         ->action(function (Collection $records, array $data) {
                             foreach ($records as $record) {
                                 if ($record->status->canTransitionTo(OrderStatus::Cancelled)) {
-                                    app(CancelOrderAction::class)->execute($record, Filament::getAuthUser(), $data['reason']);
+                                    app(CancelOrderAction::class)->execute($record, Filament::auth()->user(), $data['reason']);
                                 }
                             }
                         })
@@ -227,7 +227,7 @@ class OrdersTable
                             $skipped = 0;
                             $failed = 0;
                             $mailer = app(OrderInvoiceMailer::class);
-                            $user = Filament::getAuthUser();
+                            $user = Filament::auth()->user();
 
                             foreach ($records as $record) {
                                 if (! $record->getInvoiceRecipientEmail()) {

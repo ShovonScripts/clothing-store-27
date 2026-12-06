@@ -22,8 +22,15 @@ class CreateProduct extends CreateRecord
     {
         $variantsData = $data['variants'] ?? [];
         $galleryPaths = $data['gallery'] ?? [];
-        unset($data['variants']);
-        unset($data['gallery']);
+        unset($data['variants'], $data['gallery']);
+
+        $data['price'] = (int) round((float) ($data['price'] ?? 0) * 100);
+        $data['compare_at_price'] = filled($data['compare_at_price'] ?? null)
+            ? (int) round((float) $data['compare_at_price'] * 100)
+            : null;
+        $data['cost_price'] = filled($data['cost_price'] ?? null)
+            ? (int) round((float) $data['cost_price'] * 100)
+            : null;
 
         $combinations = [];
         foreach ($variantsData as $variantData) {
@@ -61,8 +68,10 @@ class CreateProduct extends CreateRecord
                     'product_id' => $product->id,
                     'size' => $variantData['size'],
                     'color_id' => $variantData['color_id'],
-                    'stock' => $variantData['stock'] ?? 0,
-                    'price' => $variantData['price'] ?? null,
+                    'stock' => (int) ($variantData['stock'] ?? 0),
+                    'price' => filled($variantData['price'] ?? null)
+                        ? (int) round((float) $variantData['price'] * 100)
+                        : null,
                     'sku' => $variantSku,
                     'low_stock_threshold' => $variantData['low_stock_threshold'] ?? 5,
                     'is_active' => $variantData['is_active'] ?? true,

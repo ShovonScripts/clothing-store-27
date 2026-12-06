@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Combos\Schemas;
 
+use App\Models\Offer;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Filament\Forms\Components\DateTimePicker;
@@ -58,6 +59,13 @@ class ComboForm
                                                 ->maxLength(255)
                                                 ->unique(ignoreRecord: true)
                                                 ->columnSpan(1),
+                                            Select::make('offer_id')
+                                                ->label(__('Linked Offer (Optional)'))
+                                                ->options(fn () => Offer::query()->orderByDesc('id')->pluck('name', 'id')->all())
+                                                ->searchable()
+                                                ->preload()
+                                                ->helperText(__('Leave blank to automatically create a linked offer for this combo.'))
+                                                ->columnSpan(1),
                                         ]),
                                         Textarea::make('short_description')
                                             ->label(__('Short Description'))
@@ -93,11 +101,9 @@ class ComboForm
                                                 ->prefix('৳')
                                                 ->live(onBlur: true)
                                                 ->afterStateUpdated(function ($state, $set, $get) {
-                                                    $combo = (int) $state;
-                                                    $individual = (int) $get('individual_total_price');
-                                                    if ($individual > 0 && $combo > 0 && $combo < $individual) {
-                                                        $savings = $individual - $combo;
-                                                    }
+                                                    $combo = (float) $state;
+                                                    $individual = (float) $get('individual_total_price');
+                                                    $set('savings_amount', $individual > $combo && $combo > 0 ? round($individual - $combo, 2) : 0);
                                                 })
                                                 ->columnSpan(1),
                                             TextInput::make('individual_total_price')
@@ -107,11 +113,9 @@ class ComboForm
                                                 ->prefix('৳')
                                                 ->live(onBlur: true)
                                                 ->afterStateUpdated(function ($state, $set, $get) {
-                                                    $individual = (int) $state;
-                                                    $combo = (int) $get('combo_price');
-                                                    if ($individual > 0 && $combo > 0 && $combo < $individual) {
-                                                        $savings = $individual - $combo;
-                                                    }
+                                                    $individual = (float) $state;
+                                                    $combo = (float) $get('combo_price');
+                                                    $set('savings_amount', $individual > $combo && $combo > 0 ? round($individual - $combo, 2) : 0);
                                                 })
                                                 ->columnSpan(1),
                                             TextInput::make('savings_amount')

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Combos\Tables;
 
 use App\Models\Combo;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
@@ -34,13 +36,13 @@ class CombosTable
 
                 TextColumn::make('combo_price')
                     ->label(__('Combo Price'))
-                    ->money('BDT', locale: 'bn')
+                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                     ->sortable()
                     ->toggleable(),
 
                 TextColumn::make('individual_total_price')
                     ->label(__('Individual Total'))
-                    ->money('BDT', locale: 'bn')
+                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                     ->sortable()
                     ->toggleable()
                     ->toggledHiddenByDefault(),
@@ -116,12 +118,11 @@ class CombosTable
                     ->trueLabel(__('Featured'))
                     ->falseLabel(__('Not Featured')),
             ])
-            ->actions([
-                // Actions will be added by the resource pages
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                // Bulk actions
-            ])
+            ->toolbarActions([])
             ->defaultSort('sort_order', 'asc')
             ->striped()
             ->paginated([10, 25, 50, 100]);

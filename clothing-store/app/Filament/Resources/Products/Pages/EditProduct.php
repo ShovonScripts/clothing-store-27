@@ -1,10 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class EditProduct extends EditRecord
 {
@@ -15,5 +25,167 @@ class EditProduct extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        /** @var Product $product */
+        $product = $this->record;
+
+        $data['price'] = isset($data['price']) ? round((float) $data['price'] / 100, 2) : 0;
+        $data['compare_at_price'] = filled($data['compare_at_price'] ?? null)
+            ? round((float) $data['compare_at_price'] / 100, 2)
+            : null;
+        $data['cost_price'] = filled($data['cost_price'] ?? null)
+            ? round((float) $data['cost_price'] / 100, 2)
+            : null;
+
+        $data['variants'] = $product->variants()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ProductVariant $variant): array => [
+                'id' => $variant->id,
+                'size' => $variant->size,
+                'color_id' => $variant->color_id,
+                'price' => $variant->price !== null ? round((float) $variant->price / 100, 2) : null,
+                'stock' => $variant->stock,
+                'sku' => $variant->sku,
+                'is_active' => $variant->is_active,
+            ])
+            ->all();
+
+        $data['gallery'] = [];
+
+        return $data;
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        /** @var Product $record */
+        $variantsData = $data['variants'] ?? [];
+        $galleryPaths = $data['gallery'] ?? [];
+        unset($data['variants'], $data['gallery']);
+
+        $combinations = [];
+        foreach ($variantsData as $variantData) {
+            if (blank($variantData['size'] ?? null) || blank($variantData['color_id'] ?? null)) {
+                throw ValidationException::withMessages([
+                    'data.variants' => __('Each variant needs both a size and a color.'),
+                ]);
+            }
+
+            $combination = $variantData['color_id'].':'.$variantData['size'];
+            if (isset($combinations[$combination])) {
+                throw ValidationException::withMessages([
+                    'data.variants' => __('Each size and color combination can only be added once.'),
+                ]);
+            }
+            $combinations[$combination] = true;
+        }
+
+        $data['price'] = (int) round((float) ($data['price'] ?? 0) * 100);
+        $data['compare_at_price'] = filled($data['compare_at_price'] ?? null)
+            ? (int) round((float) $data['compare_at_price'] * 100)
+            : null;
+        $data['cost_price'] = filled($data['cost_price'] ?? null)
+            ? (int) round((float) $data['cost_price'] * 100)
+            : null;
+
+        return DB::transaction(function () use ($record, $data, $variantsData, $galleryPaths): Product {
+            $record->update($data);
+
+            $keptVariantIds = [];
+
+            foreach ($variantsData as $index => $variantData) {
+                $variantId = isset($variantData['id']) ? (int) $variantData['id'] : null;
+                $variantSku = trim((string) ($variantData['sku'] ?? ''));
+
+                $skuExists = ProductVariant::query()
+                    ->where('sku', $variantSku)
+                    ->when($variantId, fn ($q) => $q->whereKeyNot($variantId))
+                    ->exists();
+
+                if ($variantSku !== '' && $skuExists) {
+                    throw ValidationException::withMessages([
+                        'data.variants' => __('That variant SKU is already in use. Enter a unique SKU or leave it blank to generate one.'),
+                    ]);
+                }
+
+                $payload = [
+                    'product_id' => $record->id,
+                    'size' => $variantData['size'],
+                    'color_id' => $variantData['color_id'],
+                    'stock' => (int) ($variantData['stock'] ?? 0),
+                    'price' => filled($variantData['price'] ?? null)
+                        ? (int) round((float) $variantData['price'] * 100)
+                        : null,
+                    'is_active' => (bool) ($variantData['is_active'] ?? true),
+                    'sort_order' => $index,
+                ];
+
+                if ($variantId) {
+                    $existing = ProductVariant::where('product_id', $record->id)->find($variantId);
+                    if ($existing) {
+                        $payload['sku'] = $variantSku !== '' ? $variantSku : $existing->sku;
+                        $existing->update($payload);
+                        $keptVariantIds[] = $existing->id;
+
+                        continue;
+                    }
+                }
+
+                $payload['sku'] = $variantSku !== ''
+                    ? $variantSku
+                    : $this->generateVariantSku($record, $variantData);
+                $payload['low_stock_threshold'] = $variantData['low_stock_threshold'] ?? 5;
+
+                $created = ProductVariant::create($payload);
+                $keptVariantIds[] = $created->id;
+            }
+
+            // Safely remove or deactivate omitted variants
+            $removedVariants = ProductVariant::where('product_id', $record->id)
+                ->when(! empty($keptVariantIds), fn ($q) => $q->whereNotIn('id', $keptVariantIds))
+                ->get();
+
+            foreach ($removedVariants as $removed) {
+                if (OrderItem::where('variant_id', $removed->id)->exists()) {
+                    $removed->update(['is_active' => false, 'stock' => 0]);
+                } else {
+                    $removed->delete();
+                }
+            }
+
+            foreach ($galleryPaths as $galleryPath) {
+                if (! Storage::disk('public')->exists($galleryPath)) {
+                    throw ValidationException::withMessages([
+                        'data.gallery' => __('One of the selected product images could not be found. Please upload it again.'),
+                    ]);
+                }
+
+                $record
+                    ->addMediaFromDisk($galleryPath, 'public')
+                    ->toMediaCollection('gallery');
+            }
+
+            return $record->refresh();
+        });
+    }
+
+    private function generateVariantSku(Product $product, array $variantData): string
+    {
+        $productCode = Str::upper(Str::slug($product->sku ?: $product->slug));
+        $productCode = $productCode !== '' ? $productCode : 'PRODUCT-'.$product->getKey();
+        $sizeCode = Str::upper(Str::slug((string) $variantData['size']));
+        $baseSku = $productCode.'-C'.$variantData['color_id'].'-'.$sizeCode;
+        $sku = $baseSku;
+        $suffix = 2;
+
+        while (ProductVariant::query()->where('sku', $sku)->exists()) {
+            $sku = $baseSku.'-'.$suffix++;
+        }
+
+        return $sku;
     }
 }
