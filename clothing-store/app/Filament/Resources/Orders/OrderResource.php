@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Orders;
 
 use App\Enums\NavigationGroup;
+use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Orders\Tables\OrdersTable;
@@ -35,6 +36,25 @@ class OrderResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return __('global.orders');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Order::query()
+            ->where('status', OrderStatus::Pending)
+            ->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return __('Unapproved / pending orders');
     }
 
     public static function form(Schema $schema): Schema

@@ -61,6 +61,7 @@ class AdminPanelProvider extends PanelProvider
                 QuickMetricsWidget::class,
             ])
             ->databaseNotifications()
+            ->databaseNotificationsPolling('15s')
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

@@ -453,8 +453,11 @@ class StoreAndAdminWorkflowTest extends TestCase
             ->assertSet('submitted', true)
             ->assertSee('Download PDF Invoice');
 
-        // 5. Admin easily handles order in Filament (ListOrders -> ViewOrder -> Approve -> Process -> Ship -> Deliver -> Collect COD -> Email PDF)
+        // 5. Admin easily handles order in Filament (Sidebar badge -> ListOrders -> ViewOrder -> Approve -> Process -> Ship -> Deliver -> Collect COD -> Email PDF)
         $this->actingAs($this->owner);
+
+        $this->assertSame('1', \App\Filament\Resources\Orders\OrderResource::getNavigationBadge());
+        $this->assertSame('danger', \App\Filament\Resources\Orders\OrderResource::getNavigationBadgeColor());
 
         Livewire::test(ListOrders::class)
             ->assertCanSeeTableRecords([$order]);
@@ -486,6 +489,7 @@ class StoreAndAdminWorkflowTest extends TestCase
             ->assertNotified();
 
         $order->refresh();
+        $this->assertNull(\App\Filament\Resources\Orders\OrderResource::getNavigationBadge());
         $this->assertSame(OrderStatus::Delivered, $order->status);
         $this->assertSame(PaymentStatus::Paid, $order->payment_status);
         $this->assertSame('Steadfast', $order->courier);
