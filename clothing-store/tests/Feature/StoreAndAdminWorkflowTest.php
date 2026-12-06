@@ -411,7 +411,10 @@ class StoreAndAdminWorkflowTest extends TestCase
             ->call('addToCart')
             ->assertDispatched('open-cart');
 
-        // 2. Customer applies coupon & checks out
+        app(\App\Services\SettingsService::class)->set('bkash_enabled', true, 'bool', 'payments');
+        app(\App\Services\SettingsService::class)->set('bkash_number', '01713993667', 'string', 'payments');
+
+        // 2. Customer applies coupon, previews bilingual bKash guide + copy button, & checks out
         Livewire::test(Checkout::class)
             ->set('form.district_id', (string) $this->district->id)
             ->set('form.coupon_code', 'SHIRT100')
@@ -419,6 +422,11 @@ class StoreAndAdminWorkflowTest extends TestCase
             ->assertHasNoErrors('form.coupon_code')
             ->assertSet('pricing.subtotal', 300000)
             ->assertSet('pricing.discount', 10000)
+            ->set('form.payment_method', 'bkash_send_money')
+            ->assertSee('01713993667')
+            ->assertSee('Copy Number / কপি করুন')
+            ->assertSee('কীভাবে বিকাশে পেমেন্ট করবেন (বাংলা)')
+            ->assertSee('How to Pay via bKash (English)')
             ->set('form.name', 'Rahim Mia')
             ->set('form.phone', '01799887766')
             ->set('form.email', 'rahim@example.com')

@@ -515,14 +515,7 @@
 
                             @if($showBkashFields && $bkashAvailable)
                                 <div class="rounded-xl border border-pink-200 bg-pink-50 p-4 space-y-4">
-                                    <div class="text-sm text-pink-900 space-y-1">
-                                        <p class="font-semibold">
-                                            {{ __('Store bKash Number') }}: <span class="font-mono">{{ settings('bkash_number') }}</span>
-                                        </p>
-                                        <p class="text-xs text-pink-800">
-                                            {{ app()->getLocale() === 'bn' ? settings('bkash_instructions_bn') : settings('bkash_instructions_en') }}
-                                        </p>
-                                    </div>
+                                    <x-storefront.bkash-instructions :total="$pricing['total'] ?? null" />
 
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                         <div>

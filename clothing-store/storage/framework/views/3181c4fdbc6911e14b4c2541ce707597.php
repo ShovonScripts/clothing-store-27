@@ -218,10 +218,28 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showBkashFields): ?>
                     <div class="bg-pink-50 rounded-xl border border-pink-100 p-6" wire:transition>
                         <h3 class="text-lg font-medium text-pink-800 mb-4"><?php echo e(__('bKash Payment Details')); ?></h3>
-                        <p class="text-sm text-pink-700 mb-3"><?php echo e((app()->getLocale() === 'bn' ? settings('bkash_instructions_bn') : settings('bkash_instructions_en')) ?: __('Send money to the number shown, then enter the TrxID and sender number below.')); ?></p>
-                        <p class="text-sm font-semibold text-pink-800 mb-4">
-                            <?php echo e(__('Store bKash number')); ?>: <span class="font-mono select-all"><?php echo e(settings('bkash_number')); ?></span>
-                        </p>
+                        <?php if (isset($component)) { $__componentOriginal878eb3e20fc32651d6a8028dfd60f99c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal878eb3e20fc32651d6a8028dfd60f99c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.storefront.bkash-instructions','data' => ['total' => $pricing['total'] ?? null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('storefront.bkash-instructions'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['total' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($pricing['total'] ?? null)]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal878eb3e20fc32651d6a8028dfd60f99c)): ?>
+<?php $attributes = $__attributesOriginal878eb3e20fc32651d6a8028dfd60f99c; ?>
+<?php unset($__attributesOriginal878eb3e20fc32651d6a8028dfd60f99c); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal878eb3e20fc32651d6a8028dfd60f99c)): ?>
+<?php $component = $__componentOriginal878eb3e20fc32651d6a8028dfd60f99c; ?>
+<?php unset($__componentOriginal878eb3e20fc32651d6a8028dfd60f99c); ?>
+<?php endif; ?>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>

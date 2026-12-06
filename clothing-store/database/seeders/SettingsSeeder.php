@@ -28,7 +28,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'messenger_url', 'value' => '', 'type' => 'string', 'group' => 'store'],
             ['key' => 'store_address', 'value' => "Opposite Pother Bazar Clinic\nDighalia Road, Pother Bazar\nUpazila: Dighalia, District: Khulna-9220", 'type' => 'string', 'group' => 'store'],
             ['key' => 'bkash_number', 'value' => '01XXXXXXXXX', 'type' => 'string', 'group' => 'payments'],
-            ['key' => 'bkash_instructions_bn', 'value' => 'বিকাশ পেমেন্টের জন্য ০১XXXXXXXXX নম্বরে টাকা পাঠান। তারপর TrxID এবং 보낸 নম্বর দিন।', 'type' => 'string', 'group' => 'payments'],
+            ['key' => 'bkash_instructions_bn', 'value' => 'বিকাশ পেমেন্টের জন্য ০১XXXXXXXXX নম্বরে টাকা পাঠান। তারপর TrxID এবং প্রেরক নম্বর দিন।', 'type' => 'string', 'group' => 'payments'],
             ['key' => 'bkash_instructions_en', 'value' => 'Send money to 01XXXXXXXXX via bKash. Then enter TrxID and sender number.', 'type' => 'string', 'group' => 'payments'],
             ['key' => 'bkash_verify_hours', 'value' => '24', 'type' => 'int', 'group' => 'payments'],
             ['key' => 'cod_enabled', 'value' => '1', 'type' => 'bool', 'group' => 'payments'],

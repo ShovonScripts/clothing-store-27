@@ -144,10 +144,7 @@
                 @if ($showBkashFields)
                     <div class="bg-pink-50 rounded-xl border border-pink-100 p-6" wire:transition>
                         <h3 class="text-lg font-medium text-pink-800 mb-4">{{ __('bKash Payment Details') }}</h3>
-                        <p class="text-sm text-pink-700 mb-3">{{ (app()->getLocale() === 'bn' ? settings('bkash_instructions_bn') : settings('bkash_instructions_en')) ?: __('Send money to the number shown, then enter the TrxID and sender number below.') }}</p>
-                        <p class="text-sm font-semibold text-pink-800 mb-4">
-                            {{ __('Store bKash number') }}: <span class="font-mono select-all">{{ settings('bkash_number') }}</span>
-                        </p>
+                        <x-storefront.bkash-instructions :total="$pricing['total'] ?? null" />
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
