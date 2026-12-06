@@ -12,6 +12,11 @@
                 </div>
                 <h1 class="text-3xl font-bold text-gray-900">{{ __('Order Confirmed!') }}</h1>
                 <p class="text-gray-500 mt-2">{{ __('Thank you for your order. We\'ll process it shortly.') }}</p>
+                @if ($order->getInvoiceRecipientEmail())
+                    <p class="text-sm text-emerald-700 mt-2">
+                        {{ __('A PDF invoice is being sent to :email.', ['email' => $order->getInvoiceRecipientEmail()]) }}
+                    </p>
+                @endif
             </div>
 
             <!-- Order Details -->
@@ -105,6 +110,9 @@
 
             <!-- Actions -->
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ route('orders.invoice.customer-pdf', $order) }}" target="_blank" class="flex-1 px-6 py-3 border border-gray-300 bg-white rounded-lg text-center font-medium text-gray-800 hover:bg-gray-50 transition-colors">
+                    {{ __('Download PDF Invoice') }}
+                </a>
                 <a href="{{ route('track.order') }}" class="flex-1 px-6 py-3 border border-gray-300 rounded-lg text-center font-medium text-gray-700 hover:bg-gray-50 transition-colors">
                     {{ __('Track Order') }}
                 </a>

@@ -37,6 +37,12 @@ unset($__split);
                 </div>
                 <h1 class="text-3xl font-bold text-gray-900"><?php echo e(__('Order Confirmed!')); ?></h1>
                 <p class="text-gray-500 mt-2"><?php echo e(__('Thank you for your order. We\'ll process it shortly.')); ?></p>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($order->getInvoiceRecipientEmail()): ?>
+                    <p class="text-sm text-emerald-700 mt-2">
+                        <?php echo e(__('A PDF invoice is being sent to :email.', ['email' => $order->getInvoiceRecipientEmail()])); ?>
+
+                    </p>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
 
             <!-- Order Details -->
@@ -132,6 +138,10 @@ unset($__split);
 
             <!-- Actions -->
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="<?php echo e(route('orders.invoice.customer-pdf', $order)); ?>" target="_blank" class="flex-1 px-6 py-3 border border-gray-300 bg-white rounded-lg text-center font-medium text-gray-800 hover:bg-gray-50 transition-colors">
+                    <?php echo e(__('Download PDF Invoice')); ?>
+
+                </a>
                 <a href="<?php echo e(route('track.order')); ?>" class="flex-1 px-6 py-3 border border-gray-300 rounded-lg text-center font-medium text-gray-700 hover:bg-gray-50 transition-colors">
                     <?php echo e(__('Track Order')); ?>
 

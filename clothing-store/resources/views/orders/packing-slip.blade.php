@@ -138,7 +138,7 @@
         <div class="header">
             <div class="company-info">
                 <h1>{{ settings('store_name', config('store.name')) }}</h1>
-                <p>{{ config('store.address') }}</p>
+                <p>{!! nl2br(e((string) settings('store_address', config('store.address', '')))) !!}</p>
                 <p>{{ settings('store_phone', config('store.phone')) }}</p>
             </div>
             <div class="slip-details">
@@ -200,7 +200,7 @@
                 <div>
                     <h4>{{ __('Totals') }}</h4>
                     <p><strong>{{ __('Items') }}:</strong> {{ $order->items->sum('qty') }}</p>
-                    <p><strong>{{ __('Total') }}:</strong> {{ number_format($order->total) }}</p>
+                    <p><strong>{{ __('Total') }}:</strong> ৳{{ number_format($order->total / 100, 2) }}</p>
                 </div>
             </div>
         </div>

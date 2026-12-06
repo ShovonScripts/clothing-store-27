@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Actions\PlaceOrderAction;
 use App\Data\CartLineData;
 use App\Data\CheckoutData;
+use App\Events\OrderPlaced;
 use App\Listeners\NotifyAdminsOfNewOrder;
 use App\Livewire\Storefront\Checkout;
 use App\Models\Area;
@@ -428,8 +429,7 @@ class QueryCountTest extends TestCase
         // The NotifyAdminsOfNewOrder listener may be registered multiple times in the test suite
         Event::forget(OrderPlaced::class);
         // Re-register the single correct listener
-        $listener = new NotifyAdminsOfNewOrder;
-        Event::listen(OrderPlaced::class, [$listener, 'handle']);
+        Event::listen(OrderPlaced::class, NotifyAdminsOfNewOrder::class);
 
         // Clean up any leftover admin users with view_orders permission from previous tests
         // These persist due to test infrastructure issues with file-based SQLite transactions

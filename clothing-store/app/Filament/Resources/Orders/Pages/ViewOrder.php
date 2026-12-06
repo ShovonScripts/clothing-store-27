@@ -20,6 +20,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
+use App\Services\OrderInvoiceMailer;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
@@ -27,6 +28,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Grid as InfolistGrid;
@@ -195,6 +197,51 @@ class ViewOrder extends ViewRecord
                 ->url(fn (Order $record) => route('orders.invoice', $record))
                 ->openUrlInNewTab(),
 
+            Action::make('download_invoice_pdf')
+                ->label(__('Download PDF'))
+                ->icon('heroicon-o-document-arrow-down')
+                ->color('gray')
+                ->url(fn (Order $record) => route('orders.invoice.pdf', $record))
+                ->openUrlInNewTab(),
+
+            Action::make('email_invoice')
+                ->label(fn (Order $record): string => $record->invoice_emailed_at ? __('Resend PDF Invoice') : __('Email PDF Invoice'))
+                ->icon('heroicon-o-envelope')
+                ->color('info')
+                ->form([
+                    TextInput::make('email')
+                        ->label(__('Customer Email'))
+                        ->email()
+                        ->required()
+                        ->default(fn (Order $record): ?string => $record->getInvoiceRecipientEmail()),
+                ])
+                ->action(function (Order $record, array $data): void {
+                    try {
+                        app(OrderInvoiceMailer::class)->send(
+                            $record,
+                            recipientEmail: $data['email'],
+                            trigger: 'manual',
+                            sentBy: Filament::getAuthUser(),
+                        );
+
+                        Notification::make()
+                            ->title(__('PDF invoice emailed'))
+                            ->body(__('Invoice :invoice sent to :email.', [
+                                'invoice' => $record->getInvoiceNumber(),
+                                'email' => $data['email'],
+                            ]))
+                            ->success()
+                            ->send();
+                    } catch (\Throwable $e) {
+                        Notification::make()
+                            ->title(__('Failed to send invoice email'))
+                            ->body($e->getMessage())
+                            ->danger()
+                            ->persistent()
+                            ->send();
+                    }
+                }),
+
             Action::make('print_packing_slip')
                 ->label(__('Print Packing Slip'))
                 ->icon('heroicon-o-document-text')
@@ -212,6 +259,11 @@ class ViewOrder extends ViewRecord
                             InfolistGrid::make(2)->schema([
                                 TextEntry::make('order_number')
                                     ->label(__('Order Number'))
+                                    ->copyable()
+                                    ->copyMessage(__('Copied')),
+                                TextEntry::make('invoice_number')
+                                    ->label(__('Invoice #'))
+                                    ->state(fn (Order $record): string => $record->getInvoiceNumber())
                                     ->copyable()
                                     ->copyMessage(__('Copied')),
                                 TextEntry::make('created_at')
@@ -250,6 +302,32 @@ class ViewOrder extends ViewRecord
                                         'gray' => PaymentStatus::Refunded,
                                     ])
                                     ->formatStateUsing(fn (PaymentStatus $state) => $state->label()),
+                                TextEntry::make('invoice_emailed_at')
+                                    ->label(__('Invoice Email Status'))
+                                    ->state(function (Order $record): string {
+                                        if ($record->invoice_emailed_at) {
+                                            return __('Sent to :email on :date', [
+                                                'email' => $record->invoice_emailed_to ?: $record->getInvoiceRecipientEmail() ?: '—',
+                                                'date' => $record->invoice_emailed_at->format('M d, Y H:i'),
+                                            ]);
+                                        }
+
+                                        if (filled($record->invoice_email_error)) {
+                                            return __('Failed: :error', ['error' => $record->invoice_email_error]);
+                                        }
+
+                                        return $record->getInvoiceRecipientEmail()
+                                            ? __('Not sent yet')
+                                            : __('No customer email');
+                                    })
+                                    ->badge()
+                                    ->color(function (Order $record): string {
+                                        if ($record->invoice_emailed_at) {
+                                            return 'success';
+                                        }
+
+                                        return filled($record->invoice_email_error) ? 'danger' : 'gray';
+                                    }),
                             ]),
                         ]),
 

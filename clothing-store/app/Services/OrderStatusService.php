@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Events\OrderConfirmed;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
@@ -75,7 +76,13 @@ class OrderStatusService
             // Fire Meta Pixel Purchase event if conditions met
             $this->maybeFirePurchaseEvent($order, $to);
 
-            return $order->refresh();
+            $refreshed = $order->refresh();
+
+            if ($to === OrderStatus::Confirmed) {
+                DB::afterCommit(fn () => event(new OrderConfirmed($refreshed)));
+            }
+
+            return $refreshed;
         });
     }
 

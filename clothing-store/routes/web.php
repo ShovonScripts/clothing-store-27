@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\DistrictController;
 use App\Http\Controllers\OrderExportController;
+use App\Http\Controllers\OrderInvoiceController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CategoryController;
 use App\Http\Controllers\Storefront\HomeController;
@@ -69,19 +70,30 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     // Filament will handle admin routes
 });
 
-// Print routes
-Route::get('/orders/{order}/invoice', function (Order $order) {
-    return view('orders.invoice', compact('order'));
-})->name('orders.invoice')->middleware('role:admin');
+// Invoice & Print routes
+Route::get('/orders/{order}/invoice', [OrderInvoiceController::class, 'show'])
+    ->name('orders.invoice')
+    ->middleware(['auth', 'permission:print_invoices']);
+
+Route::get('/orders/{order}/invoice/pdf', [OrderInvoiceController::class, 'pdf'])
+    ->name('orders.invoice.pdf')
+    ->middleware(['auth', 'permission:print_invoices']);
+
+Route::get('/admin/orders/invoices/pdf', [OrderInvoiceController::class, 'bulkPdf'])
+    ->name('orders.invoice.bulk-pdf')
+    ->middleware(['auth', 'permission:print_invoices', 'signed']);
+
+Route::get('/orders/{order}/invoice/download', [OrderInvoiceController::class, 'customerPdf'])
+    ->name('orders.invoice.customer-pdf');
 
 Route::get('/orders/{order}/packing-slip', function (Order $order) {
     return view('orders.packing-slip', compact('order'));
-})->name('orders.packing-slip')->middleware('role:admin');
+})->name('orders.packing-slip')->middleware(['auth', 'permission:print_packing_slips']);
 
 // CSV Export
 Route::get('/admin/orders/export', [OrderExportController::class, 'csv'])
     ->name('orders.export.csv')
-    ->middleware('role:admin');
+    ->middleware(['auth', 'permission:export_orders']);
 
 // API for performance measurement (local only)
 if (app()->environment('local')) {

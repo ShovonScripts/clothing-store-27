@@ -21,6 +21,7 @@ class Order extends Model
 
     protected $fillable = [
         'order_number',
+        'invoice_number',
         'customer_id',
         'subtotal',
         'delivery_charge',
@@ -60,6 +61,10 @@ class Order extends Model
         'user_agent',
         'source',
         'admin_note',
+        'invoice_generated_at',
+        'invoice_emailed_at',
+        'invoice_emailed_to',
+        'invoice_email_error',
     ];
 
     protected $casts = [
@@ -76,6 +81,8 @@ class Order extends Model
         'delivered_at' => 'datetime',
         'cancelled_at' => 'datetime',
         'stock_released_at' => 'datetime',
+        'invoice_generated_at' => 'datetime',
+        'invoice_emailed_at' => 'datetime',
         'status' => OrderStatus::class,
         'payment_method' => PaymentMethod::class,
         'payment_status' => PaymentStatus::class,
@@ -154,5 +161,27 @@ class Order extends Model
     public function isCod(): bool
     {
         return $this->payment_method === PaymentMethod::Cod;
+    }
+
+    public function getInvoiceNumber(): string
+    {
+        if (filled($this->invoice_number)) {
+            return (string) $this->invoice_number;
+        }
+
+        $prefix = (string) settings('invoice_prefix', 'INV-');
+
+        return $prefix.$this->order_number;
+    }
+
+    public function getInvoiceRecipientEmail(): ?string
+    {
+        $candidate = trim((string) ($this->customer_email ?: $this->customer?->email ?: ''));
+
+        if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_EMAIL)) {
+            return $candidate;
+        }
+
+        return null;
     }
 }

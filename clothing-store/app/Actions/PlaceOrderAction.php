@@ -153,6 +153,8 @@ class PlaceOrderAction
             }
 
             $orderNumber = $this->orderNumberService->next();
+            $invoicePrefix = (string) app(SettingsService::class)->get('invoice_prefix', 'INV-');
+            $invoiceNumber = $invoicePrefix.$orderNumber;
             $zone = app(DeliveryChargeService::class)->getZone($data->districtId, $data->areaId);
 
             // Include area text in shipping address for display
@@ -163,6 +165,7 @@ class PlaceOrderAction
 
             $order = Order::create([
                 'order_number' => $orderNumber,
+                'invoice_number' => $invoiceNumber,
                 'customer_id' => $customer->id,
                 'subtotal' => $pricing['subtotal'],
                 'delivery_charge' => $pricing['delivery_charge'],

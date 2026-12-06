@@ -11,12 +11,15 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
+use App\Services\OrderInvoiceMailer;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -39,6 +42,12 @@ class OrdersTable
                     ->copyable()
                     ->copyMessage(__('Order number copied'))
                     ->limit(20),
+
+                TextColumn::make('invoice_number')
+                    ->label(__('Invoice #'))
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->placeholder('—'),
 
                 TextColumn::make('customer.name')
                     ->label(__('Customer'))
@@ -109,6 +118,16 @@ class OrdersTable
                     ->label(__('Ordered'))
                     ->dateTime('M d, Y H:i')
                     ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                IconColumn::make('invoice_emailed_at')
+                    ->label(__('Emailed'))
+                    ->boolean()
+                    ->state(fn (Order $record): bool => $record->invoice_emailed_at !== null)
+                    ->trueIcon('heroicon-o-check-circle')
+                    ->falseIcon('heroicon-o-minus-circle')
+                    ->trueColor('success')
+                    ->falseColor('gray')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
@@ -185,6 +204,55 @@ class OrdersTable
                                     app(CancelOrderAction::class)->execute($record, Filament::getAuthUser(), $data['reason']);
                                 }
                             }
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
+                    BulkAction::make('download_invoices')
+                        ->label(__('Download Invoices (PDF)'))
+                        ->icon('heroicon-o-document-arrow-down')
+                        ->action(function (Collection $records) {
+                            $ids = $records->pluck('id')->implode(',');
+                            $url = URL::signedRoute('orders.invoice.bulk-pdf', ['ids' => $ids]);
+
+                            return redirect($url);
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
+                    BulkAction::make('email_invoices')
+                        ->label(__('Email PDF Invoices'))
+                        ->icon('heroicon-o-envelope')
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records) {
+                            $sent = 0;
+                            $skipped = 0;
+                            $failed = 0;
+                            $mailer = app(OrderInvoiceMailer::class);
+                            $user = Filament::getAuthUser();
+
+                            foreach ($records as $record) {
+                                if (! $record->getInvoiceRecipientEmail()) {
+                                    $skipped++;
+
+                                    continue;
+                                }
+
+                                try {
+                                    $mailer->send($record, trigger: 'manual', sentBy: $user);
+                                    $sent++;
+                                } catch (\Throwable) {
+                                    $failed++;
+                                }
+                            }
+
+                            Notification::make()
+                                ->title(__('Bulk Invoice Email Complete'))
+                                ->body(__('Sent: :sent, Skipped (no email): :skipped, Failed: :failed', [
+                                    'sent' => $sent,
+                                    'skipped' => $skipped,
+                                    'failed' => $failed,
+                                ]))
+                                ->status($failed > 0 ? 'warning' : 'success')
+                                ->send();
                         })
                         ->deselectRecordsAfterCompletion(),
 

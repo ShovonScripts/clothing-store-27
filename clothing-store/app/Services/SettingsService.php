@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class SettingsService
@@ -78,6 +80,7 @@ class SettingsService
             'int' => (int) $value,
             'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'json' => json_decode($value, true),
+            'encrypted' => $this->decryptValue($value),
             default => $value,
         };
     }
@@ -87,8 +90,22 @@ class SettingsService
         return match ($type) {
             'json' => json_encode($value),
             'bool' => $value ? '1' : '0',
+            'encrypted' => filled($value) ? Crypt::encryptString((string) $value) : '',
             default => (string) $value,
         };
+    }
+
+    private function decryptValue(mixed $value): string
+    {
+        if (! filled($value)) {
+            return '';
+        }
+
+        try {
+            return Crypt::decryptString((string) $value);
+        } catch (DecryptException) {
+            return (string) $value;
+        }
     }
 
     // Typed getters for common settings
@@ -195,7 +212,109 @@ class SettingsService
 
     public function invoiceFooterNote(): string
     {
-        return $this->get('invoice_footer_note', '');
+        return (string) $this->get('invoice_footer_note', '');
+    }
+
+    public function invoicePrefix(): string
+    {
+        return (string) $this->get('invoice_prefix', 'INV-');
+    }
+
+    public function invoicePaperSize(): string
+    {
+        return (string) $this->get('invoice_paper_size', 'A4');
+    }
+
+    public function invoiceShowLogo(): bool
+    {
+        return (bool) $this->get('invoice_show_logo', true);
+    }
+
+    public function invoiceShowPaymentDetails(): bool
+    {
+        return (bool) $this->get('invoice_show_payment_details', true);
+    }
+
+    public function invoiceAutoEmailOn(): string
+    {
+        return (string) $this->get('invoice_auto_email_on', 'placed');
+    }
+
+    public function invoiceTerms(): string
+    {
+        return (string) $this->get('invoice_terms', '');
+    }
+
+    public function mailEnabled(): bool
+    {
+        return (bool) $this->get('mail_enabled', true);
+    }
+
+    public function mailDriver(): string
+    {
+        $driver = (string) $this->get('mail_driver', '');
+
+        return $driver !== '' ? $driver : (string) config('mail.default', 'log');
+    }
+
+    public function mailHost(): string
+    {
+        $host = (string) $this->get('mail_host', '');
+
+        return $host !== '' ? $host : (string) config('mail.mailers.smtp.host', '');
+    }
+
+    public function mailPort(): int
+    {
+        $port = $this->get('mail_port');
+
+        return filled($port) ? (int) $port : (int) config('mail.mailers.smtp.port', 587);
+    }
+
+    public function mailEncryption(): string
+    {
+        return (string) $this->get('mail_encryption', 'tls');
+    }
+
+    public function mailUsername(): string
+    {
+        $username = (string) $this->get('mail_username', '');
+
+        return $username !== '' ? $username : (string) config('mail.mailers.smtp.username', '');
+    }
+
+    public function mailPassword(): string
+    {
+        $password = (string) $this->get('mail_password', '');
+
+        return $password !== '' ? $password : (string) config('mail.mailers.smtp.password', '');
+    }
+
+    public function mailFromAddress(): string
+    {
+        $address = (string) $this->get('mail_from_address', '');
+        if ($address !== '') {
+            return $address;
+        }
+
+        $storeEmail = (string) $this->get('store_email', '');
+        if ($storeEmail !== '' && filter_var($storeEmail, FILTER_VALIDATE_EMAIL)) {
+            return $storeEmail;
+        }
+
+        return (string) config('mail.from.address', 'hello@example.com');
+    }
+
+    public function mailFromName(): string
+    {
+        $name = (string) $this->get('mail_from_name', '');
+
+        return $name !== '' ? $name : $this->storeName();
+    }
+
+    public function mailReplyTo(): string
+    {
+        return (string) $this->get('mail_reply_to', '');
     }
 
     public function maintenanceOrdersPaused(): bool

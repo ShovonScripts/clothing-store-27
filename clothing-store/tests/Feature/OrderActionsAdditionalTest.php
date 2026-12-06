@@ -315,17 +315,14 @@ class OrderActionsAdditionalTest extends TestCase
     #[Test]
     public function print_routes_exist_and_require_auth(): void
     {
-        // Note: Spatie role middleware has issues in test environment ("Target class [role] does not exist")
-        // This test verifies the routes exist and basic auth requirement
-        // Full role-based access control test requires Spatie middleware fix in test environment
-
         $order = $this->createOrder('cod', 'confirmed', 'paid');
 
         // Verify routes exist
         $this->assertNotNull(route('orders.invoice', $order));
+        $this->assertNotNull(route('orders.invoice.pdf', $order));
         $this->assertNotNull(route('orders.packing-slip', $order));
 
-        // Verify routes have the correct middleware (role:owner|manager|staff)
+        // Verify routes have the correct permission middleware
         $invoiceRoute = app('router')->getRoutes()->getByName('orders.invoice');
         $packingSlipRoute = app('router')->getRoutes()->getByName('orders.packing-slip');
 
@@ -335,11 +332,16 @@ class OrderActionsAdditionalTest extends TestCase
         $invoiceMiddleware = $invoiceRoute->gatherMiddleware();
         $packingSlipMiddleware = $packingSlipRoute->gatherMiddleware();
 
-        $this->assertContains('role:admin', $invoiceMiddleware);
-        $this->assertContains('role:admin', $packingSlipMiddleware);
+        $this->assertContains('auth', $invoiceMiddleware);
+        $this->assertContains('permission:print_invoices', $invoiceMiddleware);
+        $this->assertContains('auth', $packingSlipMiddleware);
+        $this->assertContains('permission:print_packing_slips', $packingSlipMiddleware);
 
-        // Note: Full role-based access control test requires Spatie middleware fix in test environment
-        // The routes are protected by 'role:admin' middleware
+        // Authorized staff/owner can print; customer without permission receives 403
+        $this->actingAs($this->owner)->get(route('orders.invoice', $order))->assertOk();
+        $this->actingAs($this->staff)->get(route('orders.packing-slip', $order))->assertOk();
+        $this->actingAs($this->customer)->get(route('orders.invoice', $order))->assertForbidden();
+        $this->actingAs($this->customer)->get(route('orders.packing-slip', $order))->assertForbidden();
     }
 
     #[Test]

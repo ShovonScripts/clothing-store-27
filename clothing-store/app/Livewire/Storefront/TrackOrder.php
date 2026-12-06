@@ -7,6 +7,7 @@ namespace App\Livewire\Storefront;
 use App\Models\Order;
 use App\Support\PhoneNormalizer;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Livewire\Component;
 
 class TrackOrder extends Component
@@ -24,6 +25,8 @@ class TrackOrder extends Component
     public bool $submitted = false;
 
     public ?string $maskedPhone = null;
+
+    public ?string $invoiceDownloadUrl = null;
 
     public function track(): void
     {
@@ -59,6 +62,11 @@ class TrackOrder extends Component
         }
 
         $this->maskedPhone = PhoneNormalizer::mask($this->order->shipping_phone);
+        $this->invoiceDownloadUrl = URL::temporarySignedRoute(
+            'orders.invoice.customer-pdf',
+            now()->addHours(2),
+            ['order' => $this->order->id]
+        );
 
         $this->history = $this->order->statusHistory
             ->map(fn ($h) => [
