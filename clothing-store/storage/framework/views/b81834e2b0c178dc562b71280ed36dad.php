@@ -5,7 +5,7 @@
     <title><?php echo e(__('Invoice')); ?> - <?php echo e($invoiceNumber); ?></title>
     <style>
         body {
-            font-family: freesans, sans-serif;
+            font-family: freesans, hindsiliguri, sans-serif;
             font-size: 10pt;
             line-height: 1.45;
             color: #1f2937;

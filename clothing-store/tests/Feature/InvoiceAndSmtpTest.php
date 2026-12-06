@@ -220,6 +220,8 @@ class InvoiceAndSmtpTest extends TestCase
         $pdf = $invoiceService->generatePdf($order, markGenerated: true);
         $this->assertStringStartsWith('%PDF-', $pdf);
         $this->assertGreaterThan(5000, strlen($pdf));
+        $this->assertStringContainsString('HindSiliguri-Regular', $pdf);
+        $this->assertStringContainsString('HindSiliguri-Bold', $pdf);
         $this->assertNotNull($order->fresh()->invoice_generated_at);
 
         $bulkPdf = $invoiceService->generateBulkPdf(collect([$order]));

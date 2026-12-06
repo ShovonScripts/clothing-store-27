@@ -7,6 +7,9 @@ namespace App\Services;
 use App\Models\Order;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
+use Mpdf\Language\LanguageToFont;
 use Mpdf\Mpdf;
 
 class InvoiceService
@@ -128,7 +131,40 @@ class InvoiceService
         $format = in_array($paperSize, ['A4', 'A5'], true) ? $paperSize : 'A4';
         $isA5 = $format === 'A5';
 
-        return new Mpdf([
+        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $defaultFontConfig = (new FontVariables())->getDefaults();
+        $fontDirs = $defaultConfig['fontDir'];
+        $fontData = $defaultFontConfig['fontdata'];
+
+        $customFontDir = resource_path('fonts');
+        $hasHindSiliguri = is_dir($customFontDir)
+            && is_file($customFontDir.DIRECTORY_SEPARATOR.'HindSiliguri-Regular.ttf')
+            && is_file($customFontDir.DIRECTORY_SEPARATOR.'HindSiliguri-Bold.ttf');
+
+        if ($hasHindSiliguri) {
+            $fontDirs[] = $customFontDir;
+            $fontData['hindsiliguri'] = [
+                'R' => 'HindSiliguri-Regular.ttf',
+                'B' => 'HindSiliguri-Bold.ttf',
+                'I' => 'HindSiliguri-Regular.ttf',
+                'BI' => 'HindSiliguri-Bold.ttf',
+                'useOTL' => 0xFF,
+            ];
+        }
+
+        $languageToFont = new class extends LanguageToFont
+        {
+            public function getLanguageOptions($llcc, $adobeCJK)
+            {
+                if (in_array(strtolower((string) $llcc), ['bn', 'ben', 'as', 'asm'], true)) {
+                    return [false, 'hindsiliguri'];
+                }
+
+                return parent::getLanguageOptions($llcc, $adobeCJK);
+            }
+        };
+
+        $config = [
             'mode' => 'utf-8',
             'format' => $format,
             'default_font' => 'freesans',
@@ -138,9 +174,19 @@ class InvoiceService
             'margin_top' => $isA5 ? 10 : 14,
             'margin_bottom' => $isA5 ? 14 : 16,
             'tempDir' => $tempDir,
+            'fontDir' => $fontDirs,
+            'fontdata' => $fontData,
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
-        ]);
+        ];
+
+        if ($hasHindSiliguri) {
+            $config['languageToFont'] = $languageToFont;
+            $config['backupSubsFont'] = ['hindsiliguri'];
+            $config['useSubstitutions'] = true;
+        }
+
+        return new Mpdf($config);
     }
 
     protected function resolveLogoDataUri(): ?string
