@@ -6,6 +6,8 @@ namespace App\Filament\Resources\Combos\Pages;
 
 use App\Filament\Resources\Combos\ComboResource;
 use App\Models\Combo;
+use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid as InfolistGrid;
@@ -37,31 +39,28 @@ class ViewCombo extends ViewRecord
                             InfolistGrid::make(3)->schema([
                                 TextEntry::make('combo_price')
                                     ->label(__('Combo Price'))
-                                    ->money('BDT', locale: 'bn')
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                                     ->weight('bold'),
                                 TextEntry::make('individual_total_price')
                                     ->label(__('Individual Total'))
-                                    ->money('BDT', locale: 'bn'),
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),
                                 TextEntry::make('savings_percentage')
                                     ->label(__('Savings'))
-                                    ->getStateUsing(fn (Combo $record) => $record->getSavingsPercentage() > 0 ? $record->getSavingsPercentage().'%' : '—')
+                                    ->getStateUsing(fn (Combo $record): string => $record->getSavingsPercentage() > 0 ? $record->getSavingsPercentage().'%' : '—')
                                     ->badge()
-                                    ->colors([
-                                        'success' => fn ($state) => (int) str_replace('%', '', $state) > 0,
-                                        'gray' => fn ($state) => $state === '—',
-                                    ]),
+                                    ->color(fn (string $state): string => $state !== '—' ? 'success' : 'gray'),
                             ]),
                         ]),
 
                     InfolistSection::make(__('Status & Scheduling'))
                         ->schema([
                             InfolistGrid::make(3)->schema([
-                                TextEntry::make('is_active')
+                                IconEntry::make('is_active')
                                     ->label(__('Active'))
                                     ->boolean()
                                     ->trueIcon('heroicon-o-check-circle')
                                     ->falseIcon('heroicon-o-x-circle'),
-                                TextEntry::make('is_featured')
+                                IconEntry::make('is_featured')
                                     ->label(__('Featured'))
                                     ->boolean()
                                     ->trueIcon('heroicon-o-star')
@@ -83,7 +82,20 @@ class ViewCombo extends ViewRecord
 
                     InfolistSection::make(__('Combo Items'))
                         ->schema([
-                            // Items will be displayed via relation manager
+                            RepeatableEntry::make('items')
+                                ->label('')
+                                ->schema([
+                                    InfolistGrid::make(3)->schema([
+                                        TextEntry::make('product.name')
+                                            ->label('Product')
+                                            ->placeholder('—'),
+                                        TextEntry::make('variant.sku')
+                                            ->label(__('Variant'))
+                                            ->placeholder(__('Default')),
+                                        TextEntry::make('quantity')
+                                            ->label(__('Qty')),
+                                    ]),
+                                ]),
                         ]),
             ]);
     }

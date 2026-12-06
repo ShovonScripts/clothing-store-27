@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Response;
 use League\Csv\Writer;
 
@@ -13,7 +14,7 @@ class OrderExportController extends Controller
 {
     public function csv(Request $request)
     {
-        $this->authorize('export_orders');
+        Gate::authorize('export_orders');
 
         $query = Order::query()
             ->with(['customer', 'items', 'payment'])

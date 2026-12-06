@@ -32,7 +32,9 @@ Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name(
 Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('pages.show');
 
 Route::get('/search', [ProductController::class, 'search'])->name('search');
-Route::get('/search/suggestions', [ProductController::class, 'suggestions'])->name('search.suggestions');
+Route::get('/search/suggestions', [ProductController::class, 'suggestions'])
+    ->middleware('throttle:search-suggestions')
+    ->name('search.suggestions');
 
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 
@@ -91,7 +93,7 @@ Route::get('/orders/{order}/packing-slip', function (Order $order) {
 })->name('orders.packing-slip')->middleware(['auth', 'permission:print_packing_slips']);
 
 // CSV Export
-Route::get('/admin/orders/export', [OrderExportController::class, 'csv'])
+Route::get('/orders/export/csv', [OrderExportController::class, 'csv'])
     ->name('orders.export.csv')
     ->middleware(['auth', 'permission:export_orders']);
 

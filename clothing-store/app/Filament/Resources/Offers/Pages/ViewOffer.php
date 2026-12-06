@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Offers\Pages;
 
 use App\Filament\Resources\Offers\OfferResource;
 use App\Models\Offer;
+use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
@@ -51,44 +52,36 @@ class ViewOffer extends ViewRecord
                             InfolistGrid::make(3)->schema([
                                 TextEntry::make('regular_price')
                                     ->label(__('Regular Price'))
-                                    ->money('BDT', locale: 'bn'),
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),
                                 TextEntry::make('offer_price')
                                     ->label(__('Offer Price'))
-                                    ->money('BDT', locale: 'bn')
+                                    ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—')
                                     ->weight('bold'),
                                 TextEntry::make('discount_percentage')
                                     ->label(__('Discount'))
-                                    ->getStateUsing(fn (Offer $record) => $record->getDiscountPercentage() > 0 ? $record->getDiscountPercentage().'%' : '—')
+                                    ->getStateUsing(fn (Offer $record): string => $record->getDiscountPercentage() > 0 ? $record->getDiscountPercentage().'%' : '—')
                                     ->badge()
-                                    ->colors([
-                                        'success' => fn ($state) => (int) str_replace('%', '', $state) > 0,
-                                        'gray' => fn ($state) => $state === '—',
-                                    ]),
+                                    ->color(fn (string $state): string => $state !== '—' ? 'success' : 'gray'),
                             ]),
                         ]),
 
                     InfolistSection::make(__('Status & Scheduling'))
                         ->schema([
                             InfolistGrid::make(3)->schema([
-                                TextEntry::make('is_active')
+                                IconEntry::make('is_active')
                                     ->label(__('Active'))
                                     ->boolean()
                                     ->trueIcon('heroicon-o-check-circle')
                                     ->falseIcon('heroicon-o-x-circle'),
-                                TextEntry::make('is_featured')
+                                IconEntry::make('is_featured')
                                     ->label(__('Featured'))
                                     ->boolean()
                                     ->trueIcon('heroicon-o-star')
                                     ->falseIcon('heroicon-o-x-circle'),
-                                TextEntry::make('is_combo')
+                                IconEntry::make('is_combo')
                                     ->label(__('Is Combo'))
                                     ->boolean()
                                     ->trueIcon('heroicon-o-gift')
-                                    ->falseIcon('heroicon-o-x-circle'),
-                                TextEntry::make('is_featured')
-                                    ->label(__('Featured'))
-                                    ->boolean()
-                                    ->trueIcon('heroicon-o-star')
                                     ->falseIcon('heroicon-o-x-circle'),
                                 TextEntry::make('published_at')
                                     ->label(__('Published At'))
@@ -109,10 +102,8 @@ class ViewOffer extends ViewRecord
                         ->schema([
                             ImageEntry::make('gallery')
                                 ->label(__('Gallery'))
-                                ->collection('gallery')
-                                ->multiple()
-                                ->columns(4)
-                                ->size(100),
+                                ->getStateUsing(fn (Offer $record): array => $record->getMedia('gallery')->map(fn ($media): string => $media->getUrl())->all())
+                                ->placeholder(__('No gallery images')),
                         ]),
 
                     InfolistSection::make(__('SEO'))

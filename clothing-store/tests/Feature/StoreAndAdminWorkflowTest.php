@@ -493,6 +493,16 @@ class StoreAndAdminWorkflowTest extends TestCase
         $this->get(route('orders.invoice.pdf', $order))
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf');
+
+        // Admin can export orders CSV; unauthorized user receives 403
+        $this->get(route('orders.export.csv'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+        $regularUser = User::factory()->create(['is_active' => true]);
+        $this->actingAs($regularUser)
+            ->get(route('orders.export.csv'))
+            ->assertForbidden();
     }
 
     #[Test]
@@ -520,11 +530,53 @@ class StoreAndAdminWorkflowTest extends TestCase
             '/admin/pages/create',
             '/admin/delivery-zones',
             '/admin/delivery-zones/create',
+            '/admin/size-charts',
+            '/admin/size-charts/create',
+            '/admin/customers',
+            '/admin/users',
+            '/admin/users/create',
+            '/admin/colors',
+            '/admin/districts',
+            '/admin/seo-manager',
             '/admin/settings-page',
             '/admin/email-settings',
         ] as $adminPath) {
             $this->get($adminPath)->assertOk();
         }
+
+        // ViewOffer and ViewCombo pages render with formatted BDT currency (divided by 100)
+        $offer = Offer::create([
+            'name' => 'View Offer Check',
+            'name_bn' => 'ভিউ অফার',
+            'slug' => 'view-offer-check',
+            'type' => 'fixed',
+            'regular_price' => 250000,
+            'offer_price' => 199000,
+            'is_active' => true,
+            'is_featured' => true,
+            'is_combo' => false,
+        ]);
+
+        $this->get("/admin/offers/{$offer->id}")
+            ->assertOk()
+            ->assertSee('৳2,500.00')
+            ->assertSee('৳1,990.00');
+
+        $combo = Combo::create([
+            'offer_id' => $offer->id,
+            'name' => 'View Combo Check',
+            'name_bn' => 'ভিউ কম্বো',
+            'slug' => 'view-combo-check',
+            'combo_price' => 320000,
+            'individual_total_price' => 400000,
+            'is_active' => true,
+            'is_featured' => true,
+        ]);
+
+        $this->get("/admin/combos/{$combo->id}")
+            ->assertOk()
+            ->assertSee('৳3,200.00')
+            ->assertSee('৳4,000.00');
 
         // Saving Store settings works cleanly without touching Email & SMTP
         Storage::fake('public');
