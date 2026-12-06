@@ -20,12 +20,14 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Services\OrderInvoiceMailer;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -368,14 +370,34 @@ class ViewOrder extends ViewRecord
                             RepeatableEntry::make('items')
                                 ->label(__('Items'))
                                 ->schema([
-                                    InfolistGrid::make(3)->schema([
+                                    InfolistGrid::make(4)->schema([
+                                        ImageEntry::make('item_image')
+                                            ->label(__('Image'))
+                                            ->state(function (OrderItem $record): ?string {
+                                                $raw = $record->image
+                                                    ?: ($record->product?->getFirstMediaUrl('gallery', 'thumb') ?: $record->product?->getFirstMediaUrl('gallery'))
+                                                    ?: ($record->combo?->getFirstMediaUrl('gallery', 'thumb') ?: $record->combo?->getFirstMediaUrl('gallery'));
+
+                                                if (blank($raw)) {
+                                                    return null;
+                                                }
+
+                                                $path = str_starts_with($raw, 'http')
+                                                    ? (parse_url($raw, PHP_URL_PATH) ?: '')
+                                                    : $raw;
+
+                                                return $path !== '' ? url($path) : $raw;
+                                            })
+                                            ->imageSize(72)
+                                            ->square(),
                                         TextEntry::make('product_name')
                                             ->label(__('global.product')),
                                         TextEntry::make('variant_size')
                                             ->label(__('Size'))
-                                            ->formatStateUsing(fn ($state) => "Size: {$state}"),
+                                            ->formatStateUsing(fn ($state) => $state ? "Size: {$state}" : '—'),
                                         TextEntry::make('variant_color')
-                                            ->label(__('Color')),
+                                            ->label(__('Color'))
+                                            ->placeholder('—'),
                                         TextEntry::make('price')
                                             ->label(__('Unit Price'))
                                             ->formatStateUsing(fn (?int $state): string => $state !== null ? '৳'.number_format($state / 100, 2) : '—'),

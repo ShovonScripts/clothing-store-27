@@ -459,6 +459,12 @@ class StoreAndAdminWorkflowTest extends TestCase
         Livewire::test(ListOrders::class)
             ->assertCanSeeTableRecords([$order]);
 
+        $order->items()->first()?->update(['image' => '/storage/products/test-shirt.jpg']);
+
+        $this->get("/admin/orders/{$order->id}")
+            ->assertOk()
+            ->assertSee('/storage/products/test-shirt.jpg');
+
         Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
             ->callAction('approve')
             ->assertNotified()
