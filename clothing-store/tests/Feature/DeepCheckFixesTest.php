@@ -168,7 +168,7 @@ class DeepCheckFixesTest extends TestCase
         $this->get('/does-not-exist-404')
             ->assertStatus(404)
             ->assertSee('404')
-            ->assertSee('R & M Fashion House')
+            ->assertSee('R M Fashion House')
             ->assertSee('Products & Combos');
     }
 

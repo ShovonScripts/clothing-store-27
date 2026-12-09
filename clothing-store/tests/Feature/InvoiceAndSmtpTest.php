@@ -277,7 +277,7 @@ class InvoiceAndSmtpTest extends TestCase
         $settings->set('mail_username', 'orders@example.com', 'string', 'mail');
         $settings->set('mail_password', 'super-secret-app-pass', 'encrypted', 'mail');
         $settings->set('mail_from_address', 'orders@example.com', 'string', 'mail');
-        $settings->set('mail_from_name', 'R & M Fashion House', 'string', 'mail');
+        $settings->set('mail_from_name', 'R M Fashion House', 'string', 'mail');
 
         $rawDbPassword = DB::table('settings')->where('key', 'mail_password')->value('value');
         $this->assertNotSame('super-secret-app-pass', $rawDbPassword);
@@ -292,7 +292,7 @@ class InvoiceAndSmtpTest extends TestCase
         $this->assertSame('orders@example.com', config('mail.mailers.smtp.username'));
         $this->assertSame('super-secret-app-pass', config('mail.mailers.smtp.password'));
         $this->assertSame('orders@example.com', config('mail.from.address'));
-        $this->assertSame('R & M Fashion House', config('mail.from.name'));
+        $this->assertSame('R M Fashion House', config('mail.from.name'));
     }
 
     #[Test]

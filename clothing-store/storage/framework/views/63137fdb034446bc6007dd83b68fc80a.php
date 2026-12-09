@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?php echo $__env->yieldContent('code'); ?> — <?php echo $__env->yieldContent('title'); ?> | R &amp; M Fashion House</title>
+    <title><?php echo $__env->yieldContent('code'); ?> — <?php echo $__env->yieldContent('title'); ?> | R M Fashion House</title>
     <link rel="icon" type="image/png" href="/storage/branding/store-favicon.png">
     <style>
         :root {
@@ -176,8 +176,8 @@
 <body>
     <main class="error-shell">
         <a href="/" class="error-brand">
-            <img src="/storage/branding/store-logo.png" alt="R &amp; M Fashion House" onerror="this.style.display='none'">
-            <span>R &amp; M Fashion House</span>
+            <img src="/storage/branding/store-logo.png" alt="R M Fashion House" onerror="this.style.display='none'">
+            <span>R M Fashion House</span>
         </a>
 
         <section class="error-card" aria-labelledby="error-heading">
@@ -197,7 +197,7 @@
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </section>
 
-        <p class="error-footer">&copy; <?php echo e(date('Y')); ?> R &amp; M Fashion House</p>
+        <p class="error-footer">&copy; <?php echo e(date('Y')); ?> R M Fashion House</p>
     </main>
 </body>
 </html>

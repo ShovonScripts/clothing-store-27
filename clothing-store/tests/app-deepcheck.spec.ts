@@ -46,7 +46,7 @@ test.describe('Deepcheck Storefront Routes, Banners & Error Pages', () => {
     const resp = await page.goto('/this-route-does-not-exist-check');
     expect(resp?.status()).toBe(404);
     await expect(page.locator('.error-code')).toHaveText('404');
-    await expect(page.locator('body')).toContainText('R & M Fashion House');
+    await expect(page.locator('body')).toContainText('R M Fashion House');
     await expect(page.getByRole('link', { name: /Products & Combos/i })).toBeVisible();
   });
 

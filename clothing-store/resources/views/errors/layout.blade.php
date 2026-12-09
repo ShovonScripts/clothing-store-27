@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('code') — @yield('title') | R &amp; M Fashion House</title>
+    <title>@yield('code') — @yield('title') | R M Fashion House</title>
     <link rel="icon" type="image/png" href="/storage/branding/store-favicon.png">
     <style>
         :root {
@@ -176,8 +176,8 @@
 <body>
     <main class="error-shell">
         <a href="/" class="error-brand">
-            <img src="/storage/branding/store-logo.png" alt="R &amp; M Fashion House" onerror="this.style.display='none'">
-            <span>R &amp; M Fashion House</span>
+            <img src="/storage/branding/store-logo.png" alt="R M Fashion House" onerror="this.style.display='none'">
+            <span>R M Fashion House</span>
         </a>
 
         <section class="error-card" aria-labelledby="error-heading">
@@ -197,7 +197,7 @@
             @endif
         </section>
 
-        <p class="error-footer">&copy; {{ date('Y') }} R &amp; M Fashion House</p>
+        <p class="error-footer">&copy; {{ date('Y') }} R M Fashion House</p>
     </main>
 </body>
 </html>

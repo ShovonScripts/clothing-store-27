@@ -57,7 +57,7 @@ php -m | grep -E 'bcmath|ctype|curl|dom|fileinfo|filter|gd|hash|iconv|intl|mbstr
 Create `/var/www/clothing-store/shared/.env` with:
 
 ```bash
-APP_NAME="R & M Fashion House"
+APP_NAME="R M Fashion House"
 APP_ENV=production
 APP_KEY=base64:GENERATED_KEY_HERE
 APP_DEBUG=false
@@ -113,7 +113,7 @@ ADMIN_EMAIL=admin@yourdomain.com
 ADMIN_PASSWORD=STRONG_ADMIN_PASSWORD
 ADMIN_NAME="Store Admin"
 
-STORE_NAME="R & M Fashion House"
+STORE_NAME="R M Fashion House"
 STORE_DESCRIPTION="Men's fashion store for Bangladesh"
 STORE_PHONE="01XXXXXXXXX"
 WHATSAPP_NUMBER="8801XXXXXXXXX"

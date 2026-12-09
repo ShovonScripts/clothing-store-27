@@ -602,7 +602,7 @@ class StoreAndAdminWorkflowTest extends TestCase
 
         Livewire::test(\App\Filament\Pages\SettingsPage::class)
             ->fillForm([
-                'store_name' => 'R & M Fashion House',
+                'store_name' => 'R M Fashion House',
                 'bkash_number' => '01712345678',
                 'announcement_enabled' => true,
                 'announcement_text' => 'Eid Collection Live!',
@@ -631,7 +631,7 @@ class StoreAndAdminWorkflowTest extends TestCase
                 'mail_username' => 'orders@example.com',
                 'mail_password' => 'app-password-123',
                 'mail_from_address' => 'orders@example.com',
-                'mail_from_name' => 'R & M Fashion House',
+                'mail_from_name' => 'R M Fashion House',
             ])
             ->call('save')
             ->assertHasNoFormErrors()
