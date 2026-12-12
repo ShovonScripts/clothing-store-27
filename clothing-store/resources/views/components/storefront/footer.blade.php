@@ -38,11 +38,18 @@
 
             <div>
                 <h3 class="text-sm font-semibold text-gray-900 mb-4">{{ __('Quick Links') }}</h3>
+                @php($customFooterMenu = app(\App\Services\SettingsService::class)->footerMenu())
                 <ul class="space-y-2 text-sm text-gray-600">
-                    <li><a href="{{ route('shop') }}" class="hover:text-primary transition-colors">{{ __('Shop All') }}</a></li>
-                    <li><a href="{{ route('categories') }}" class="hover:text-primary transition-colors">{{ __('Categories') }}</a></li>
-                    <li><a href="{{ route('pages.show', 'about') }}" class="hover:text-primary transition-colors">{{ __('About Us') }}</a></li>
-                    <li><a href="{{ route('pages.show', 'contact') }}" class="hover:text-primary transition-colors">{{ __('Contact') }}</a></li>
+                    @if(!empty($customFooterMenu))
+                        @foreach($customFooterMenu as $menuItem)
+                            <li><a href="{{ $menuItem['url'] }}" @if($menuItem['open_in_new_tab']) target="_blank" rel="noopener noreferrer" @endif class="hover:text-primary transition-colors">{{ $menuItem['label'] }}</a></li>
+                        @endforeach
+                    @else
+                        <li><a href="{{ route('shop') }}" class="hover:text-primary transition-colors">{{ __('Shop All') }}</a></li>
+                        <li><a href="{{ route('categories') }}" class="hover:text-primary transition-colors">{{ __('Categories') }}</a></li>
+                        <li><a href="{{ route('pages.show', 'about') }}" class="hover:text-primary transition-colors">{{ __('About Us') }}</a></li>
+                        <li><a href="{{ route('pages.show', 'contact') }}" class="hover:text-primary transition-colors">{{ __('Contact') }}</a></li>
+                    @endif
                 </ul>
             </div>
 

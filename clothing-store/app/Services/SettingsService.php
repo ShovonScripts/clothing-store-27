@@ -466,4 +466,45 @@ class SettingsService
     {
         return $this->get('sitemap_enabled', true);
     }
+
+    /**
+     * @return array<int, array{label: string, url: string, open_in_new_tab: bool, is_active: bool}>
+     */
+    public function headerMenu(): array
+    {
+        return $this->menuItems('header_menu');
+    }
+
+    /**
+     * @return array<int, array{label: string, url: string, open_in_new_tab: bool, is_active: bool}>
+     */
+    public function footerMenu(): array
+    {
+        return $this->menuItems('footer_menu');
+    }
+
+    /**
+     * @return array<int, array{label: string, url: string, open_in_new_tab: bool, is_active: bool}>
+     */
+    private function menuItems(string $key): array
+    {
+        $items = $this->get($key, []);
+        if (! is_array($items)) {
+            return [];
+        }
+
+        return collect($items)
+            ->filter(fn ($item): bool => is_array($item)
+                && filled($item['label'] ?? null)
+                && filled($item['url'] ?? null)
+                && (bool) ($item['is_active'] ?? true))
+            ->map(fn (array $item): array => [
+                'label' => trim((string) $item['label']),
+                'url' => trim((string) $item['url']),
+                'open_in_new_tab' => (bool) ($item['open_in_new_tab'] ?? false),
+                'is_active' => true,
+            ])
+            ->values()
+            ->all();
+    }
 }

@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Services\SettingsService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -55,6 +56,8 @@ class SettingsPage extends Page implements HasForms
         $state['bkash_verify_hours'] = ((int) ($state['bkash_verify_hours'] ?? 0)) > 0 ? (int) $state['bkash_verify_hours'] : 24;
         $state['max_pending_orders_per_phone_per_day'] = ((int) ($state['max_pending_orders_per_phone_per_day'] ?? 0)) > 0 ? (int) $state['max_pending_orders_per_phone_per_day'] : 3;
         $state['low_stock_threshold'] = ((int) ($state['low_stock_threshold'] ?? 0)) > 0 ? (int) $state['low_stock_threshold'] : 5;
+        $state['header_menu'] = is_array($state['header_menu'] ?? null) ? $state['header_menu'] : [];
+        $state['footer_menu'] = is_array($state['footer_menu'] ?? null) ? $state['footer_menu'] : [];
 
         $this->form->fill($state);
     }
@@ -338,6 +341,68 @@ class SettingsPage extends Page implements HasForms
                                             ->columnSpanFull(),
                                     ])->columns(1),
                             ]),
+                        Tab::make(__('Navigation & Menus'))
+                            ->icon('heroicon-o-bars-3')
+                            ->schema([
+                                Section::make(__('Header Menu'))
+                                    ->description(__('Optional custom links for the top navigation bar. Leave empty to use the default storefront menu.'))
+                                    ->schema([
+                                        Repeater::make('header_menu')
+                                            ->label('')
+                                            ->schema([
+                                                TextInput::make('label')
+                                                    ->label(__('Label'))
+                                                    ->required()
+                                                    ->maxLength(80),
+                                                TextInput::make('url')
+                                                    ->label(__('URL / Path'))
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->placeholder('/shop or /page/about'),
+                                                Toggle::make('open_in_new_tab')
+                                                    ->label(__('Open in new tab'))
+                                                    ->default(false),
+                                                Toggle::make('is_active')
+                                                    ->label(__('Active'))
+                                                    ->default(true),
+                                            ])
+                                            ->columns(2)
+                                            ->reorderable()
+                                            ->collapsible()
+                                            ->defaultItems(0)
+                                            ->addActionLabel(__('Add Header Link'))
+                                            ->itemLabel(fn (array $state): ?string => $state['label'] ?? null),
+                                    ]),
+                                Section::make(__('Footer Quick Links'))
+                                    ->description(__('Optional custom links for the footer Quick Links column. Leave empty to use the default links.'))
+                                    ->schema([
+                                        Repeater::make('footer_menu')
+                                            ->label('')
+                                            ->schema([
+                                                TextInput::make('label')
+                                                    ->label(__('Label'))
+                                                    ->required()
+                                                    ->maxLength(80),
+                                                TextInput::make('url')
+                                                    ->label(__('URL / Path'))
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->placeholder('/page/about'),
+                                                Toggle::make('open_in_new_tab')
+                                                    ->label(__('Open in new tab'))
+                                                    ->default(false),
+                                                Toggle::make('is_active')
+                                                    ->label(__('Active'))
+                                                    ->default(true),
+                                            ])
+                                            ->columns(2)
+                                            ->reorderable()
+                                            ->collapsible()
+                                            ->defaultItems(0)
+                                            ->addActionLabel(__('Add Footer Link'))
+                                            ->itemLabel(fn (array $state): ?string => $state['label'] ?? null),
+                                    ]),
+                            ]),
                     ]),
             ]);
     }
@@ -352,11 +417,15 @@ class SettingsPage extends Page implements HasForms
             'announcement_enabled' => 'bool',
             'invoice_show_logo' => 'bool',
             'invoice_show_payment_details' => 'bool',
+            'header_menu' => 'json',
+            'footer_menu' => 'json',
         ];
 
         $groupMap = [
             'store_logo' => 'branding',
             'store_favicon' => 'branding',
+            'header_menu' => 'navigation',
+            'footer_menu' => 'navigation',
             'announcement_enabled' => 'marketing',
             'announcement_text' => 'marketing',
             'announcement_link' => 'marketing',

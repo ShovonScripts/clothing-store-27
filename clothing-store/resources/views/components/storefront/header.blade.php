@@ -3,6 +3,7 @@
         $cartCount = (int) app(\App\Services\CartService::class)->count();
         $storeName = settings('store_name', config('store.name'));
         $storeLogo = settings('store_logo');
+        $customHeaderMenu = app(\App\Services\SettingsService::class)->headerMenu();
         $rootCategories = collect();
         try {
             $rootCategories = \App\Models\Category::active()->root()->with('activeChildren')->orderBy('sort_order')->get();
@@ -28,15 +29,22 @@
             </a>
 
             <nav class="store-header__primary hidden lg:flex" aria-label="{{ __('Main navigation') }}">
-                <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
-                <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif class="store-header__offers-link">
-                    <span>{{ __('Products & Combos') }}</span>
-                    <span class="store-header__offers-badge">{{ __('HOT') }}</span>
-                </a>
-                <a href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif>{{ __('Shop') }}</a>
-                <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif>{{ __('Categories') }}</a>
-                <a href="{{ route('pages.show', 'size-guide') }}" @if(request()->is('page/size-guide')) aria-current="page" @endif>{{ __('Size Guide') }}</a>
-                <a href="{{ route('pages.show', 'delivery-info') }}" @if(request()->is('page/delivery-info')) aria-current="page" @endif>{{ __('Delivery') }}</a>
+                @if(!empty($customHeaderMenu))
+                    @foreach($customHeaderMenu as $menuItem)
+                        @php($isActiveLink = request()->fullUrlIs($menuItem['url']) || request()->is(ltrim($menuItem['url'], '/')))
+                        <a href="{{ $menuItem['url'] }}" @if($menuItem['open_in_new_tab']) target="_blank" rel="noopener noreferrer" @endif @if($isActiveLink) aria-current="page" @endif>{{ $menuItem['label'] }}</a>
+                    @endforeach
+                @else
+                    <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
+                    <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif class="store-header__offers-link">
+                        <span>{{ __('Products & Combos') }}</span>
+                        <span class="store-header__offers-badge">{{ __('HOT') }}</span>
+                    </a>
+                    <a href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif>{{ __('Shop') }}</a>
+                    <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif>{{ __('Categories') }}</a>
+                    <a href="{{ route('pages.show', 'size-guide') }}" @if(request()->is('page/size-guide')) aria-current="page" @endif>{{ __('Size Guide') }}</a>
+                    <a href="{{ route('pages.show', 'delivery-info') }}" @if(request()->is('page/delivery-info')) aria-current="page" @endif>{{ __('Delivery') }}</a>
+                @endif
             </nav>
 
             <div class="store-header__actions">
@@ -89,12 +97,19 @@
                 <button type="submit" class="px-3.5 py-2 text-sm font-medium bg-primary text-white rounded-lg">{{ __('Search') }}</button>
             </form>
             <div class="store-header__mobile-main">
-                <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif>{{ __('Products & Combos') }}<span class="store-header__offers-badge">{{ __('HOT') }}</span></a>
-                <a href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif>{{ __('Shop') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif>{{ __('Categories') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="{{ route('pages.show', 'size-guide') }}" @if(request()->is('page/size-guide')) aria-current="page" @endif>{{ __('Size Guide') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="{{ route('pages.show', 'delivery-info') }}" @if(request()->is('page/delivery-info')) aria-current="page" @endif>{{ __('Delivery') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                @if(!empty($customHeaderMenu))
+                    @foreach($customHeaderMenu as $menuItem)
+                        @php($isActiveLink = request()->fullUrlIs($menuItem['url']) || request()->is(ltrim($menuItem['url'], '/')))
+                        <a href="{{ $menuItem['url'] }}" @if($menuItem['open_in_new_tab']) target="_blank" rel="noopener noreferrer" @endif @if($isActiveLink) aria-current="page" @endif>{{ $menuItem['label'] }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    @endforeach
+                @else
+                    <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif>{{ __('Products & Combos') }}<span class="store-header__offers-badge">{{ __('HOT') }}</span></a>
+                    <a href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif>{{ __('Shop') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif>{{ __('Categories') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="{{ route('pages.show', 'size-guide') }}" @if(request()->is('page/size-guide')) aria-current="page" @endif>{{ __('Size Guide') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="{{ route('pages.show', 'delivery-info') }}" @if(request()->is('page/delivery-info')) aria-current="page" @endif>{{ __('Delivery') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                @endif
             </div>
             @if($rootCategories->isNotEmpty())
                 <div class="store-header__mobile-categories">

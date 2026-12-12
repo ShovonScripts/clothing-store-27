@@ -3,6 +3,7 @@
         $cartCount = (int) app(\App\Services\CartService::class)->count();
         $storeName = settings('store_name', config('store.name'));
         $storeLogo = settings('store_logo');
+        $customHeaderMenu = app(\App\Services\SettingsService::class)->headerMenu();
         $rootCategories = collect();
         try {
             $rootCategories = \App\Models\Category::active()->root()->with('activeChildren')->orderBy('sort_order')->get();
@@ -28,15 +29,22 @@
             </a>
 
             <nav class="store-header__primary hidden lg:flex" aria-label="<?php echo e(__('Main navigation')); ?>">
-                <a href="<?php echo e(route('home')); ?>" <?php if(request()->routeIs('home')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Home')); ?></a>
-                <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?> class="store-header__offers-link">
-                    <span><?php echo e(__('Products & Combos')); ?></span>
-                    <span class="store-header__offers-badge"><?php echo e(__('HOT')); ?></span>
-                </a>
-                <a href="<?php echo e(route('shop')); ?>" <?php if(request()->routeIs('shop')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Shop')); ?></a>
-                <a href="<?php echo e(route('categories')); ?>" <?php if(request()->routeIs('categories')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Categories')); ?></a>
-                <a href="<?php echo e(route('pages.show', 'size-guide')); ?>" <?php if(request()->is('page/size-guide')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Size Guide')); ?></a>
-                <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>" <?php if(request()->is('page/delivery-info')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Delivery')); ?></a>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!empty($customHeaderMenu)): ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $customHeaderMenu; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $menuItem): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                        <?php ($isActiveLink = request()->fullUrlIs($menuItem['url']) || request()->is(ltrim($menuItem['url'], '/'))); ?>
+                        <a href="<?php echo e($menuItem['url']); ?>" <?php if($menuItem['open_in_new_tab']): ?> target="_blank" rel="noopener noreferrer" <?php endif; ?> <?php if($isActiveLink): ?> aria-current="page" <?php endif; ?>><?php echo e($menuItem['label']); ?></a>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                <?php else: ?>
+                    <a href="<?php echo e(route('home')); ?>" <?php if(request()->routeIs('home')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Home')); ?></a>
+                    <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?> class="store-header__offers-link">
+                        <span><?php echo e(__('Products & Combos')); ?></span>
+                        <span class="store-header__offers-badge"><?php echo e(__('HOT')); ?></span>
+                    </a>
+                    <a href="<?php echo e(route('shop')); ?>" <?php if(request()->routeIs('shop')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Shop')); ?></a>
+                    <a href="<?php echo e(route('categories')); ?>" <?php if(request()->routeIs('categories')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Categories')); ?></a>
+                    <a href="<?php echo e(route('pages.show', 'size-guide')); ?>" <?php if(request()->is('page/size-guide')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Size Guide')); ?></a>
+                    <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>" <?php if(request()->is('page/delivery-info')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Delivery')); ?></a>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </nav>
 
             <div class="store-header__actions">
@@ -90,12 +98,19 @@
                 <button type="submit" class="px-3.5 py-2 text-sm font-medium bg-primary text-white rounded-lg"><?php echo e(__('Search')); ?></button>
             </form>
             <div class="store-header__mobile-main">
-                <a href="<?php echo e(route('home')); ?>" <?php if(request()->routeIs('home')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Home')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Products & Combos')); ?><span class="store-header__offers-badge"><?php echo e(__('HOT')); ?></span></a>
-                <a href="<?php echo e(route('shop')); ?>" <?php if(request()->routeIs('shop')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Shop')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="<?php echo e(route('categories')); ?>" <?php if(request()->routeIs('categories')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Categories')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="<?php echo e(route('pages.show', 'size-guide')); ?>" <?php if(request()->is('page/size-guide')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Size Guide')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>" <?php if(request()->is('page/delivery-info')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Delivery')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!empty($customHeaderMenu)): ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $customHeaderMenu; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $menuItem): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                        <?php ($isActiveLink = request()->fullUrlIs($menuItem['url']) || request()->is(ltrim($menuItem['url'], '/'))); ?>
+                        <a href="<?php echo e($menuItem['url']); ?>" <?php if($menuItem['open_in_new_tab']): ?> target="_blank" rel="noopener noreferrer" <?php endif; ?> <?php if($isActiveLink): ?> aria-current="page" <?php endif; ?>><?php echo e($menuItem['label']); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                <?php else: ?>
+                    <a href="<?php echo e(route('home')); ?>" <?php if(request()->routeIs('home')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Home')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="<?php echo e(route('offers.index')); ?>" <?php if(request()->routeIs('offers.*')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Products & Combos')); ?><span class="store-header__offers-badge"><?php echo e(__('HOT')); ?></span></a>
+                    <a href="<?php echo e(route('shop')); ?>" <?php if(request()->routeIs('shop')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Shop')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="<?php echo e(route('categories')); ?>" <?php if(request()->routeIs('categories')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Categories')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="<?php echo e(route('pages.show', 'size-guide')); ?>" <?php if(request()->is('page/size-guide')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Size Guide')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="<?php echo e(route('pages.show', 'delivery-info')); ?>" <?php if(request()->is('page/delivery-info')): ?> aria-current="page" <?php endif; ?>><?php echo e(__('Delivery')); ?><svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($rootCategories->isNotEmpty()): ?>
                 <div class="store-header__mobile-categories">

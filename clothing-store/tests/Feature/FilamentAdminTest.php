@@ -96,4 +96,35 @@ class FilamentAdminTest extends TestCase
     {
         $this->assertTrue($this->admin->can('view_cost_price'));
     }
+
+    public function test_admin_can_configure_custom_header_and_footer_menus(): void
+    {
+        $this->actingAs($this->admin, 'web');
+
+        \Livewire\Livewire::test(\App\Filament\Pages\SettingsPage::class)
+            ->set('data.store_name', 'R M Fashion House')
+            ->set('data.delivery_inside_dhaka', 70)
+            ->set('data.delivery_outside_dhaka', 130)
+            ->set('data.header_menu', [
+                ['label' => 'New Collection', 'url' => '/shop', 'open_in_new_tab' => false, 'is_active' => true],
+                ['label' => 'Hidden Link', 'url' => '/hidden', 'open_in_new_tab' => false, 'is_active' => false],
+            ])
+            ->set('data.footer_menu', [
+                ['label' => 'Wholesale Inquiry', 'url' => '/page/wholesale', 'open_in_new_tab' => true, 'is_active' => true],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settingsService = app(SettingsService::class);
+        $this->assertCount(1, $settingsService->headerMenu());
+        $this->assertSame('New Collection', $settingsService->headerMenu()[0]['label']);
+        $this->assertCount(1, $settingsService->footerMenu());
+        $this->assertSame('Wholesale Inquiry', $settingsService->footerMenu()[0]['label']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('New Collection')
+            ->assertSee('Wholesale Inquiry')
+            ->assertDontSee('Hidden Link');
+    }
 }

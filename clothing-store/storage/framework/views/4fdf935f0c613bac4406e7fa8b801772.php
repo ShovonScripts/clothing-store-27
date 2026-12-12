@@ -38,11 +38,18 @@
 
             <div>
                 <h3 class="text-sm font-semibold text-gray-900 mb-4"><?php echo e(__('Quick Links')); ?></h3>
+                <?php ($customFooterMenu = app(\App\Services\SettingsService::class)->footerMenu()); ?>
                 <ul class="space-y-2 text-sm text-gray-600">
-                    <li><a href="<?php echo e(route('shop')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('Shop All')); ?></a></li>
-                    <li><a href="<?php echo e(route('categories')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('Categories')); ?></a></li>
-                    <li><a href="<?php echo e(route('pages.show', 'about')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('About Us')); ?></a></li>
-                    <li><a href="<?php echo e(route('pages.show', 'contact')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('Contact')); ?></a></li>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!empty($customFooterMenu)): ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $customFooterMenu; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $menuItem): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                            <li><a href="<?php echo e($menuItem['url']); ?>" <?php if($menuItem['open_in_new_tab']): ?> target="_blank" rel="noopener noreferrer" <?php endif; ?> class="hover:text-primary transition-colors"><?php echo e($menuItem['label']); ?></a></li>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                    <?php else: ?>
+                        <li><a href="<?php echo e(route('shop')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('Shop All')); ?></a></li>
+                        <li><a href="<?php echo e(route('categories')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('Categories')); ?></a></li>
+                        <li><a href="<?php echo e(route('pages.show', 'about')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('About Us')); ?></a></li>
+                        <li><a href="<?php echo e(route('pages.show', 'contact')); ?>" class="hover:text-primary transition-colors"><?php echo e(__('Contact')); ?></a></li>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </ul>
             </div>
 
