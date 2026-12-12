@@ -404,7 +404,8 @@ class SettingsPage extends Page implements HasForms
                                     ]),
                             ]),
                     ]),
-            ]);
+            ])
+            ->columns(1);
     }
 
     public function save(SettingsService $settingsService): void
