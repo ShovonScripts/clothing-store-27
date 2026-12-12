@@ -48,10 +48,10 @@ class EmailSettingsPage extends Page implements HasForms
 
     public function mount(SettingsService $settingsService): void
     {
-        $host = (string) $settingsService->get('mail_host', '');
-        $driver = (string) $settingsService->get('mail_driver', '');
-        $port = $settingsService->get('mail_port');
-        $encryption = (string) $settingsService->get('mail_encryption', '');
+        $host = $settingsService->mailHost();
+        $driver = $settingsService->mailDriver();
+        $port = $settingsService->mailPort();
+        $encryption = $settingsService->mailEncryption();
 
         $preset = match (true) {
             $driver === 'log' => 'log',
@@ -67,13 +67,13 @@ class EmailSettingsPage extends Page implements HasForms
             'provider_preset' => $preset,
             'mail_driver' => $driver !== '' ? $driver : 'smtp',
             'mail_host' => $host !== '' ? $host : 'smtp.gmail.com',
-            'mail_port' => filled($port) && (int) $port > 0 ? (int) $port : 587,
+            'mail_port' => $port > 0 ? $port : 587,
             'mail_encryption' => $encryption !== '' ? $encryption : 'tls',
-            'mail_username' => (string) $settingsService->get('mail_username', ''),
+            'mail_username' => $settingsService->mailUsername(),
             'mail_password' => '',
-            'mail_from_address' => (string) $settingsService->get('mail_from_address', ''),
-            'mail_from_name' => (string) $settingsService->get('mail_from_name', ''),
-            'mail_reply_to' => (string) $settingsService->get('mail_reply_to', ''),
+            'mail_from_address' => $settingsService->mailFromAddress(),
+            'mail_from_name' => $settingsService->mailFromName(),
+            'mail_reply_to' => $settingsService->mailReplyTo(),
         ]);
     }
 
