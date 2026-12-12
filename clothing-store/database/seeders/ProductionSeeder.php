@@ -145,6 +145,16 @@ class ProductionSeeder extends Seeder
         ]);
 
         DeliveryZone::create([
+            'key' => 'inside_khulna',
+            'name' => 'Inside Khulna',
+            'charge' => 70,
+            'free_over' => 500000,
+            'est_days_min' => 1,
+            'est_days_max' => 2,
+            'is_active' => true,
+        ]);
+
+        DeliveryZone::create([
             'key' => 'outside_dhaka',
             'name' => 'Outside Dhaka',
             'charge' => 130,

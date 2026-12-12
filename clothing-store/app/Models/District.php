@@ -24,7 +24,7 @@ class District extends Model
 
     public function areas(): HasMany
     {
-        return $this->hasMany(Area::class)->orderBy('sort_order');
+        return $this->hasMany(Area::class)->orderBy('name');
     }
 
     public function activeAreas(): HasMany

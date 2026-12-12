@@ -23,7 +23,7 @@ class DeliveryZoneForm
                             ->required()
                             ->maxLength(50)
                             ->unique(DeliveryZone::class, 'key', ignoreRecord: true)
-                            ->helperText(__('Unique identifier, e.g., inside_dhaka')),
+                            ->helperText(__('Unique identifier, e.g., inside_dhaka, inside_khulna, outside_dhaka')),
                         TextInput::make('name')
                             ->label(__('Name'))
                             ->required()

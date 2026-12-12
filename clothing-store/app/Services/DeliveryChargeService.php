@@ -21,7 +21,7 @@ class DeliveryChargeService
             return $this->settings->deliveryOutsideDhaka() * 100;
         }
 
-        $zone = $area->is_inside_city ? 'inside_dhaka' : 'outside_dhaka';
+        $zone = $this->getZone($districtId, $areaId);
         $deliveryZone = DeliveryZone::where('key', $zone)->where('is_active', true)->first();
 
         $charge = $deliveryZone?->charge ?? ($zone === 'inside_dhaka' ? $this->settings->deliveryInsideDhaka() : $this->settings->deliveryOutsideDhaka());
@@ -35,10 +35,15 @@ class DeliveryChargeService
 
     public function getZone(int $districtId, int $areaId): string
     {
+        $district = District::find($districtId);
         $area = Area::find($areaId);
 
+        if ($district?->zone === 'inside_khulna') {
+            return 'inside_khulna';
+        }
+
         if (! $area) {
-            return 'outside_dhaka';
+            return $district?->zone === 'inside_dhaka' ? 'inside_dhaka' : 'outside_dhaka';
         }
 
         return $area->is_inside_city ? 'inside_dhaka' : 'outside_dhaka';
