@@ -29,14 +29,15 @@
                 @endphp
                 <button type="button"
                     wire:click="$set('selectedSize', '{{ $size }}')"
-                    class="w-12 h-12 border-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
+                    style="min-width: 3rem; min-height: 3rem;"
+                    class="inline-flex flex-col items-center justify-center px-3 py-2 border-2 rounded-lg text-sm font-medium leading-tight transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
                         {{ $selectedSize == $size ? 'border-primary bg-primary/5 text-primary' : ($isAvailable ? 'border-gray-300 hover:border-gray-400' : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed line-through') }}"
                     role="radio"
                     aria-checked="{{ $selectedSize == $size ? 'true' : 'false' }}"
                     {{ !$isAvailable ? 'disabled' : '' }}>
-                    {{ $size }}
+                    <span>{{ $size }}</span>
                     @if($isAvailable && $isLowStock)
-                        <span class="block text-xs text-amber-600 mt-1">{{ __('Low stock') }}</span>
+                        <span class="block text-xs text-amber-600 mt-1 leading-tight" style="white-space: nowrap;">{{ __('Low stock') }}</span>
                     @endif
                 </button>
             @endforeach
