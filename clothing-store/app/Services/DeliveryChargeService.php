@@ -10,18 +10,21 @@ use App\Models\District;
 
 class DeliveryChargeService
 {
+    /** @var array<int, ?District> */
+    private array $districtCache = [];
+
     public function __construct(protected SettingsService $settings) {}
 
     public function calculate(int $districtId, int $areaId, int $subtotal): int
     {
-        $district = District::find($districtId);
+        $district = $this->findDistrict($districtId);
         $area = Area::find($areaId);
 
         if (! $district || ! $area || (int) $area->district_id !== (int) $district->id) {
             return $this->settings->deliveryOutsideDhaka() * 100;
         }
 
-        $zone = $this->getZone($districtId, $areaId);
+        $zone = $this->resolveZone($district, $area);
         $deliveryZone = DeliveryZone::where('key', $zone)->where('is_active', true)->first();
 
         $charge = $deliveryZone?->charge ?? ($zone === 'inside_dhaka' ? $this->settings->deliveryInsideDhaka() : $this->settings->deliveryOutsideDhaka());
@@ -35,9 +38,20 @@ class DeliveryChargeService
 
     public function getZone(int $districtId, int $areaId): string
     {
-        $district = District::find($districtId);
-        $area = Area::find($areaId);
+        return $this->resolveZone($this->findDistrict($districtId), Area::find($areaId));
+    }
 
+    private function findDistrict(int $districtId): ?District
+    {
+        if (! array_key_exists($districtId, $this->districtCache)) {
+            $this->districtCache[$districtId] = District::find($districtId);
+        }
+
+        return $this->districtCache[$districtId];
+    }
+
+    private function resolveZone(?District $district, ?Area $area): string
+    {
         if ($district?->zone === 'inside_khulna') {
             return 'inside_khulna';
         }

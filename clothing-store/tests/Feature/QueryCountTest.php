@@ -533,7 +533,7 @@ class QueryCountTest extends TestCase
                 dump("Query $i: {$q['query']}");
             }
         }
-        $expected = 33;
+        $expected = 32;
         $state = 'clean';
         $this->assertEquals($expected, $queryCount, "PlaceOrderAction executed {$queryCount} queries, expected {$expected} ({$state} state)");
     }

@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Observers\PageObserver;
 use App\Observers\ProductObserver;
+use App\Services\DeliveryChargeService;
 use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -20,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(DeliveryChargeService::class);
     }
 
     /**

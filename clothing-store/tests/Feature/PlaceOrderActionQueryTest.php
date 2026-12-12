@@ -191,9 +191,9 @@ class PlaceOrderActionQueryTest extends TestCase
 
         echo "\nTotal queries (base order, excluding queued notifications): ".count($queries)."\n";
 
-        // Base order placement is 31 queries in clean state (optimized from 33)
+        // Base order placement is 30 queries in clean state (optimized from 31 via scoped DeliveryChargeService)
         // With Queue::fake(), the queued notification job is captured but not executed
-        $this->assertEquals(31, count($queries), 'Expected 31 queries, got '.count($queries));
+        $this->assertEquals(30, count($queries), 'Expected 30 queries, got '.count($queries));
     }
 
     #[Test]
