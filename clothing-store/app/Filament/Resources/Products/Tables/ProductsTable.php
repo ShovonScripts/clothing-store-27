@@ -20,7 +20,7 @@ class ProductsTable
             ->columns([
                 ImageColumn::make('firstMediaUrl')
                     ->label(__('Image'))
-                    ->getStateUsing(fn (Product $record) => $record->getFirstMediaUrl('gallery', 'thumb'))
+                    ->getStateUsing(fn (Product $record) => $record->getFirstImageUrl('thumb') ?: $record->getFirstImageUrl(''))
                     ->defaultImageUrl(url('/images/placeholder.png'))
                     ->circular()
                     ->size(40),

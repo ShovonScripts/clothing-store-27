@@ -62,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
                 $host = parse_url((string) $uploaded['url'], PHP_URL_HOST);
                 $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
 
-                if ($path && str_starts_with($path, '/storage/') && ($host === $appHost || in_array($host, ['localhost', '127.0.0.1'], true))) {
+                if ($path && str_starts_with($path, '/storage/') && ($component->getDiskName() === 'public' || $host === $appHost || in_array($host, ['localhost', '127.0.0.1'], true))) {
                     $uploaded['url'] = asset(ltrim($path, '/'));
                 }
 

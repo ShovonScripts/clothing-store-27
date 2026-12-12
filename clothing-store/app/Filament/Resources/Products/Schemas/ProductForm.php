@@ -127,6 +127,7 @@ class ProductForm
                                     ->helperText(__('Upload up to 10 product photos. The first image is used as the main product image.'))
                                     ->multiple()
                                     ->reorderable()
+                                    ->appendFiles()
                                     ->image()
                                     ->directory('products')
                                     ->disk('public')

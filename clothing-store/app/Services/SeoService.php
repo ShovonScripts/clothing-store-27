@@ -367,6 +367,10 @@ class SeoService
             return $path;
         }
 
+        if (Str::startsWith($path, '/')) {
+            return $this->getCanonicalBaseUrl().$path;
+        }
+
         return Storage::disk('public')->url($path);
     }
 

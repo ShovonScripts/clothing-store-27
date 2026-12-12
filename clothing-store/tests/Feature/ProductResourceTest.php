@@ -21,6 +21,8 @@ use Database\Seeders\DistrictSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SizeChartSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -221,5 +223,59 @@ class ProductResourceTest extends TestCase
             ->assertActionDisabled('delete');
 
         $this->assertNotNull(Product::find($product->id));
+    }
+
+    public function test_edit_product_loads_existing_gallery_images_and_syncs_updates(): void
+    {
+        Storage::fake('public');
+
+        $category = Category::where('slug', 't-shirts')->firstOrFail();
+        $color = Color::where('name', 'Black')->firstOrFail();
+
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Gallery Sync Product',
+            'name_bn' => 'গ্যালারি সিঙ্ক পণ্য',
+            'slug' => 'gallery-sync-product-'.uniqid(),
+            'price' => 150000,
+            'is_active' => true,
+        ]);
+
+        ProductVariant::create([
+            'product_id' => $product->id,
+            'color_id' => $color->id,
+            'size' => 'M',
+            'stock' => 10,
+            'sku' => 'GAL-'.uniqid(),
+            'is_active' => true,
+        ]);
+
+        $firstMedia = $product->addMedia(UploadedFile::fake()->image('first.jpg', 400, 400))
+            ->toMediaCollection('gallery');
+        $secondMedia = $product->addMedia(UploadedFile::fake()->image('second.jpg', 400, 400))
+            ->toMediaCollection('gallery');
+
+        $firstPath = $firstMedia->getPathRelativeToRoot();
+        $secondPath = $secondMedia->getPathRelativeToRoot();
+
+        $this->actingAs($this->owner, 'web');
+
+        $component = Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()]);
+        $loadedGallery = array_values($component->get('data.gallery'));
+
+        $this->assertSame([$firstPath, $secondPath], $loadedGallery);
+
+        // Remove first image, keep second image, and append a new upload
+        $newUploadPath = UploadedFile::fake()->image('third.jpg', 400, 400)->store('products', 'public');
+
+        $component
+            ->set('data.gallery', [$secondPath, $newUploadPath])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $refreshedMedia = $product->fresh()->getMedia('gallery')->values();
+        $this->assertCount(2, $refreshedMedia);
+        $this->assertSame($secondMedia->id, $refreshedMedia[0]->id);
+        $this->assertSame(basename($newUploadPath), $refreshedMedia[1]->file_name);
     }
 }

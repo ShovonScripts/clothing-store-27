@@ -41,7 +41,9 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\SizeChartSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -526,5 +528,41 @@ class OffersRouteTest extends TestCase
             $this->assertSame(0, $variant2->fresh()->stock);
             $this->assertSame(1, Order::count());
         }
+    }
+
+    public function test_offer_landing_with_custom_hero_image_does_not_duplicate_target_gallery(): void
+    {
+        Storage::fake('public');
+
+        [$product] = $this->createProductWithVariant('Single Image Offer Product', 150000, 10);
+        $product->addMedia(UploadedFile::fake()->image('product-photo.jpg', 600, 600))
+            ->toMediaCollection('gallery');
+
+        $heroPath = UploadedFile::fake()->image('custom-hero.jpg', 800, 800)
+            ->store('offers-landing/hero', 'public');
+
+        $landing = OfferLandingPage::create([
+            'target_type' => OfferLandingPage::TARGET_PRODUCT,
+            'product_id' => $product->id,
+            'headline' => 'Custom Hero Only Offer',
+            'hero_image' => $heroPath,
+            'offer_price' => 129000,
+            'is_published' => true,
+        ]);
+
+        $galleryWithHero = $landing->fresh(['product.media'])->getGalleryImages();
+        $this->assertCount(1, $galleryWithHero);
+        $this->assertStringContainsString($heroPath, $galleryWithHero[0]['large']);
+
+        $this->get('/offers')
+            ->assertOk()
+            ->assertDontSee('aria-label="Offer gallery"', false);
+
+        // When hero_image is cleared, it falls back to the product gallery
+        $landing->update(['hero_image' => null]);
+
+        $fallbackGallery = $landing->fresh(['product.media'])->getGalleryImages();
+        $this->assertCount(1, $fallbackGallery);
+        $this->assertStringContainsString('product-photo', $fallbackGallery[0]['large']);
     }
 }

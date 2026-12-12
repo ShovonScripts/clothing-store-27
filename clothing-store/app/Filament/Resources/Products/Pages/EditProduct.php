@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class EditProduct extends EditRecord
 {
@@ -59,7 +60,11 @@ class EditProduct extends EditRecord
             ])
             ->all();
 
-        $data['gallery'] = [];
+        $data['gallery'] = $product->getMedia('gallery')
+            ->map(fn (Media $media): string => $media->getPathRelativeToRoot())
+            ->filter(fn (string $path): bool => $path !== '' && Storage::disk('public')->exists($path))
+            ->values()
+            ->all();
 
         return $data;
     }
@@ -161,16 +166,46 @@ class EditProduct extends EditRecord
                 }
             }
 
-            foreach ($galleryPaths as $galleryPath) {
+            $existingMedia = $record->getMedia('gallery');
+            $existingMediaByPath = $existingMedia->keyBy(
+                fn (Media $media): string => $media->getPathRelativeToRoot()
+            );
+
+            $keptPaths = array_values(array_filter(
+                array_map(static fn (mixed $path): string => is_string($path) ? $path : '', $galleryPaths),
+                static fn (string $path): bool => $path !== ''
+            ));
+
+            foreach ($existingMedia as $media) {
+                if (! in_array($media->getPathRelativeToRoot(), $keptPaths, true)) {
+                    $media->delete();
+                }
+            }
+
+            $orderedMediaIds = [];
+
+            foreach ($keptPaths as $galleryPath) {
+                if ($existingMediaByPath->has($galleryPath)) {
+                    $orderedMediaIds[] = $existingMediaByPath->get($galleryPath)->id;
+
+                    continue;
+                }
+
                 if (! Storage::disk('public')->exists($galleryPath)) {
                     throw ValidationException::withMessages([
                         'data.gallery' => __('One of the selected product images could not be found. Please upload it again.'),
                     ]);
                 }
 
-                $record
+                $added = $record
                     ->addMediaFromDisk($galleryPath, 'public')
                     ->toMediaCollection('gallery');
+
+                $orderedMediaIds[] = $added->id;
+            }
+
+            if (! empty($orderedMediaIds)) {
+                Media::setNewOrder($orderedMediaIds);
             }
 
             return $record->refresh();

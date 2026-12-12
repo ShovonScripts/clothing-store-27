@@ -210,22 +210,26 @@ class OfferLandingPage extends Model
 
     public function getGalleryImages(): array
     {
-        $images = [];
-        $hero = $this->getHeroImageUrl();
+        if (filled($this->hero_image)) {
+            $hero = $this->getHeroImageUrl();
 
-        if ($hero) {
-            $images[] = [
+            if (! $hero) {
+                return [];
+            }
+
+            return [[
                 'thumb' => $hero,
                 'large' => $hero,
                 'alt' => $this->headline ?: $this->getTargetDisplayName(),
-            ];
+            ]];
         }
 
+        $images = [];
         $target = $this->isProductTarget() ? $this->product : $this->combo;
         if ($target) {
             foreach ($target->getMedia('gallery') as $media) {
                 $large = $this->normalizeLocalUrl($media->getUrl('large'));
-                if (! $large || $large === $hero) {
+                if (! $large || collect($images)->contains('large', $large)) {
                     continue;
                 }
                 $images[] = [

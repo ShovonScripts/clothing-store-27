@@ -166,10 +166,11 @@ class Product extends Model implements HasMedia
             return null;
         }
 
+        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
         $path = parse_url($url, PHP_URL_PATH);
         $host = parse_url($url, PHP_URL_HOST);
 
-        if ($path && $host && in_array($host, ['localhost', '127.0.0.1'], true) && str_starts_with($path, '/storage/')) {
+        if ($path && $host && ($host === $appHost || in_array($host, ['localhost', '127.0.0.1'], true)) && str_starts_with($path, '/storage/')) {
             return $path;
         }
 
