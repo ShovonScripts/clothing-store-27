@@ -30,6 +30,7 @@ class DistrictForm
                             ->label(__('Delivery Zone'))
                             ->options([
                                 'inside_dhaka' => __('Inside Dhaka'),
+                                'inside_khulna' => __('Inside Khulna'),
                                 'outside_dhaka' => __('Outside Dhaka'),
                             ])
                             ->required()

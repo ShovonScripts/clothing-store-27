@@ -14,13 +14,13 @@ class DistrictSeeder extends Seeder
         $districts = [
             // Inside Dhaka
             ['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'zone' => 'inside_dhaka', 'sort_order' => 1],
-            ['name' => 'Gazipur', 'name_bn' => 'গাজীপুর', 'zone' => 'inside_dhaka', 'sort_order' => 2],
-            ['name' => 'Narayanganj', 'name_bn' => 'নারায়ণগঞ্জ', 'zone' => 'inside_dhaka', 'sort_order' => 3],
-            ['name' => 'Narsingdi', 'name_bn' => 'নরসিংদী', 'zone' => 'inside_dhaka', 'sort_order' => 4],
-            ['name' => 'Munshiganj', 'name_bn' => 'মুন্সিগঞ্জ', 'zone' => 'inside_dhaka', 'sort_order' => 5],
-            ['name' => 'Manikganj', 'name_bn' => 'মানিকগঞ্জ', 'zone' => 'inside_dhaka', 'sort_order' => 6],
 
             // Outside Dhaka
+            ['name' => 'Gazipur', 'name_bn' => 'গাজীপুর', 'zone' => 'outside_dhaka', 'sort_order' => 2],
+            ['name' => 'Narayanganj', 'name_bn' => 'নারায়ণগঞ্জ', 'zone' => 'outside_dhaka', 'sort_order' => 3],
+            ['name' => 'Narsingdi', 'name_bn' => 'নরসিংদী', 'zone' => 'outside_dhaka', 'sort_order' => 4],
+            ['name' => 'Munshiganj', 'name_bn' => 'মুন্সিগঞ্জ', 'zone' => 'outside_dhaka', 'sort_order' => 5],
+            ['name' => 'Manikganj', 'name_bn' => 'মানিকগঞ্জ', 'zone' => 'outside_dhaka', 'sort_order' => 6],
             ['name' => 'Faridpur', 'name_bn' => 'ফরিদপুর', 'zone' => 'outside_dhaka', 'sort_order' => 7],
             ['name' => 'Rajbari', 'name_bn' => 'রাজবাড়ী', 'zone' => 'outside_dhaka', 'sort_order' => 8],
             ['name' => 'Madaripur', 'name_bn' => 'মাদারীপুর', 'zone' => 'outside_dhaka', 'sort_order' => 9],
@@ -71,7 +71,7 @@ class DistrictSeeder extends Seeder
             ['name' => 'Lalmonirhat', 'name_bn' => 'লালমনিরহাট', 'zone' => 'outside_dhaka', 'sort_order' => 47],
             ['name' => 'Nilphamari', 'name_bn' => 'নীলফামারী', 'zone' => 'outside_dhaka', 'sort_order' => 48],
 
-            ['name' => 'Khulna', 'name_bn' => 'খুলনা', 'zone' => 'outside_dhaka', 'sort_order' => 49],
+            ['name' => 'Khulna', 'name_bn' => 'খুলনা', 'zone' => 'inside_khulna', 'sort_order' => 49],
             ['name' => 'Bagerhat', 'name_bn' => 'বাগেরহাট', 'zone' => 'outside_dhaka', 'sort_order' => 50],
             ['name' => 'Satkhira', 'name_bn' => 'সাতক্ষীরা', 'zone' => 'outside_dhaka', 'sort_order' => 51],
             ['name' => 'Jessore', 'name_bn' => 'যশোর', 'zone' => 'outside_dhaka', 'sort_order' => 52],

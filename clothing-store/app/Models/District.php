@@ -42,6 +42,11 @@ class District extends Model
         return $query->where('zone', 'inside_dhaka');
     }
 
+    public function scopeInsideKhulna($query)
+    {
+        return $query->where('zone', 'inside_khulna');
+    }
+
     public function scopeOutsideDhaka($query)
     {
         return $query->where('zone', 'outside_dhaka');

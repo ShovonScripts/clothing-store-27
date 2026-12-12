@@ -98,11 +98,11 @@ class ProductionSeeder extends Seeder
         // Major districts for Bangladesh (simplified - owner can add full list)
         $districtsData = [
             ['name' => 'Dhaka', 'name_bn' => 'ঢাকা', 'zone' => 'inside_dhaka'],
-            ['name' => 'Gazipur', 'name_bn' => 'গাজীপুর', 'zone' => 'inside_dhaka'],
-            ['name' => 'Narayanganj', 'name_bn' => 'নারায়ণগঞ্জ', 'zone' => 'inside_dhaka'],
+            ['name' => 'Gazipur', 'name_bn' => 'গাজীপুর', 'zone' => 'outside_dhaka'],
+            ['name' => 'Narayanganj', 'name_bn' => 'নারায়ণগঞ্জ', 'zone' => 'outside_dhaka'],
             ['name' => 'Chittagong', 'name_bn' => 'চট্টগ্রাম', 'zone' => 'outside_dhaka'],
             ['name' => 'Rajshahi', 'name_bn' => 'রাজশাহী', 'zone' => 'outside_dhaka'],
-            ['name' => 'Khulna', 'name_bn' => 'খুলনা', 'zone' => 'outside_dhaka'],
+            ['name' => 'Khulna', 'name_bn' => 'খুলনা', 'zone' => 'inside_khulna'],
             ['name' => 'Barisal', 'name_bn' => 'বরিশাল', 'zone' => 'outside_dhaka'],
             ['name' => 'Sylhet', 'name_bn' => 'সিলেট', 'zone' => 'outside_dhaka'],
             ['name' => 'Rangpur', 'name_bn' => 'রংপুর', 'zone' => 'outside_dhaka'],

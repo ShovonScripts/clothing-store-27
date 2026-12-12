@@ -30,8 +30,15 @@ class DistrictsTable
                 TextColumn::make('zone')
                     ->label(__('Zone'))
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'inside_dhaka' => __('Inside Dhaka'),
+                        'inside_khulna' => __('Inside Khulna'),
+                        'outside_dhaka' => __('Outside Dhaka'),
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'inside_dhaka' => 'success',
+                        'inside_khulna' => 'info',
                         'outside_dhaka' => 'warning',
                         default => 'gray',
                     }),
@@ -64,6 +71,7 @@ class DistrictsTable
                     ->label(__('Zone'))
                     ->options([
                         'inside_dhaka' => __('Inside Dhaka'),
+                        'inside_khulna' => __('Inside Khulna'),
                         'outside_dhaka' => __('Outside Dhaka'),
                     ]),
                 SelectFilter::make('is_active')
