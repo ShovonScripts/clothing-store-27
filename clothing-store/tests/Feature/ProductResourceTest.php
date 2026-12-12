@@ -277,5 +277,16 @@ class ProductResourceTest extends TestCase
         $this->assertCount(2, $refreshedMedia);
         $this->assertSame($secondMedia->id, $refreshedMedia[0]->id);
         $this->assertSame(basename($newUploadPath), $refreshedMedia[1]->file_name);
+
+        // ProductsTable ImageColumn requires a full URL (relative /storage/... fails FILTER_VALIDATE_URL)
+        $listComponent = Livewire::test(\App\Filament\Resources\Products\Pages\ListProducts::class);
+        $listComponent->assertOk();
+        $imageColumn = $listComponent->instance()->getTable()->getColumn('firstMediaUrl');
+        $state = $imageColumn->record($product->fresh())->getState();
+        $resolvedTableUrl = $imageColumn->getImageUrl($state);
+
+        $this->assertNotNull($resolvedTableUrl);
+        $this->assertNotFalse(filter_var($resolvedTableUrl, FILTER_VALIDATE_URL));
+        $this->assertStringContainsString('/storage/', $resolvedTableUrl);
     }
 }
