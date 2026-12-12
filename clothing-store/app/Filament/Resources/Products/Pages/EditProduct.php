@@ -23,7 +23,11 @@ class EditProduct extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            DeleteAction::make()
+                ->disabled(fn (Product $record): bool => OrderItem::where('product_id', $record->id)->exists())
+                ->tooltip(fn (Product $record): ?string => OrderItem::where('product_id', $record->id)->exists()
+                    ? __('Products with existing orders cannot be deleted. Deactivate it instead.')
+                    : null),
         ];
     }
 

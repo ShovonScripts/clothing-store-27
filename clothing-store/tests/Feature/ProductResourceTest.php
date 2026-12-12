@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Models\Category;
 use App\Models\Color;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\SizeChart;
 use App\Models\User;
 use Database\Seeders\CategorySeeder;
+use Database\Seeders\AreaSeeder;
 use Database\Seeders\ColorSeeder;
+use Database\Seeders\DistrictSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SizeChartSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -136,5 +142,84 @@ class ProductResourceTest extends TestCase
         // Check that the product was created successfully
         $this->assertEquals('Test T-Shirt with Image', $product->name);
         $this->assertEquals(3, $product->variants()->count());
+    }
+
+    public function test_owner_can_delete_product_without_orders(): void
+    {
+        $category = Category::where('slug', 't-shirts')->first();
+        $color = Color::where('name', 'Black')->first();
+
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Deletable Product',
+            'name_bn' => 'ডিলিটযোগ্য পণ্য',
+            'slug' => 'deletable-product-'.uniqid(),
+            'price' => 100000,
+            'is_active' => true,
+        ]);
+
+        ProductVariant::create([
+            'product_id' => $product->id,
+            'color_id' => $color->id,
+            'size' => 'M',
+            'stock' => 5,
+            'sku' => 'DEL-'.uniqid(),
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->owner, 'web');
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->callAction('delete');
+
+        $this->assertNull(Product::find($product->id));
+    }
+
+    public function test_owner_cannot_delete_product_with_existing_orders(): void
+    {
+        $this->seed(DistrictSeeder::class);
+        $this->seed(AreaSeeder::class);
+
+        $category = Category::where('slug', 't-shirts')->first();
+        $color = Color::where('name', 'Black')->first();
+
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Ordered Product',
+            'name_bn' => 'অর্ডারকৃত পণ্য',
+            'slug' => 'ordered-product-'.uniqid(),
+            'price' => 120000,
+            'is_active' => true,
+        ]);
+
+        $variant = ProductVariant::create([
+            'product_id' => $product->id,
+            'color_id' => $color->id,
+            'size' => 'L',
+            'stock' => 10,
+            'sku' => 'ORD-'.uniqid(),
+            'is_active' => true,
+        ]);
+
+        $order = Order::factory()->create();
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'product_name' => $product->name,
+            'product_slug' => $product->slug,
+            'variant_size' => 'L',
+            'variant_color' => 'Black',
+            'price' => 120000,
+            'qty' => 1,
+            'line_total' => 120000,
+        ]);
+
+        $this->actingAs($this->owner, 'web');
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->assertActionDisabled('delete');
+
+        $this->assertNotNull(Product::find($product->id));
     }
 }
