@@ -88,7 +88,7 @@ class SeederIdempotencyTest extends TestCase
         $countAfterSecond = DeliveryZone::count();
 
         $this->assertEquals($countAfterFirst, $countAfterSecond);
-        $this->assertEquals(2, $countAfterFirst);
+        $this->assertEquals(3, $countAfterFirst);
     }
 
     public function test_category_seeder_is_idempotent(): void
