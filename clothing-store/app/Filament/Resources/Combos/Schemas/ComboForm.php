@@ -272,6 +272,7 @@ class ComboForm
                                     ]),
                             ]),
                     ]),
-            ]);
+            ])
+            ->columns(1);
     }
 }
