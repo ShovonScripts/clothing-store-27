@@ -18,6 +18,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\SizeChart;
+use App\Notifications\NewOrderNotification;
 use App\Services\SettingsService;
 use Database\Seeders\AreaSeeder;
 use Database\Seeders\CategorySeeder;
@@ -29,6 +30,8 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\SizeChartSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -196,5 +199,39 @@ class CheckoutLivewireTest extends TestCase
         $order = Order::where('shipping_district_id', $bandarban->id)->first();
         $this->assertNotNull($order);
         $this->assertNotNull($order->shipping_area_id);
+    }
+
+    #[Test]
+    public function checkout_sends_email_notification_to_configured_admin_email(): void
+    {
+        Notification::fake();
+
+        $settings = app(SettingsService::class);
+        $settings->set('mail_enabled', true, 'bool', 'mail');
+        $settings->set('mail_driver', 'smtp', 'string', 'mail');
+        $settings->set('mail_host', 'smtp.example.com', 'string', 'mail');
+        $settings->set('mail_port', 465, 'int', 'mail');
+
+        Livewire::test(Checkout::class)
+            ->set('form.district_id', (string) $this->district->id)
+            ->set('form.name', 'Email Test Customer')
+            ->set('form.phone', '01712345680')
+            ->set('form.area', 'Mirpur')
+            ->set('form.address', 'Road 1, Mirpur')
+            ->set('form.payment_method', 'cod')
+            ->call('submit')
+            ->assertHasNoErrors()
+            ->assertSet('error', null);
+
+        Notification::assertSentOnDemand(
+            NewOrderNotification::class,
+            function (NewOrderNotification $notification, array $channels, AnonymousNotifiable $notifiable): bool {
+                $mail = $notification->toMail($notifiable);
+
+                return in_array('mail', $channels, true)
+                    && $notifiable->routeNotificationFor('mail') === 'shaikhmamun256@gmail.com'
+                    && str_contains((string) $mail->subject, $notification->order->order_number);
+            }
+        );
     }
 }

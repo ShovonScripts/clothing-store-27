@@ -113,4 +113,6 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    'order_notification_email' => env('ORDER_NOTIFICATION_EMAIL', 'shaikhmamun256@gmail.com'),
+
 ];

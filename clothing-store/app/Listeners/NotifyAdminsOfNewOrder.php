@@ -7,9 +7,11 @@ namespace App\Listeners;
 use App\Events\OrderPlaced;
 use App\Models\User;
 use App\Notifications\NewOrderNotification;
+use App\Services\MailConfigService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 
 class NotifyAdminsOfNewOrder implements ShouldQueue
 {
@@ -17,7 +19,9 @@ class NotifyAdminsOfNewOrder implements ShouldQueue
 
     public function handle(OrderPlaced $event): void
     {
-        Log::info('NotifyAdminsOfNewOrder listener called', ['order_id' => $event->order->id]);
+        $order = $event->order->fresh(['shippingDistrict']) ?? $event->order;
+
+        Log::info('NotifyAdminsOfNewOrder listener called', ['order_id' => $order->id]);
 
         $admins = User::query()
             ->where('is_active', true)
@@ -29,7 +33,32 @@ class NotifyAdminsOfNewOrder implements ShouldQueue
 
         foreach ($admins as $user) {
             Log::info('Sending notification to user', ['user_id' => $user->id, 'user_name' => $user->name]);
-            $user->notify(new NewOrderNotification($event->order));
+            $user->notify(new NewOrderNotification($order));
+        }
+
+        $notificationEmail = trim((string) config('mail.order_notification_email', ''));
+        if ($notificationEmail === '') {
+            return;
+        }
+
+        $mailConfig = app(MailConfigService::class);
+        if (! $mailConfig->isConfiguredForDelivery()) {
+            Log::info('Skipping admin order email notification because mail delivery is not configured.');
+
+            return;
+        }
+
+        try {
+            $mailConfig->apply();
+            Notification::route('mail', $notificationEmail)
+                ->notify(new NewOrderNotification($order));
+            Log::info('Order email notification sent', ['order_id' => $order->id, 'email' => $notificationEmail]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to send order email notification', [
+                'order_id' => $order->id,
+                'email' => $notificationEmail,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 }
