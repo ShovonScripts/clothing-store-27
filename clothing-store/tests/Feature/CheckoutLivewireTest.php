@@ -30,7 +30,10 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\SizeChartSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
@@ -233,5 +236,37 @@ class CheckoutLivewireTest extends TestCase
                     && str_contains((string) $mail->subject, $notification->order->order_number);
             }
         );
+    }
+
+    #[Test]
+    public function checkout_sends_telegram_notification_when_configured(): void
+    {
+        Notification::fake();
+        Http::fake([
+            'https://api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        Config::set('services.telegram.bot_token', 'test-bot-token');
+        Config::set('services.telegram.chat_id', '123456789');
+
+        Livewire::test(Checkout::class)
+            ->set('form.district_id', (string) $this->district->id)
+            ->set('form.name', 'Telegram Test Customer')
+            ->set('form.phone', '01712345681')
+            ->set('form.area', 'Mirpur')
+            ->set('form.address', 'Road 2, Mirpur')
+            ->set('form.payment_method', 'cod')
+            ->call('submit')
+            ->assertHasNoErrors()
+            ->assertSet('error', null);
+
+        $order = Order::where('shipping_phone', '01712345681')->firstOrFail();
+
+        Http::assertSent(function (HttpRequest $request) use ($order): bool {
+            return $request->url() === 'https://api.telegram.org/bottest-bot-token/sendMessage'
+                && $request['chat_id'] === '123456789'
+                && str_contains((string) $request['text'], $order->order_number)
+                && str_contains((string) $request['text'], '01712345681');
+        });
     }
 }
