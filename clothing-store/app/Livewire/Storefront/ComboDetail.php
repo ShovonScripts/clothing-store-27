@@ -153,11 +153,9 @@ class ComboDetail extends Component
             return;
         }
 
-        // Use a default area_id (first area of the district) for pricing calculation
+        // Use a default area_id (first active area of the district, or auto-created Sadar) for pricing calculation
         // The actual area text is stored separately for shipping
-        $defaultArea = Area::where('district_id', $this->form['district_id'])
-            ->where('is_active', true)
-            ->first();
+        $defaultArea = Area::resolveDefaultForDistrict((int) $this->form['district_id']);
 
         if (! $defaultArea) {
             $this->pricing = null;
@@ -319,9 +317,7 @@ class ComboDetail extends Component
         }
 
         // Get default area for pricing calculation
-        $defaultArea = Area::where('district_id', $this->form['district_id'])
-            ->where('is_active', true)
-            ->first();
+        $defaultArea = Area::resolveDefaultForDistrict((int) $this->form['district_id']);
 
         if (! $defaultArea) {
             $this->error = __('No delivery areas configured for this district');

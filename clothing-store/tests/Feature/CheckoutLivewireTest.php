@@ -168,4 +168,33 @@ class CheckoutLivewireTest extends TestCase
         $this->assertEquals('Order not found. Please check your order number and phone number.', $component->error);
         // Note: submitted is only set to true when order is found (component behavior)
     }
+
+    #[Test]
+    public function checkout_auto_resolves_default_area_when_district_has_no_areas(): void
+    {
+        $bandarban = District::where('name', 'Bandarban')->firstOrFail();
+        Area::where('district_id', $bandarban->id)->delete();
+
+        $component = Livewire::test(Checkout::class)
+            ->set('form.district_id', (string) $bandarban->id)
+            ->assertSet('error', null);
+
+        $pricing = $component->get('pricing');
+        $this->assertIsArray($pricing);
+        $this->assertGreaterThan(0, $pricing['delivery_charge']);
+
+        $component
+            ->set('form.name', 'Bandarban Customer')
+            ->set('form.phone', '01712345679')
+            ->set('form.area', 'Bandarban Sadar')
+            ->set('form.address', 'Main Road, Bandarban')
+            ->set('form.payment_method', 'cod')
+            ->call('submit')
+            ->assertHasNoErrors()
+            ->assertSet('error', null);
+
+        $order = Order::where('shipping_district_id', $bandarban->id)->first();
+        $this->assertNotNull($order);
+        $this->assertNotNull($order->shipping_area_id);
+    }
 }

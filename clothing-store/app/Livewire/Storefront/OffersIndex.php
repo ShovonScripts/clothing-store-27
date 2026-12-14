@@ -819,35 +819,7 @@ class OffersIndex extends Component
 
     protected function resolveAreaForDistrict(int $districtId): ?Area
     {
-        $area = Area::query()
-            ->where('district_id', $districtId)
-            ->where('is_active', true)
-            ->first();
-
-        if ($area) {
-            return $area;
-        }
-
-        $district = District::query()
-            ->where('id', $districtId)
-            ->where('is_active', true)
-            ->first();
-
-        if (! $district) {
-            return null;
-        }
-
-        return Area::firstOrCreate(
-            [
-                'district_id' => $district->id,
-                'name' => $district->name.' Sadar',
-            ],
-            [
-                'name_bn' => ($district->name_bn ?: $district->name).' সদর',
-                'is_inside_city' => $district->zone === 'inside_dhaka',
-                'is_active' => true,
-            ]
-        );
+        return Area::resolveDefaultForDistrict($districtId);
     }
 
     protected function initializeDeliveryDefaults(): void

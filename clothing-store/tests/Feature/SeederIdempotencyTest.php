@@ -64,7 +64,8 @@ class SeederIdempotencyTest extends TestCase
         $countAfterSecond = Area::count();
 
         $this->assertEquals($countAfterFirst, $countAfterSecond);
-        $this->assertEquals(39, $countAfterFirst);
+        $this->assertEquals(100, $countAfterFirst);
+        $this->assertEquals(0, District::doesntHave('areas')->count());
     }
 
     public function test_color_seeder_is_idempotent(): void

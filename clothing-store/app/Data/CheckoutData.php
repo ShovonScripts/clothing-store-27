@@ -40,9 +40,7 @@ readonly class CheckoutData
         }
 
         // Get default area_id for pricing calculation
-        $defaultArea = Area::where('district_id', $data['district_id'] ?? 0)
-            ->where('is_active', true)
-            ->first();
+        $defaultArea = Area::resolveDefaultForDistrict((int) ($data['district_id'] ?? 0));
 
         return new self(
             name: $data['name'] ?? '',

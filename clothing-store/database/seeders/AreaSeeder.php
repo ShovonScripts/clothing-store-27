@@ -78,6 +78,20 @@ class AreaSeeder extends Seeder
             );
         }
 
-        $this->command?->info('Seeded '.count($areas).' areas for Dhaka, Gazipur, Narayanganj.');
+        // Ensure every other district has at least one default area so checkout never fails
+        $seededCount = count($areas);
+        District::doesntHave('areas')->each(function (District $district) use (&$seededCount): void {
+            Area::updateOrInsert(
+                ['district_id' => $district->id, 'name' => $district->name.' Sadar'],
+                [
+                    'name_bn' => ($district->name_bn ?: $district->name).' সদর',
+                    'is_inside_city' => $district->zone === 'inside_dhaka',
+                    'is_active' => true,
+                ]
+            );
+            $seededCount++;
+        });
+
+        $this->command?->info('Seeded '.$seededCount.' areas across all districts.');
     }
 }
