@@ -19,7 +19,7 @@ class NotifyAdminsOfNewOrder implements ShouldQueue
 
     public function handle(OrderPlaced $event): void
     {
-        $order = $event->order->fresh(['shippingDistrict']) ?? $event->order;
+        $order = $event->order;
 
         Log::info('NotifyAdminsOfNewOrder listener called', ['order_id' => $order->id]);
 
@@ -49,6 +49,7 @@ class NotifyAdminsOfNewOrder implements ShouldQueue
         }
 
         try {
+            $order->loadMissing('shippingDistrict');
             $mailConfig->apply();
             Notification::route('mail', $notificationEmail)
                 ->notify(new NewOrderNotification($order));

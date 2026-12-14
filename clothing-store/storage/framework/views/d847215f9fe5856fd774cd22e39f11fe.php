@@ -30,15 +30,15 @@
                 ?>
                 <button type="button"
                     wire:click="$set('selectedSize', '<?php echo e($size); ?>')"
-                    class="w-12 h-12 border-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
+                    style="min-width: 3rem; min-height: 3rem;"
+                    class="inline-flex flex-col items-center justify-center px-3 py-2 border-2 rounded-lg text-sm font-medium leading-tight transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
                         <?php echo e($selectedSize == $size ? 'border-primary bg-primary/5 text-primary' : ($isAvailable ? 'border-gray-300 hover:border-gray-400' : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed line-through')); ?>"
                     role="radio"
                     aria-checked="<?php echo e($selectedSize == $size ? 'true' : 'false'); ?>"
                     <?php echo e(!$isAvailable ? 'disabled' : ''); ?>>
-                    <?php echo e($size); ?>
-
+                    <span><?php echo e($size); ?></span>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAvailable && $isLowStock): ?>
-                        <span class="block text-xs text-amber-600 mt-1"><?php echo e(__('Low stock')); ?></span>
+                        <span class="block text-xs text-amber-600 mt-1 leading-tight" style="white-space: nowrap;"><?php echo e(__('Low stock')); ?></span>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </button>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
