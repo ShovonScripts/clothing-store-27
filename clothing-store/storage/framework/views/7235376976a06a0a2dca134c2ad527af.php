@@ -250,6 +250,10 @@
                 </div>
 
                 <div class="flex flex-wrap gap-3 pt-4 border-t border-gray-100">
+                    <a href="<?php echo e(route('orders.invoice.customer-pdf', ['order' => $completedOrder['id']])); ?>" target="_blank" class="px-4 py-2.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50">
+                        <?php echo e(__('Download PDF Invoice')); ?>
+
+                    </a>
                     <a href="<?php echo e(route('track.order')); ?>" class="px-4 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">
                         <?php echo e(__('Track Order')); ?>
 
