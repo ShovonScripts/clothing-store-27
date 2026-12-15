@@ -170,6 +170,23 @@ class OrdersTable
                     ->icon('heroicon-o-eye')
                     ->url(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
                     ->color('primary'),
+
+                Action::make('delete_cancelled')
+                    ->label(__('Delete'))
+                    ->icon('heroicon-o-trash')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading(__('Delete Cancelled Order'))
+                    ->modalDescription(__('This will permanently delete the cancelled order and cannot be undone.'))
+                    ->visible(fn (Order $record): bool => $record->status === OrderStatus::Cancelled && (Filament::auth()->user()?->can('cancel_orders') ?? false))
+                    ->action(function (Order $record): void {
+                        $record->forceDelete();
+
+                        Notification::make()
+                            ->title(__('Cancelled order deleted'))
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -204,6 +221,38 @@ class OrdersTable
                                     app(CancelOrderAction::class)->execute($record, Filament::auth()->user(), $data['reason']);
                                 }
                             }
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
+                    BulkAction::make('delete_cancelled')
+                        ->label(__('Delete Cancelled Selected'))
+                        ->icon('heroicon-o-trash')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('Delete Cancelled Orders'))
+                        ->modalDescription(__('Only cancelled orders will be permanently deleted. Active or completed orders will be skipped.'))
+                        ->visible(fn (): bool => Filament::auth()->user()?->can('cancel_orders') ?? false)
+                        ->action(function (Collection $records): void {
+                            $deleted = 0;
+                            $skipped = 0;
+
+                            foreach ($records as $record) {
+                                if ($record->status === OrderStatus::Cancelled) {
+                                    $record->forceDelete();
+                                    $deleted++;
+                                } else {
+                                    $skipped++;
+                                }
+                            }
+
+                            Notification::make()
+                                ->title(__('Cancelled Orders Deleted'))
+                                ->body(__('Deleted: :deleted, Skipped (not cancelled): :skipped', [
+                                    'deleted' => $deleted,
+                                    'skipped' => $skipped,
+                                ]))
+                                ->success()
+                                ->send();
                         })
                         ->deselectRecordsAfterCompletion(),
 

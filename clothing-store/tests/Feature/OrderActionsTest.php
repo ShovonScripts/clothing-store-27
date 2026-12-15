@@ -640,4 +640,41 @@ class OrderActionsTest extends TestCase
         $variant->refresh();
         $this->assertEquals($stockAfterFirstCancel, $variant->stock);
     }
+
+    #[Test]
+    public function owner_can_permanently_delete_cancelled_orders_but_not_active_orders(): void
+    {
+        $cancelledOrder = Order::factory()->create(['status' => OrderStatus::Cancelled]);
+        $pendingOrder = Order::factory()->create(['status' => OrderStatus::Pending]);
+
+        $this->actingAs($this->owner, 'web');
+
+        // Table record action: visible for cancelled, hidden for pending
+        \Livewire\Livewire::test(\App\Filament\Resources\Orders\Pages\ListOrders::class)
+            ->assertTableActionVisible('delete_cancelled', $cancelledOrder)
+            ->assertTableActionHidden('delete_cancelled', $pendingOrder)
+            ->callTableAction('delete_cancelled', $cancelledOrder);
+
+        $this->assertNull(Order::withTrashed()->find($cancelledOrder->id));
+        $this->assertNotNull(Order::withTrashed()->find($pendingOrder->id));
+
+        // Bulk action: deletes cancelled, skips pending
+        $cancelledOrder2 = Order::factory()->create(['status' => OrderStatus::Cancelled]);
+
+        \Livewire\Livewire::test(\App\Filament\Resources\Orders\Pages\ListOrders::class)
+            ->callTableBulkAction('delete_cancelled', [$cancelledOrder2, $pendingOrder]);
+
+        $this->assertNull(Order::withTrashed()->find($cancelledOrder2->id));
+        $this->assertNotNull(Order::withTrashed()->find($pendingOrder->id));
+
+        // ViewOrder header action: deletes cancelled order and redirects
+        $cancelledOrder3 = Order::factory()->create(['status' => OrderStatus::Cancelled]);
+
+        \Livewire\Livewire::test(\App\Filament\Resources\Orders\Pages\ViewOrder::class, ['record' => $cancelledOrder3->getRouteKey()])
+            ->assertActionVisible('delete_cancelled')
+            ->callAction('delete_cancelled')
+            ->assertRedirect(\App\Filament\Resources\Orders\OrderResource::getUrl('index'));
+
+        $this->assertNull(Order::withTrashed()->find($cancelledOrder3->id));
+    }
 }

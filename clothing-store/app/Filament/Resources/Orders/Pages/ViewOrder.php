@@ -93,6 +93,25 @@ class ViewOrder extends ViewRecord
                 ->action(fn (Order $record, array $data) => app(CancelOrderAction::class)->execute($record, Filament::auth()->user(), $data['reason']))
                 ->successNotificationTitle(__('Order cancelled')),
 
+            Action::make('delete_cancelled')
+                ->label(__('Delete Order'))
+                ->icon('heroicon-o-trash')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->modalHeading(__('Delete Cancelled Order'))
+                ->modalDescription(__('This will permanently delete the cancelled order and cannot be undone.'))
+                ->visible(fn (Order $record): bool => $record->status === OrderStatus::Cancelled && (Filament::auth()->user()?->can('cancel_orders') ?? false))
+                ->action(function (Order $record) {
+                    $record->forceDelete();
+
+                    Notification::make()
+                        ->title(__('Cancelled order deleted'))
+                        ->success()
+                        ->send();
+
+                    return redirect(OrderResource::getUrl('index'));
+                }),
+
             Action::make('process')
                 ->label(__('Process'))
                 ->icon('heroicon-o-cog-6-tooth')
