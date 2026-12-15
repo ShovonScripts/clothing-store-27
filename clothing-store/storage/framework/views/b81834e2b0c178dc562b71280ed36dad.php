@@ -108,6 +108,7 @@
         }
         .info-line {
             font-size: 9.2pt;
+            line-height: 1.45;
             margin: 2px 0;
             color: #1f2937;
         }
@@ -150,16 +151,29 @@
             padding-right: 14px;
         }
         .payment-card {
+            width: 100%;
             border: 1px solid #e5e7eb;
             background-color: #f9fafb;
-            padding: 10px 12px;
+        }
+        .payment-card td {
+            padding: 3px 12px;
+            font-size: 9.2pt;
+            line-height: 1.45;
+            color: #1f2937;
         }
         .payment-card-title {
-            font-size: 8.8pt;
+            padding: 10px 12px 6px 12px !important;
+            font-size: 8.8pt !important;
             font-weight: bold;
-            color: #111827;
+            color: #111827 !important;
             text-transform: uppercase;
-            margin-bottom: 6px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .payment-card tr.first-row td {
+            padding-top: 7px;
+        }
+        .payment-card tr.last-row td {
+            padding-bottom: 10px;
         }
         .totals-box {
             width: 46%;
@@ -346,28 +360,46 @@
         <tr>
             <td class="payment-box">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showPaymentDetails): ?>
-                    <div class="payment-card">
-                        <div class="payment-card-title"><?php echo e(__('Payment Information')); ?></div>
-                        <div class="info-line"><strong><?php echo e(__('Method')); ?>:</strong> <?php echo e($order->payment_method->label()); ?></div>
-                        <div class="info-line"><strong><?php echo e(__('Status')); ?>:</strong> <?php echo e($order->payment_status->label()); ?></div>
+                    <table class="payment-card">
+                        <tr>
+                            <td class="payment-card-title"><?php echo e(__('Payment Information')); ?></td>
+                        </tr>
+                        <tr class="first-row">
+                            <td><strong><?php echo e(__('Method')); ?>:</strong> <?php echo e($order->payment_method->label()); ?></td>
+                        </tr>
+                        <tr>
+                            <td><strong><?php echo e(__('Status')); ?>:</strong> <?php echo e($order->payment_status->label()); ?></td>
+                        </tr>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($order->isBkash()): ?>
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(filled($order->bkash_trxid)): ?>
-                                <div class="info-line"><strong><?php echo e(__('bKash TrxID')); ?>:</strong> <?php echo e($order->bkash_trxid); ?></div>
+                                <tr>
+                                    <td><strong><?php echo e(__('bKash TrxID')); ?>:</strong> <?php echo e($order->bkash_trxid); ?></td>
+                                </tr>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(filled($order->bkash_sender)): ?>
-                                <div class="info-line"><strong><?php echo e(__('Sender')); ?>:</strong> <?php echo e($order->bkash_sender); ?></div>
+                                <tr>
+                                    <td><strong><?php echo e(__('Sender')); ?>:</strong> <?php echo e($order->bkash_sender); ?></td>
+                                </tr>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($order->bkash_amount !== null): ?>
-                                <div class="info-line"><strong><?php echo e(__('Amount Sent')); ?>:</strong> ৳<?php echo e(number_format($order->bkash_amount / 100, 2)); ?></div>
+                                <tr class="last-row">
+                                    <td><strong><?php echo e(__('Amount Sent')); ?>:</strong> ৳<?php echo e(number_format($order->bkash_amount / 100, 2)); ?></td>
+                                </tr>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <?php elseif($order->isCod()): ?>
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($order->payment_status === \App\Enums\PaymentStatus::Paid): ?>
-                                <div class="info-line"><strong><?php echo e(__('Amount Collected')); ?>:</strong> ৳<?php echo e(number_format($order->total / 100, 2)); ?></div>
-                            <?php else: ?>
-                                <div class="info-line"><strong><?php echo e(__('Amount Due on Delivery')); ?>:</strong> ৳<?php echo e(number_format($order->total / 100, 2)); ?></div>
-                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            <tr class="last-row">
+                                <td>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($order->payment_status === \App\Enums\PaymentStatus::Paid): ?>
+                                        <strong><?php echo e(__('Amount Collected')); ?>:</strong> ৳<?php echo e(number_format($order->total / 100, 2)); ?>
+
+                                    <?php else: ?>
+                                        <strong><?php echo e(__('Amount Due on Delivery')); ?>:</strong> ৳<?php echo e(number_format($order->total / 100, 2)); ?>
+
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </td>
+                            </tr>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    </div>
+                    </table>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </td>
             <td class="totals-box">
