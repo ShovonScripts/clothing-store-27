@@ -132,6 +132,8 @@ class ProductForm
                                     ->directory('products')
                                     ->disk('public')
                                     ->visibility('public')
+                                    ->panelLayout('grid')
+                                    ->itemPanelAspectRatio('1:1')
                                     ->imagePreviewHeight('150')
                                     ->maxSize(5120)
                                     ->maxFiles(10)
