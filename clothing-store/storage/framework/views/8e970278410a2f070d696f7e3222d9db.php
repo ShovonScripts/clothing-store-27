@@ -1,10 +1,32 @@
-<div class="relative">
-    <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
+<div
+    class="relative"
+    x-data="{
+        zoomed: false,
+        originX: 50,
+        originY: 50,
+        onMouseMove(e) {
+            if (window.innerWidth < 768) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            this.originX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            this.originY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+            this.zoomed = true;
+        },
+        onMouseLeave() {
+            this.zoomed = false;
+        }
+    }"
+>
+    <div
+        class="aspect-square bg-gray-100 rounded-xl overflow-hidden relative"
+        @mousemove="onMouseMove($event)"
+        @mouseleave="onMouseLeave()"
+    >
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($currentImage): ?>
             <img <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'gallery-main-'.e($currentImageIndex).''; ?>wire:key="gallery-main-<?php echo e($currentImageIndex); ?>"
                  src="<?php echo e($currentImage['url']); ?>"
                  alt="<?php echo e($currentImage['alt']); ?>"
-                 class="w-full h-full object-cover animate-gallery-fade"
+                 :style="zoomed ? `transform: scale(1.85); transform-origin: ${originX}% ${originY}%;` : 'transform: scale(1);'"
+                 class="w-full h-full object-cover animate-gallery-fade transition-transform duration-150 ease-out cursor-zoom-in"
                  loading="eager"
                  fetchpriority="high">
         <?php else: ?>
@@ -63,4 +85,5 @@
             </div>
         </div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-</div><?php /**PATH C:\xampp\htdocs\clothing-store\clothing-store\resources\views/livewire/storefront/product-gallery.blade.php ENDPATH**/ ?>
+</div>
+<?php /**PATH C:\xampp\htdocs\clothing-store\clothing-store\resources\views/livewire/storefront/product-gallery.blade.php ENDPATH**/ ?>

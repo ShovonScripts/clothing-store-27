@@ -1,10 +1,32 @@
-<div class="relative">
-    <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
+<div
+    class="relative"
+    x-data="{
+        zoomed: false,
+        originX: 50,
+        originY: 50,
+        onMouseMove(e) {
+            if (window.innerWidth < 768) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            this.originX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            this.originY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+            this.zoomed = true;
+        },
+        onMouseLeave() {
+            this.zoomed = false;
+        }
+    }"
+>
+    <div
+        class="aspect-square bg-gray-100 rounded-xl overflow-hidden relative"
+        @mousemove="onMouseMove($event)"
+        @mouseleave="onMouseLeave()"
+    >
         @if($currentImage)
             <img wire:key="gallery-main-{{ $currentImageIndex }}"
                  src="{{ $currentImage['url'] }}"
                  alt="{{ $currentImage['alt'] }}"
-                 class="w-full h-full object-cover animate-gallery-fade"
+                 :style="zoomed ? `transform: scale(1.85); transform-origin: ${originX}% ${originY}%;` : 'transform: scale(1);'"
+                 class="w-full h-full object-cover animate-gallery-fade transition-transform duration-150 ease-out cursor-zoom-in"
                  loading="eager"
                  fetchpriority="high">
         @else
