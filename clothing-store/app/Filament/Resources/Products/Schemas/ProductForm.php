@@ -10,6 +10,7 @@ use App\Models\ProductVariant;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -22,6 +23,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class ProductForm
@@ -139,6 +141,51 @@ class ProductForm
                                     ->maxFiles(10)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->columnSpanFull(),
+
+                                Section::make(__('Image Color & Size (Optional)'))
+                                    ->description(__('Optionally link uploaded images to a specific color or size so the product gallery switches automatically when a customer selects that option.'))
+                                    ->visible(fn (?Product $record): bool => (bool) $record?->exists && $record->getMedia('gallery')->isNotEmpty())
+                                    ->schema([
+                                        Repeater::make('gallery_tags')
+                                            ->label('')
+                                            ->addable(false)
+                                            ->deletable(false)
+                                            ->reorderable(false)
+                                            ->schema([
+                                                Grid::make(3)
+                                                    ->schema([
+                                                        Hidden::make('media_id'),
+                                                        Hidden::make('preview_url'),
+                                                        Placeholder::make('thumbnail')
+                                                            ->label(__('Image'))
+                                                            ->content(fn (Get $get): HtmlString => new HtmlString(
+                                                                filled($get('preview_url'))
+                                                                    ? '<img src="'.e((string) $get('preview_url')).'" alt="" class="h-16 w-16 rounded-lg object-cover border border-gray-200 dark:border-gray-700" />'
+                                                                    : ''
+                                                            )),
+                                                        Select::make('color_id')
+                                                            ->label(__('Color (Optional)'))
+                                                            ->placeholder(__('Any Color'))
+                                                            ->options(fn () => Color::query()
+                                                                ->where('is_active', true)
+                                                                ->orderBy('sort_order')
+                                                                ->get()
+                                                                ->mapWithKeys(fn (Color $color): array => [$color->id => $color->getDisplayNameAttribute()])
+                                                                ->all())
+                                                            ->searchable()
+                                                            ->preload(),
+                                                        Select::make('size')
+                                                            ->label(__('Size (Optional)'))
+                                                            ->placeholder(__('Any Size'))
+                                                            ->options([
+                                                                'S' => 'S', 'M' => 'M', 'L' => 'L', 'XL' => 'XL', 'XXL' => 'XXL', '3XL' => '3XL',
+                                                                '28' => '28', '30' => '30', '32' => '32', '34' => '34', '36' => '36', '38' => '38', '40' => '40',
+                                                                'Free' => 'Free',
+                                                            ])
+                                                            ->native(false),
+                                                    ]),
+                                            ]),
+                                    ]),
                             ]),
 
                         Tab::make(__('Variants'))

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Storefront;
 
 use App\Models\Product;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -45,8 +46,39 @@ class ProductGallery extends Component
                 'url' => $normalize($media->getUrl('large')),
                 'thumb' => $normalize($media->getUrl('thumb')),
                 'alt' => $media->getCustomProperty('alt') ?? $this->product->getDisplayNameAttribute(),
+                'color_id' => $media->getCustomProperty('color_id'),
+                'size' => $media->getCustomProperty('size'),
             ];
         })->toArray();
+    }
+
+    #[On('variant-selected')]
+    public function selectImageForVariant(?int $colorId = null, ?string $size = null): void
+    {
+        $matchIndex = null;
+
+        if ($colorId && filled($size)) {
+            $matchIndex = collect($this->images)->search(
+                fn (array $img): bool => (int) ($img['color_id'] ?? 0) === $colorId
+                    && (string) ($img['size'] ?? '') === $size
+            );
+        }
+
+        if (($matchIndex === false || $matchIndex === null) && $colorId) {
+            $matchIndex = collect($this->images)->search(
+                fn (array $img): bool => (int) ($img['color_id'] ?? 0) === $colorId
+            );
+        }
+
+        if (($matchIndex === false || $matchIndex === null) && filled($size)) {
+            $matchIndex = collect($this->images)->search(
+                fn (array $img): bool => (string) ($img['size'] ?? '') === $size
+            );
+        }
+
+        if (is_int($matchIndex)) {
+            $this->currentImageIndex = $matchIndex;
+        }
     }
 
     public function setCurrentImage(int $index): void

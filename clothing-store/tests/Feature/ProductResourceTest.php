@@ -289,4 +289,66 @@ class ProductResourceTest extends TestCase
         $this->assertNotFalse(filter_var($resolvedTableUrl, FILTER_VALIDATE_URL));
         $this->assertStringContainsString('/storage/', $resolvedTableUrl);
     }
+
+    public function test_edit_product_can_optionally_tag_images_with_color_and_size_and_gallery_switches(): void
+    {
+        Storage::fake('public');
+
+        $category = Category::where('slug', 't-shirts')->firstOrFail();
+        $black = Color::where('name', 'Black')->firstOrFail();
+        $white = Color::where('name', 'White')->firstOrFail();
+        $sizeChart = SizeChart::where('name', 'T-Shirt / Polo (inches)')->firstOrFail();
+
+        $product = Product::create([
+            'category_id' => $category->id,
+            'size_chart_id' => $sizeChart->id,
+            'name' => 'Tagged Gallery Product',
+            'slug' => 'tagged-gallery-'.uniqid(),
+            'sku' => 'TAG-'.uniqid(),
+            'price' => 150000,
+            'is_active' => true,
+        ]);
+
+        ProductVariant::create([
+            'product_id' => $product->id,
+            'size' => 'M',
+            'color_id' => $black->id,
+            'stock' => 5,
+            'sku' => 'TAG-BLK-M-'.uniqid(),
+            'is_active' => true,
+        ]);
+
+        $firstMedia = $product->addMedia(UploadedFile::fake()->image('black.jpg', 400, 400))
+            ->toMediaCollection('gallery');
+        $secondMedia = $product->addMedia(UploadedFile::fake()->image('white.jpg', 400, 400))
+            ->toMediaCollection('gallery');
+
+        $this->actingAs($this->owner, 'web');
+
+        $component = Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()]);
+        $tags = array_values($component->get('data.gallery_tags'));
+        $this->assertCount(2, $tags);
+
+        // Tag only the second image with White / L, leave first image untagged (optional)
+        $tags[1]['color_id'] = $white->id;
+        $tags[1]['size'] = 'L';
+
+        $component
+            ->set('data.gallery_tags', $tags)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $firstFresh = $firstMedia->fresh();
+        $secondFresh = $secondMedia->fresh();
+
+        $this->assertNull($firstFresh->getCustomProperty('color_id'));
+        $this->assertNull($firstFresh->getCustomProperty('size'));
+        $this->assertSame($white->id, $secondFresh->getCustomProperty('color_id'));
+        $this->assertSame('L', $secondFresh->getCustomProperty('size'));
+
+        Livewire::test(\App\Livewire\Storefront\ProductGallery::class, ['product' => $product->fresh()])
+            ->assertSet('currentImageIndex', 0)
+            ->dispatch('variant-selected', colorId: $white->id, size: 'L')
+            ->assertSet('currentImageIndex', 1);
+    }
 }

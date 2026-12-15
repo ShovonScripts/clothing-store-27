@@ -84,6 +84,8 @@ class VariantPicker extends Component
         });
 
         $this->selectedVariantId = $variant?->id ?? 0;
+
+        $this->dispatch('variant-selected', colorId: $this->selectedColorId, size: $this->selectedSize);
     }
 
     public function incrementQuantity(): void

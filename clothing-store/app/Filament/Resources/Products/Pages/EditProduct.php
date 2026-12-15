@@ -60,10 +60,21 @@ class EditProduct extends EditRecord
             ])
             ->all();
 
-        $data['gallery'] = $product->getMedia('gallery')
+        $galleryMedia = $product->getMedia('gallery')
+            ->filter(fn (Media $media): bool => $media->getPathRelativeToRoot() !== '' && Storage::disk('public')->exists($media->getPathRelativeToRoot()))
+            ->values();
+
+        $data['gallery'] = $galleryMedia
             ->map(fn (Media $media): string => $media->getPathRelativeToRoot())
-            ->filter(fn (string $path): bool => $path !== '' && Storage::disk('public')->exists($path))
-            ->values()
+            ->all();
+
+        $data['gallery_tags'] = $galleryMedia
+            ->map(fn (Media $media): array => [
+                'media_id' => $media->id,
+                'preview_url' => $media->getUrl('thumb') ?: $media->getUrl(),
+                'color_id' => $media->getCustomProperty('color_id'),
+                'size' => $media->getCustomProperty('size'),
+            ])
             ->all();
 
         return $data;
@@ -74,7 +85,8 @@ class EditProduct extends EditRecord
         /** @var Product $record */
         $variantsData = $data['variants'] ?? [];
         $galleryPaths = $data['gallery'] ?? [];
-        unset($data['variants'], $data['gallery']);
+        $galleryTags = $data['gallery_tags'] ?? [];
+        unset($data['variants'], $data['gallery'], $data['gallery_tags']);
 
         $combinations = [];
         foreach ($variantsData as $variantData) {
@@ -101,7 +113,7 @@ class EditProduct extends EditRecord
             ? (int) round((float) $data['cost_price'] * 100)
             : null;
 
-        return DB::transaction(function () use ($record, $data, $variantsData, $galleryPaths): Product {
+        return DB::transaction(function () use ($record, $data, $variantsData, $galleryPaths, $galleryTags): Product {
             $record->update($data);
 
             $keptVariantIds = [];
@@ -208,8 +220,45 @@ class EditProduct extends EditRecord
                 Media::setNewOrder($orderedMediaIds);
             }
 
+            $tagsByMediaId = collect($galleryTags)
+                ->filter(fn (mixed $item): bool => is_array($item) && filled($item['media_id'] ?? null))
+                ->keyBy(fn (array $item): int => (int) $item['media_id']);
+
+            if ($tagsByMediaId->isNotEmpty()) {
+                $record->unsetRelation('media');
+                $record->getMedia('gallery')->each(function (Media $media) use ($tagsByMediaId): void {
+                    $tag = $tagsByMediaId->get($media->id);
+                    if (! $tag) {
+                        return;
+                    }
+
+                    $colorId = filled($tag['color_id'] ?? null) ? (int) $tag['color_id'] : null;
+                    $size = filled($tag['size'] ?? null) ? (string) $tag['size'] : null;
+
+                    $media->setCustomProperty('color_id', $colorId);
+                    $media->setCustomProperty('size', $size);
+                    $media->save();
+                });
+            }
+
             return $record->refresh();
         });
+    }
+
+    protected function afterSave(): void
+    {
+        /** @var Product $product */
+        $product = $this->record->refresh();
+        $this->data['gallery_tags'] = $product->getMedia('gallery')
+            ->filter(fn (Media $media): bool => $media->getPathRelativeToRoot() !== '' && Storage::disk('public')->exists($media->getPathRelativeToRoot()))
+            ->values()
+            ->map(fn (Media $media): array => [
+                'media_id' => $media->id,
+                'preview_url' => $media->getUrl('thumb') ?: $media->getUrl(),
+                'color_id' => $media->getCustomProperty('color_id'),
+                'size' => $media->getCustomProperty('size'),
+            ])
+            ->all();
     }
 
     private function generateVariantSku(Product $product, array $variantData): string
