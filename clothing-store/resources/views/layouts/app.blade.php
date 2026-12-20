@@ -123,6 +123,56 @@
 
     @stack('styles')
 
+    @if(!in_array($routeName, ['cart.page', 'checkout', 'order.success', 'track.order'], true))
+        @php
+            $schemaStoreName = settings('store_name', config('store.name', 'R M Fashion House'));
+            $schemaBaseUrl = rtrim((string) (settings('store_website') ?: settings('canonical_base_url') ?: config('app.url')), '/');
+            $schemaSameAs = array_values(array_filter([
+                settings('facebook_url'),
+                settings('instagram_url'),
+                settings('youtube_url'),
+                settings('tiktok_url'),
+                settings('twitter_url'),
+            ]));
+            $storeSchema = array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => 'ClothingStore',
+                'name' => $schemaStoreName,
+                'url' => $schemaBaseUrl,
+                'description' => settings('seo_description') ?: settings('store_description'),
+                'telephone' => settings('store_phone'),
+                'email' => settings('store_email'),
+                'priceRange' => '৳550 - ৳3690',
+                'currenciesAccepted' => 'BDT',
+                'paymentAccepted' => 'Cash on Delivery, bKash',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'Opposite Pother Bazar Clinic, Dighalia Road, Pother Bazar',
+                    'addressLocality' => 'Dighalia',
+                    'addressRegion' => 'Khulna',
+                    'postalCode' => '9220',
+                    'addressCountry' => 'BD',
+                ],
+                'sameAs' => $schemaSameAs ?: null,
+            ]);
+            $websiteSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => $schemaStoreName,
+                'url' => $schemaBaseUrl,
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => $schemaBaseUrl.'/search?q={search_term_string}',
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ];
+        @endphp
+        <script type="application/ld+json">{!! json_encode($storeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @if($routeName === 'home')
+            <script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endif
+    @endif
+
     @stack('json_ld')
 
     @if($metaPixel->isEnabled())
