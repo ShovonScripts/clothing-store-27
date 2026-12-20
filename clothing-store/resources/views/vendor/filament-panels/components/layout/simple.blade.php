@@ -57,13 +57,27 @@
                 @if($isLoginPage)
                     <section class="fi-login-card" aria-labelledby="fi-login-title">
                         <header class="fi-login-brand">
-                            <div class="fi-login-brand-mark" aria-hidden="true">
-                                <svg class="fi-login-brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-                                    <path d="M5 8.5h14l1.2 12H3.8L5 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-                                    <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-                                </svg>
-                            </div>
-                            <p class="fi-login-eyebrow">{{ __('Store administration') }}</p>
+                            @php
+                                $loginLogo = settings('store_logo');
+                                $loginLogoUrl = null;
+                                if (filled($loginLogo)) {
+                                    $relative = \Illuminate\Support\Str::startsWith($loginLogo, '/')
+                                        ? ltrim($loginLogo, '/')
+                                        : 'storage/'.ltrim($loginLogo, '/');
+                                    $loginLogoUrl = file_exists(public_path($relative)) ? '/'.$relative : null;
+                                }
+                            @endphp
+                            @if($loginLogoUrl)
+                                <img src="{{ $loginLogoUrl }}" alt="{{ $heading ?? 'Admin' }}" class="fi-login-brand-logo">
+                            @else
+                                <div class="fi-login-brand-mark" aria-hidden="true">
+                                    <svg class="fi-login-brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+                                        <path d="M5 8.5h14l1.2 12H3.8L5 8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                                        <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                                    </svg>
+                                </div>
+                            @endif
+                            <p class="fi-login-eyebrow">{{ __('Store Administration') }}</p>
                             <h1 id="fi-login-title" class="fi-login-title">{{ $heading ?? __('Admin Portal') }}</h1>
                             @if($subheading)
                                 <p class="fi-login-subtitle">{{ $subheading }}</p>
@@ -84,7 +98,10 @@
                                 </p>
                             </div>
                         @endif
-                        <footer class="fi-login-footer">{{ __('Authorized team members only') }}</footer>
+                        <footer class="fi-login-footer">
+                            <span>{{ __('Authorized team members only') }}</span>
+                            <a href="{{ url('/') }}" class="fi-login-back-link">← {{ __('Back to Storefront') }}</a>
+                        </footer>
                     </section>
                 @else
                     {{ $slot }}
