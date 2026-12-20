@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
@@ -59,10 +60,18 @@ class ProductForm
                                                 : '').$record->getDisplayNameAttribute()),
                                         TextInput::make('name')
                                             ->label(__('Name (English)'))
+                                            ->placeholder(__('e.g., Woodland Denim Jeans'))
                                             ->required()
-                                            ->maxLength(255),
+                                            ->maxLength(255)
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, Set $set, Get $get, ?Product $record): void {
+                                                if (! $record && blank($get('slug')) && filled($state)) {
+                                                    $set('slug', Str::slug($state));
+                                                }
+                                            }),
                                         TextInput::make('name_bn')
                                             ->label(__('Name (Bengali)'))
+                                            ->placeholder(__('যেমন: উডল্যান্ড ডেনিম জিন্স'))
                                             ->maxLength(255),
                                         TextInput::make('slug')
                                             ->label(__('Slug'))
@@ -78,22 +87,54 @@ class ProductForm
                                             ->maxLength(100)
                                             ->unique(Product::class, 'sku', ignoreRecord: true),
                                         TextInput::make('price')
-                                            ->label(__('Price (৳)'))
+                                            ->label(__('Offer / Selling Price (৳)'))
                                             ->required()
                                             ->numeric()
                                             ->minValue(0)
-                                            ->prefix('৳'),
+                                            ->prefix('৳')
+                                            ->live(onBlur: true),
                                         TextInput::make('compare_at_price')
-                                            ->label(__('Compare At Price (৳)'))
+                                            ->label(__('Regular Price (৳)'))
                                             ->numeric()
                                             ->gt('price')
                                             ->minValue(0)
-                                            ->prefix('৳'),
+                                            ->prefix('৳')
+                                            ->live(onBlur: true)
+                                            ->helperText(function (Get $get): ?string {
+                                                $price = (float) ($get('price') ?? 0);
+                                                $reg = (float) ($get('compare_at_price') ?? 0);
+                                                if ($price > 0 && $reg > $price) {
+                                                    $pct = (int) round((($reg - $price) / $reg) * 100);
+
+                                                    return __('Customer sees -:pct% OFF (saves ৳:amt)', [
+                                                        'pct' => $pct,
+                                                        'amt' => number_format($reg - $price),
+                                                    ]);
+                                                }
+
+                                                return __('Optional higher price shown crossed out.');
+                                            }),
                                         TextInput::make('cost_price')
                                             ->label(__('Cost Price (৳)'))
                                             ->numeric()
                                             ->minValue(0)
                                             ->prefix('৳')
+                                            ->live(onBlur: true)
+                                            ->helperText(function (Get $get): ?string {
+                                                $price = (float) ($get('price') ?? 0);
+                                                $cost = (float) ($get('cost_price') ?? 0);
+                                                if ($price > 0 && $cost > 0) {
+                                                    $profit = $price - $cost;
+                                                    $margin = (int) round(($profit / $price) * 100);
+
+                                                    return __('Profit: ৳:amt (:pct% margin)', [
+                                                        'amt' => number_format($profit),
+                                                        'pct' => $margin,
+                                                    ]);
+                                                }
+
+                                                return null;
+                                            })
                                             ->visible(fn () => auth()->user()?->can('view_cost_price')),
                                     ])->columns(2),
 
@@ -235,6 +276,14 @@ class ProductForm
                                                             ->integer()
                                                             ->minValue(0)
                                                             ->default(0),
+                                                        TextInput::make('low_stock_threshold')
+                                                            ->label(__('Low-Stock Alert At'))
+                                                            ->numeric()
+                                                            ->integer()
+                                                            ->minValue(0)
+                                                            ->nullable()
+                                                            ->placeholder('5')
+                                                            ->helperText(__('Optional override for Inventory alerts')),
                                                         TextInput::make('sku')
                                                             ->label(__('SKU'))
                                                             ->maxLength(100)

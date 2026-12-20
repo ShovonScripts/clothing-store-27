@@ -206,6 +206,28 @@ class InventoryTable
                     ->label(__('Variant Active')),
             ])
             ->recordActions([
+                Action::make('quick_sell')
+                    ->label('-1')
+                    ->tooltip(__('Quick deduct -1 unit (walk-in sale)'))
+                    ->color('danger')
+                    ->visible(fn (ProductVariant $record): bool => (bool) auth()->user()?->can('edit_products') && $record->stock > 0)
+                    ->action(function (ProductVariant $record, $livewire): void {
+                        app(InventoryAdjustmentService::class)->adjust(
+                            $record,
+                            'subtract',
+                            1,
+                            auth()->user(),
+                            'Quick deduct (-1)',
+                        );
+
+                        $livewire->dispatch('inventory-updated');
+
+                        Notification::make()
+                            ->title(__('Deducted 1 unit from :sku', ['sku' => $record->sku ?: "#{$record->id}"]))
+                            ->info()
+                            ->send();
+                    }),
+
                 Action::make('quick_restock')
                     ->label('+5')
                     ->tooltip(__('Quick restock +5 units'))
@@ -228,6 +250,14 @@ class InventoryTable
                             ->success()
                             ->send();
                     }),
+
+                Action::make('view_product')
+                    ->label('')
+                    ->tooltip(__('View product on storefront'))
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->color('gray')
+                    ->url(fn (ProductVariant $record): ?string => $record->product ? route('product.show', $record->product->slug).($record->color_id ? '?color='.$record->color_id : '') : null, shouldOpenInNewTab: true)
+                    ->visible(fn (ProductVariant $record): bool => (bool) $record->product?->is_active),
 
                 Action::make('adjust_stock')
                     ->label(__('Adjust'))
@@ -364,6 +394,28 @@ class InventoryTable
                                 ->title(__('Updated stock on :count variants', ['count' => $count]))
                                 ->success()
                                 ->send();
+                        }),
+
+                    BulkAction::make('bulk_activate')
+                        ->label(__('Activate Selected Variants'))
+                        ->icon(Heroicon::OutlinedCheckCircle)
+                        ->color('success')
+                        ->visible(fn (): bool => (bool) auth()->user()?->can('edit_products'))
+                        ->action(function (Collection $records, $livewire): void {
+                            $records->each->update(['is_active' => true]);
+                            $livewire->dispatch('inventory-updated');
+                            Notification::make()->title(__(':count variants activated', ['count' => $records->count()]))->success()->send();
+                        }),
+
+                    BulkAction::make('bulk_deactivate')
+                        ->label(__('Deactivate Selected Variants'))
+                        ->icon(Heroicon::OutlinedXCircle)
+                        ->color('danger')
+                        ->visible(fn (): bool => (bool) auth()->user()?->can('edit_products'))
+                        ->action(function (Collection $records, $livewire): void {
+                            $records->each->update(['is_active' => false]);
+                            $livewire->dispatch('inventory-updated');
+                            Notification::make()->title(__(':count variants deactivated', ['count' => $records->count()]))->warning()->send();
                         }),
 
                     BulkAction::make('bulk_export_csv')
