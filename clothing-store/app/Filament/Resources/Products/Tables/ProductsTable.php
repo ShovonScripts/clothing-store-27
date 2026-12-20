@@ -36,8 +36,9 @@ class ProductsTable
 
                         return str_starts_with($url, '/') ? asset(ltrim($url, '/')) : $url;
                     })
-                    ->imageWidth(44)
-                    ->imageHeight(54)
+                    ->imageWidth(40)
+                    ->imageHeight(48)
+                    ->defaultImageUrl(asset('images/placeholder.svg'))
                     ->extraImgAttributes(['class' => 'object-cover']),
 
                 TextColumn::make('name')
@@ -45,18 +46,18 @@ class ProductsTable
                     ->searchable(['name', 'name_bn', 'sku'])
                     ->sortable()
                     ->weight('semibold')
-                    ->description(fn (Product $record): string => collect([
-                        $record->sku ? 'SKU: '.$record->sku : null,
-                        $record->name_bn,
-                    ])->filter()->implode(' · '))
-                    ->limit(42),
+                    ->description(fn (Product $record): string => $record->sku ? 'SKU: '.$record->sku : ($record->name_bn ?? ''))
+                    ->limit(28)
+                    ->tooltip(fn (Product $record): string => $record->name.($record->name_bn ? ' — '.$record->name_bn : '')),
 
                 TextColumn::make('category.name')
                     ->label(__('Category'))
                     ->searchable()
                     ->sortable()
                     ->badge()
-                    ->color('info'),
+                    ->color('info')
+                    ->limit(18)
+                    ->tooltip(fn (Product $record): ?string => $record->category?->name),
 
                 TextColumn::make('price')
                     ->label(__('Price'))
@@ -98,7 +99,8 @@ class ProductsTable
                     ->falseIcon('heroicon-o-minus')
                     ->trueColor('warning')
                     ->falseColor('gray')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 IconColumn::make('is_new')
                     ->label(__('New'))
@@ -107,7 +109,8 @@ class ProductsTable
                     ->falseIcon('heroicon-o-minus')
                     ->trueColor('primary')
                     ->falseColor('gray')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -147,7 +150,8 @@ class ProductsTable
             ])
             ->recordActions([
                 Action::make('inventory')
-                    ->label(__('Stock'))
+                    ->label('')
+                    ->tooltip(__('Manage stock in Inventory'))
                     ->icon(Heroicon::OutlinedArchiveBox)
                     ->color('gray')
                     ->url(fn (Product $record): string => InventoryResource::getUrl('index', [
@@ -155,13 +159,16 @@ class ProductsTable
                     ])),
 
                 Action::make('view_store')
-                    ->label(__('View'))
+                    ->label('')
+                    ->tooltip(__('View on storefront'))
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                     ->color('info')
                     ->url(fn (Product $record): string => route('product.show', $record->slug), shouldOpenInNewTab: true)
                     ->visible(fn (Product $record): bool => (bool) $record->is_active),
 
-                EditAction::make(),
+                EditAction::make()
+                    ->label('')
+                    ->tooltip(__('Edit product')),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

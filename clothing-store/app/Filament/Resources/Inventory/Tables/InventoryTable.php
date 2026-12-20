@@ -59,8 +59,9 @@ class InventoryTable
 
                         return str_starts_with($url, '/') ? asset(ltrim($url, '/')) : $url;
                     })
-                    ->imageWidth(44)
-                    ->imageHeight(52)
+                    ->imageWidth(40)
+                    ->imageHeight(48)
+                    ->defaultImageUrl(asset('images/placeholder.svg'))
                     ->extraImgAttributes(['class' => 'object-cover']),
 
                 TextColumn::make('product.name')
