@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Banners\Pages;
 
 use App\Filament\Resources\Banners\BannerResource;
+use App\Filament\Resources\Banners\Widgets\BannerStatsWidget;
 use App\Models\Banner;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -14,6 +15,13 @@ use Illuminate\Database\Eloquent\Builder;
 class ListBanners extends ListRecords
 {
     protected static string $resource = BannerResource::class;
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            BannerStatsWidget::class,
+        ];
+    }
 
     protected function getHeaderActions(): array
     {
