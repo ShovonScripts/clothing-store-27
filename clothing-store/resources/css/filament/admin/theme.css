@@ -546,6 +546,16 @@
         --nav-soft: rgb(245 158 11 / 0.16);
     }
 
+    .fi-sidebar-group[data-group-label='Banners'] {
+        --nav-accent: #e11d48;
+        --nav-soft: #fff1f2;
+    }
+
+    .dark .fi-sidebar-group[data-group-label='Banners'] {
+        --nav-accent: #fb7185;
+        --nav-soft: rgb(244 63 94 / 0.16);
+    }
+
     .fi-sidebar-group[data-group-label='Content'] {
         --nav-accent: #7c3aed;
         --nav-soft: #f5f3ff;

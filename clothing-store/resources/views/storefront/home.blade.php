@@ -185,6 +185,30 @@
             </section>
         @endif
 
+        @if (!empty($midBanner))
+            @php($midImg = $midBanner->getImageUrl())
+            <section class="home-section mt-16 md:mt-20" aria-label="{{ $midBanner->title }}">
+                <div class="relative overflow-hidden rounded-2xl bg-[#1a1a2e] text-white">
+                    @if ($midImg)
+                        <img src="{{ $midImg }}" alt="{{ $midBanner->title }}" class="h-56 sm:h-72 w-full object-cover opacity-80" loading="lazy">
+                    @endif
+                    <div class="{{ $midImg ? 'absolute inset-0 bg-black/45 flex items-center' : 'p-8 sm:p-12' }}">
+                        <div class="{{ $midImg ? 'px-6 sm:px-12' : '' }} max-w-2xl">
+                            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">{{ $midBanner->title }}</h2>
+                            @if ($midBanner->subtitle)
+                                <p class="mt-2 text-sm sm:text-base text-gray-100">{{ $midBanner->subtitle }}</p>
+                            @endif
+                            @if ($midBanner->button_link)
+                                <a href="{{ $midBanner->button_link }}" class="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-[#e8a838] px-5 text-sm font-bold text-[#1a1a2e] hover:bg-[#d4952e] transition">
+                                    {{ $midBanner->button_text ?: __('Shop Now') }}
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
+
         @if($newProducts->isNotEmpty())
             <section aria-label="{{ __('New Arrivals') }}" class="home-section mt-16 md:mt-20">
                 <div class="home-section__heading">

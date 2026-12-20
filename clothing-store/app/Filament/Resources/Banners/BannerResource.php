@@ -22,7 +22,7 @@ class BannerResource extends Resource
 
     protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static \UnitEnum|string|null $navigationGroup = NavigationGroup::Marketing;
+    protected static \UnitEnum|string|null $navigationGroup = NavigationGroup::Banners;
 
     protected static ?int $navigationSort = 1;
 
@@ -30,12 +30,24 @@ class BannerResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return __('Banners');
+        return __('All Banners');
     }
 
     public static function getPluralModelLabel(): string
     {
         return __('Banners');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Banner::query()->active()->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'success';
     }
 
     public static function form(Schema $schema): Schema

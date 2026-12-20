@@ -10,6 +10,7 @@ enum NavigationGroup: string
     case Catalog = 'Catalog';
     case Customers = 'Customers';
     case Marketing = 'Marketing';
+    case Banners = 'Banners';
     case Content = 'Content';
     case Delivery = 'Delivery';
     case SEO = 'SEO';

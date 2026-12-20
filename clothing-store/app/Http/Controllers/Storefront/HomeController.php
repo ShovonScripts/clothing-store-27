@@ -16,10 +16,12 @@ class HomeController extends Controller
     public function index(): View
     {
         $homeBanners = Banner::active()
-            ->whereIn('placement', ['home_primary', 'home_support_1', 'home_support_2', 'hero'])
+            ->whereIn('placement', ['home_primary', 'home_support_1', 'home_support_2', 'home_mid', 'hero'])
             ->orderBy('sort_order')
             ->get()
             ->groupBy('placement');
+
+        $midBanner = $homeBanners->get('home_mid')?->first();
 
         // Keep existing hero campaigns visible until an admin assigns a new main banner.
         $primaryBanner = $homeBanners->get('home_primary')?->first()
@@ -79,6 +81,6 @@ class HomeController extends Controller
 
         $freeDeliveryOver = app(SettingsService::class)->freeDeliveryOver();
 
-        return view('storefront.home', compact('primaryBanner', 'supportBanners', 'categories', 'featuredProducts', 'newProducts', 'freeDeliveryOver'));
+        return view('storefront.home', compact('primaryBanner', 'supportBanners', 'midBanner', 'categories', 'featuredProducts', 'newProducts', 'freeDeliveryOver'));
     }
 }

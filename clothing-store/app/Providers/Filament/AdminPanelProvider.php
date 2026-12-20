@@ -58,6 +58,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make(NavGroupEnum::Catalog->value),
                 NavigationGroup::make(NavGroupEnum::Customers->value),
                 NavigationGroup::make(NavGroupEnum::Marketing->value),
+                NavigationGroup::make(NavGroupEnum::Banners->value),
                 NavigationGroup::make(NavGroupEnum::Content->value),
                 NavigationGroup::make(NavGroupEnum::Delivery->value),
                 NavigationGroup::make(NavGroupEnum::SEO->value),

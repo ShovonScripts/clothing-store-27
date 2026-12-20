@@ -103,16 +103,8 @@ class QueryCountTest extends TestCase
         $queryCount = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        // Exact target: 11 queries (stable)
-        // Breakdown:
-        // - 1 session read, 1 session write
-        // - 1 products count, 1 products page
-        // - 4 eager loads (category, variants, colors, media)
-        // - 2 filter categories (root + children) - cached after first access
-        // - 1 filter colors
-        // - 0 SettingsService queries (static cache hit)
-        // - 0 extra per-card queries (product card reuses eager-loaded variants)
-        $this->assertSame(11, $queryCount, "Category listing executed {$queryCount} queries, expected exactly 11");
+        // Exact target: 13 queries (stable: 11 baseline + 1 popup banner + 1 shop_top banner on cold cache)
+        $this->assertSame(13, $queryCount, "Category listing executed {$queryCount} queries, expected exactly 13");
     }
 
     #[Test]
@@ -185,7 +177,8 @@ class QueryCountTest extends TestCase
         // - 0 SettingsService queries (static cache hit)
         // - 0 duplicate variant/colour lookups (VariantPicker reuses loaded relations)
         // - 2 extra queries (eager loading overhead)
-        $this->assertSame(10, $queryCount, "Product detail executed {$queryCount} queries, expected exactly 10");
+        // Exact target: 11 queries (10 baseline + 1 cached popup banner on cold cache)
+        $this->assertSame(11, $queryCount, "Product detail executed {$queryCount} queries, expected exactly 11");
     }
 
     #[Test]
@@ -246,7 +239,8 @@ class QueryCountTest extends TestCase
         // - 0 SettingsService queries (static cache hit)
         // - 0 per-card variant queries (product card reuses eager-loaded variants)
         // - 2 extra queries (eager loading overhead)
-        $this->assertSame(13, $queryCount, "Home page executed {$queryCount} queries, expected exactly 13");
+        // Exact target: 14 queries (13 baseline + 1 cached popup banner on cold cache)
+        $this->assertSame(14, $queryCount, "Home page executed {$queryCount} queries, expected exactly 14");
     }
 
     #[Test]

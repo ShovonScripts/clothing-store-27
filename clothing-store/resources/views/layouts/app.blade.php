@@ -194,6 +194,9 @@
 
     @include('components.storefront.footer')
     @include('components.storefront.whatsapp-float')
+    @if(!in_array($routeName, ['cart.page', 'checkout', 'order.success', 'track.order'], true))
+        @include('components.storefront.popup-banner')
+    @endif
 
     @stack('scripts')
 

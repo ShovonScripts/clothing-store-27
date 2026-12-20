@@ -19,6 +19,30 @@
 
             <div class="shop-results">
                 @php
+                    $shopTopBanner = \App\Models\Banner::activeForPlacement('shop_top');
+                    $shopTopImg = $shopTopBanner?->getImageUrl();
+                @endphp
+                @if ($shopTopBanner)
+                    <div class="mb-5 relative overflow-hidden rounded-2xl bg-[#1a1a2e] text-white">
+                        @if ($shopTopImg)
+                            <img src="{{ $shopTopImg }}" alt="{{ $shopTopBanner->title }}" class="h-36 sm:h-44 w-full object-cover opacity-80" loading="lazy">
+                        @endif
+                        <div class="{{ $shopTopImg ? 'absolute inset-0 bg-black/45 flex items-center justify-between gap-4 px-5 sm:px-8' : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6' }}">
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-bold">{{ $shopTopBanner->title }}</h2>
+                                @if ($shopTopBanner->subtitle)
+                                    <p class="mt-0.5 text-xs sm:text-sm text-gray-100">{{ $shopTopBanner->subtitle }}</p>
+                                @endif
+                            </div>
+                            @if ($shopTopBanner->button_link)
+                                <a href="{{ $shopTopBanner->button_link }}" class="shrink-0 inline-flex min-h-[40px] items-center rounded-lg bg-[#e8a838] px-4 text-xs sm:text-sm font-bold text-[#1a1a2e] hover:bg-[#d4952e] transition">
+                                    {{ $shopTopBanner->button_text ?: __('Explore') }}
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+                @php
                     $selectedColorIds = array_map('intval', $colors);
                     $cardsToRender = [];
                     foreach ($products as $product) {

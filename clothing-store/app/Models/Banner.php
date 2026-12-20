@@ -6,12 +6,28 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Banner extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
+
+    public const PLACEMENT_OPTIONS = [
+        'home_primary' => 'Homepage — Main Hero Banner',
+        'home_support_1' => 'Homepage — Supporting Banner 1',
+        'home_support_2' => 'Homepage — Supporting Banner 2',
+        'home_mid' => 'Homepage — Mid-Page Promo Banner',
+        'popup' => 'Pop-up Banner (Sitewide Modal)',
+        'shop_top' => 'Shop Page — Top Banner',
+        'other' => 'Other / Custom Campaign Banner',
+        'hero' => 'Legacy Hero (Main Fallback)',
+    ];
+
+    public const HOMEPAGE_PLACEMENTS = ['home_primary', 'home_support_1', 'home_support_2', 'hero'];
+
+    public const PROMO_PLACEMENTS = ['shop_top', 'home_mid'];
 
     protected $fillable = [
         'title',
@@ -32,6 +48,79 @@ class Banner extends Model implements HasMedia
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        $clear = static function (): void {
+            Cache::forget('storefront.active_popup_banner');
+            Cache::forget('storefront.active_shop_banner');
+            Cache::forget('storefront.active_home_mid_banner');
+        };
+
+        static::saved($clear);
+        static::deleted($clear);
+    }
+
+    public static function placementLabel(string $placement): string
+    {
+        return __(self::PLACEMENT_OPTIONS[$placement] ?? ucfirst(str_replace('_', ' ', $placement)));
+    }
+
+    public static function activeForPlacement(string $placement): ?self
+    {
+        $cacheKey = match ($placement) {
+            'popup' => 'storefront.active_popup_banner',
+            'shop_top' => 'storefront.active_shop_banner',
+            'home_mid' => 'storefront.active_home_mid_banner',
+            default => "storefront.active_banner_{$placement}",
+        };
+
+        return Cache::remember($cacheKey, 60, function () use ($placement): ?self {
+            return self::query()
+                ->active()
+                ->where('placement', $placement)
+                ->orderBy('sort_order')
+                ->latest('id')
+                ->first();
+        });
+    }
+
+    public function getImageUrl(): ?string
+    {
+        if (! filled($this->image_path)) {
+            return null;
+        }
+
+        if (str_starts_with($this->image_path, ['http://', 'https://', '/'])) {
+            $path = parse_url($this->image_path, PHP_URL_PATH);
+            $host = parse_url($this->image_path, PHP_URL_HOST);
+
+            if ($path && $host && in_array($host, ['localhost', '127.0.0.1'], true) && str_starts_with($path, '/storage/')) {
+                return $path;
+            }
+
+            return $this->image_path;
+        }
+
+        return '/storage/'.ltrim($this->image_path, '/');
+    }
+
+    public function getScheduleStatus(): string
+    {
+        if (! $this->is_active) {
+            return 'inactive';
+        }
+
+        if ($this->starts_at && $this->starts_at->isFuture()) {
+            return 'scheduled';
+        }
+
+        if ($this->ends_at && $this->ends_at->isPast()) {
+            return 'expired';
+        }
+
+        return 'live';
+    }
 
     public function registerMediaCollections(): void
     {
