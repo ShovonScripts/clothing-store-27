@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Products\Pages;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ImageOptimizer;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -79,6 +80,8 @@ class CreateProduct extends CreateRecord
                 ]);
             }
 
+            $optimizer = app(ImageOptimizer::class);
+
             foreach ($galleryPaths as $galleryPath) {
                 if (! Storage::disk('public')->exists($galleryPath)) {
                     throw ValidationException::withMessages([
@@ -86,8 +89,10 @@ class CreateProduct extends CreateRecord
                     ]);
                 }
 
+                $optimizedPath = $optimizer->optimizeToJpeg($galleryPath, 'public', 1600, 358400);
+
                 $product
-                    ->addMediaFromDisk($galleryPath, 'public')
+                    ->addMediaFromDisk($optimizedPath, 'public')
                     ->toMediaCollection('gallery');
             }
 

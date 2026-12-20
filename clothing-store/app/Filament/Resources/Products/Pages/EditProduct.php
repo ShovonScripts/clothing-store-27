@@ -8,6 +8,7 @@ use App\Filament\Resources\Products\ProductResource;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ImageOptimizer;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -195,6 +196,7 @@ class EditProduct extends EditRecord
             }
 
             $orderedMediaIds = [];
+            $optimizer = app(ImageOptimizer::class);
 
             foreach ($keptPaths as $galleryPath) {
                 if ($existingMediaByPath->has($galleryPath)) {
@@ -209,8 +211,10 @@ class EditProduct extends EditRecord
                     ]);
                 }
 
+                $optimizedPath = $optimizer->optimizeToJpeg($galleryPath, 'public', 1600, 358400);
+
                 $added = $record
-                    ->addMediaFromDisk($galleryPath, 'public')
+                    ->addMediaFromDisk($optimizedPath, 'public')
                     ->toMediaCollection('gallery');
 
                 $orderedMediaIds[] = $added->id;

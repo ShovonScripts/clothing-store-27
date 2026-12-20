@@ -167,7 +167,7 @@ class ProductForm
                             ->schema([
                                 FileUpload::make('gallery')
                                     ->label(__('Product Images'))
-                                    ->helperText(__('Upload up to 10 product photos. The first image is used as the main product image.'))
+                                    ->helperText(__('Upload up to 10 product photos (max 15 MB each). Large photos are automatically resized & converted to lightweight JPG (≤ 350 KB). The first image is used as the main product image.'))
                                     ->multiple()
                                     ->reorderable()
                                     ->appendFiles()
@@ -178,7 +178,7 @@ class ProductForm
                                     ->panelLayout('grid')
                                     ->itemPanelAspectRatio('1:1')
                                     ->imagePreviewHeight('150')
-                                    ->maxSize(5120)
+                                    ->maxSize(15360)
                                     ->maxFiles(10)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->columnSpanFull(),
