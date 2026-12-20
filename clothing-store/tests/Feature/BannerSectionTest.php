@@ -164,4 +164,20 @@ class BannerSectionTest extends TestCase
             ->call('save')
             ->assertHasNoFormErrors();
     }
+
+    #[Test]
+    public function banner_image_url_resolves_relative_and_absolute_paths_without_error(): void
+    {
+        $relative = new Banner(['image_path' => 'banners/hero.jpg']);
+        $this->assertSame('/storage/banners/hero.jpg', $relative->getImageUrl());
+
+        $localUrl = new Banner(['image_path' => 'http://127.0.0.1:8000/storage/banners/hero.jpg']);
+        $this->assertSame('/storage/banners/hero.jpg', $localUrl->getImageUrl());
+
+        $external = new Banner(['image_path' => 'https://cdn.example.com/banner.webp']);
+        $this->assertSame('https://cdn.example.com/banner.webp', $external->getImageUrl());
+
+        $empty = new Banner(['image_path' => null]);
+        $this->assertNull($empty->getImageUrl());
+    }
 }

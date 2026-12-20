@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -97,7 +98,7 @@ class Banner extends Model implements HasMedia
             return null;
         }
 
-        if (str_starts_with($this->image_path, ['http://', 'https://', '/'])) {
+        if (Str::startsWith($this->image_path, ['http://', 'https://', '/'])) {
             $path = parse_url($this->image_path, PHP_URL_PATH);
             $host = parse_url($this->image_path, PHP_URL_HOST);
 
