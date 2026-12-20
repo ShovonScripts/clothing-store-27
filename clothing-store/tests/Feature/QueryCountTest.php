@@ -312,8 +312,8 @@ class QueryCountTest extends TestCase
         // - 3 product variant queries (relations)
         // - 3 other (district/area/customer relations)
         // - 2 additional (pre-existing baseline)
-        // Total: 21 queries
-        $this->assertEquals(21, $queryCount, "Checkout component mount executed {$queryCount} queries, expected exactly 21");
+        // Total: 17 queries (optimized from 21 by reusing $items for cartCount and cartSubtotal)
+        $this->assertEquals(17, $queryCount, "Checkout component mount executed {$queryCount} queries, expected exactly 17");
     }
 
     #[Test]
