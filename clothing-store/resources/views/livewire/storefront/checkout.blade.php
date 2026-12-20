@@ -187,30 +187,30 @@
 
                     @if ($showBkashFields)
                         <div class="mt-5 rounded-xl border border-pink-200 bg-pink-50 p-4 sm:p-5" wire:transition>
-                            <h3 class="text-sm font-bold text-pink-900 mb-3">{{ __('bKash Payment Details') }}</h3>
+                            <h3 class="text-sm font-bold text-pink-950 mb-3">বিকাশ পেমেন্টের তথ্য</h3>
                             <x-storefront.bkash-instructions :total="$pricing['total'] ?? null" />
 
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
-                                    <label for="bkash_trxid" class="block text-xs font-semibold uppercase tracking-wide text-gray-700 mb-1.5">{{ __('TrxID') }} <span class="text-red-500">*</span></label>
-                                    <input type="text" wire:model.defer="form.bkash_trxid" id="bkash_trxid" placeholder="C12AB34D" class="block w-full rounded-xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm font-mono uppercase focus:border-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-200" required>
+                                    <label for="bkash_trxid" class="block text-xs font-semibold text-gray-800 mb-1.5">TrxID (ট্রানজেকশন আইডি) <span class="text-red-500">*</span></label>
+                                    <input type="text" wire:model.defer="form.bkash_trxid" id="bkash_trxid" placeholder="যেমন: C12AB34D" class="block w-full rounded-xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm font-mono uppercase focus:border-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-200" required>
                                     @error('form.bkash_trxid') <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                                 </div>
 
                                 <div>
-                                    <label for="bkash_sender" class="block text-xs font-semibold uppercase tracking-wide text-gray-700 mb-1.5">{{ __('Sender Number') }} <span class="text-red-500">*</span></label>
+                                    <label for="bkash_sender" class="block text-xs font-semibold text-gray-800 mb-1.5">যে নম্বর থেকে পাঠিয়েছেন <span class="text-red-500">*</span></label>
                                     <input type="tel" wire:model.defer="form.bkash_sender" id="bkash_sender" placeholder="01XXXXXXXXX" class="block w-full rounded-xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm focus:border-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-200" required>
                                     @error('form.bkash_sender') <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                                 </div>
 
                                 <div>
                                     <div class="flex items-center justify-between mb-1.5">
-                                        <label for="bkash_amount" class="block text-xs font-semibold uppercase tracking-wide text-gray-700">{{ __('Amount (BDT)') }} <span class="text-red-500">*</span></label>
+                                        <label for="bkash_amount" class="block text-xs font-semibold text-gray-800">টাকার পরিমাণ (৳) <span class="text-red-500">*</span></label>
                                         @if ($pricing)
-                                            <button type="button" wire:click="fillBkashAmount" class="text-[11px] font-semibold text-pink-700 underline hover:text-pink-900 cursor-pointer">{{ __('Use exact') }}</button>
+                                            <button type="button" wire:click="fillBkashAmount" class="text-[11px] font-semibold text-pink-700 underline hover:text-pink-900 cursor-pointer">মোট বিল বসান</button>
                                         @endif
                                     </div>
-                                    <input type="number" step="0.01" min="0.01" wire:model.defer="form.bkash_amount" id="bkash_amount" placeholder="{{ $pricing ? number_format($pricing['total'] / 100, 2, '.', '') : '' }}" class="block w-full rounded-xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm tabular-nums focus:border-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-200" required>
+                                    <input type="number" step="0.01" min="0.01" wire:model.defer="form.bkash_amount" id="bkash_amount" placeholder="{{ $pricing ? number_format($pricing['total'] / 100, 2, '.', '') : 'মোট টাকা লিখুন' }}" class="block w-full rounded-xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm tabular-nums focus:border-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-200" required>
                                     @error('form.bkash_amount') <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                                 </div>
                             </div>
