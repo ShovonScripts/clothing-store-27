@@ -66,14 +66,20 @@ class BannerForm
                             ->options(Banner::PLACEMENT_OPTIONS)
                             ->required()
                             ->live()
-                            ->unique(
-                                table: Banner::class,
-                                column: 'placement',
-                                ignoreRecord: true,
-                                modifyRuleUsing: fn ($rule, Get $get) => in_array($get('placement'), ['home_primary', 'home_support_1', 'home_support_2'], true)
-                                    ? $rule->where('placement', $get('placement'))
-                                    : $rule->whereRaw('1 = 0'),
-                            )
+                            ->rule(fn (?Banner $record): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($record): void {
+                                if (! in_array($value, ['home_primary', 'home_support_1', 'home_support_2'], true)) {
+                                    return;
+                                }
+
+                                $exists = Banner::query()
+                                    ->where('placement', $value)
+                                    ->when($record, fn ($query) => $query->where('id', '!=', $record->id))
+                                    ->exists();
+
+                                if ($exists) {
+                                    $fail(__('This homepage slot already has a banner. Please edit the existing banner instead.'));
+                                }
+                            })
                             ->default('home_primary')
                             ->native(false)
                             ->helperText(__('Homepage slots allow one banner each. Pop-up, Shop Top, Mid-Page Promo, and Other banners support multiple scheduled campaigns.')),

@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Enums\NavigationGroup;
 use App\Filament\Resources\Banners\BannerResource;
+use App\Filament\Resources\Banners\Pages\EditBanner;
 use App\Filament\Resources\Banners\Pages\ListBanners;
 use App\Models\Banner;
 use App\Models\User;
@@ -123,5 +124,44 @@ class BannerSectionTest extends TestCase
         $popup->update(['is_active' => false]);
 
         $this->get('/')->assertOk()->assertDontSee('Temporary Popup Banner');
+    }
+
+    #[Test]
+    public function editing_non_homepage_banner_and_duplicate_homepage_slot_validation_work(): void
+    {
+        $owner = User::factory()->create();
+        $owner->assignRole('owner');
+        $this->actingAs($owner);
+
+        $primary = Banner::create([
+            'title' => 'Primary Banner',
+            'placement' => 'home_primary',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $shopTop = Banner::create([
+            'title' => 'Shop Top Banner',
+            'placement' => 'shop_top',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        Livewire::test(EditBanner::class, ['record' => $shopTop->getRouteKey()])
+            ->fillForm(['title' => 'Updated Shop Top Banner'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Updated Shop Top Banner', $shopTop->fresh()->title);
+
+        Livewire::test(EditBanner::class, ['record' => $shopTop->getRouteKey()])
+            ->fillForm(['placement' => 'home_primary'])
+            ->call('save')
+            ->assertHasFormErrors(['placement']);
+
+        Livewire::test(EditBanner::class, ['record' => $primary->getRouteKey()])
+            ->fillForm(['title' => 'Updated Primary Banner'])
+            ->call('save')
+            ->assertHasNoFormErrors();
     }
 }
