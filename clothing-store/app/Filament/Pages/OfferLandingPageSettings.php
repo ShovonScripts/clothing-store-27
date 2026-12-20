@@ -136,6 +136,24 @@ class OfferLandingPageSettings extends Page implements HasForms
                                                 ->all())
                                             ->searchable()
                                             ->preload()
+                                            ->live()
+                                            ->afterStateUpdated(function ($state, Set $set): void {
+                                                if (! $state) {
+                                                    return;
+                                                }
+                                                $product = Product::find((int) $state);
+                                                if (! $product) {
+                                                    return;
+                                                }
+                                                $summary = trim(strip_tags((string) ($product->short_description ?: $product->description)));
+                                                $set('headline', $product->name);
+                                                $set('description', \Illuminate\Support\Str::limit($summary, 400));
+                                                $set('regular_price_bdt', $product->compare_at_price ? round($product->compare_at_price / 100, 2) : round($product->price / 100, 2));
+                                                $set('offer_price_bdt', round($product->price / 100, 2));
+                                                $set('meta_title', $product->meta_title ?: $product->name);
+                                                $set('meta_description', $product->meta_description ?: \Illuminate\Support\Str::limit($summary, 160));
+                                            })
+                                            ->helperText(__('Selecting a product automatically fills its headline, description, pricing, SEO, and uses its gallery image if no custom Hero Image is uploaded.'))
                                             ->visible(fn (Get $get): bool => $get('target_type') === OfferLandingPage::TARGET_PRODUCT)
                                             ->required(fn (Get $get): bool => $get('target_type') === OfferLandingPage::TARGET_PRODUCT),
 
@@ -151,6 +169,24 @@ class OfferLandingPageSettings extends Page implements HasForms
                                                 ->all())
                                             ->searchable()
                                             ->preload()
+                                            ->live()
+                                            ->afterStateUpdated(function ($state, Set $set): void {
+                                                if (! $state) {
+                                                    return;
+                                                }
+                                                $combo = Combo::find((int) $state);
+                                                if (! $combo) {
+                                                    return;
+                                                }
+                                                $summary = trim(strip_tags((string) ($combo->description ?? '')));
+                                                $set('headline', $combo->name);
+                                                $set('description', \Illuminate\Support\Str::limit($summary, 400));
+                                                $set('regular_price_bdt', $combo->original_price ? round($combo->original_price / 100, 2) : round($combo->combo_price / 100, 2));
+                                                $set('offer_price_bdt', round($combo->combo_price / 100, 2));
+                                                $set('meta_title', $combo->meta_title ?: $combo->name);
+                                                $set('meta_description', $combo->meta_description ?: \Illuminate\Support\Str::limit($summary, 160));
+                                            })
+                                            ->helperText(__('Selecting a combo automatically fills its headline, description, pricing, SEO, and uses its image if no custom Hero Image is uploaded.'))
                                             ->visible(fn (Get $get): bool => $get('target_type') === OfferLandingPage::TARGET_COMBO)
                                             ->required(fn (Get $get): bool => $get('target_type') === OfferLandingPage::TARGET_COMBO),
 

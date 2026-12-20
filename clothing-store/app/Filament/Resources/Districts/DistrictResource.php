@@ -20,7 +20,7 @@ class DistrictResource extends Resource
 {
     protected static ?string $model = District::class;
 
-    protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedMapPin;
+    protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
     protected static \UnitEnum|string|null $navigationGroup = NavigationGroup::Delivery;
 

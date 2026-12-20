@@ -165,6 +165,9 @@ class DeepCheckFixesTest extends TestCase
 
     public function test_custom_branded_404_page_renders(): void
     {
+        app(\App\Services\SettingsService::class)->set('offers_landing_enabled', '1', 'bool', 'marketing');
+        app(\App\Services\SettingsService::class)->clearCache();
+
         $this->get('/does-not-exist-404')
             ->assertStatus(404)
             ->assertSee('404')

@@ -23,7 +23,7 @@ class PageSeeder extends Seeder
             [
                 'slug' => 'contact',
                 'title' => 'Contact Us',
-                'body' => '<p>Have questions? We\'d love to hear from you.</p><p><strong>Phone:</strong> 01XXXXXXXXX<br><strong>WhatsApp:</strong> 8801XXXXXXXXX<br><strong>Email:</strong> hello@example.com</p><p>Business Hours: Saturday - Thursday, 9:00 AM - 6:00 PM</p>',
+                'body' => '<p>Have questions? We\'d love to hear from you.</p><p><strong>Phone:</strong> <a href="tel:+8801713993667">+880 1713-993667</a><br><strong>Email:</strong> <a href="mailto:shop@rmfashionhouse.com">shop@rmfashionhouse.com</a><br><strong>Website:</strong> <a href="https://rmfashionhouse.com/" target="_blank" rel="noopener noreferrer">Visit our website</a><br><strong>WhatsApp:</strong> <a href="https://wa.me/8801713993667" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></p><p><strong>Address:</strong><br>Opposite Pother Bazar Clinic<br>Dighalia Road, Pother Bazar<br>Upazila: Dighalia, District: Khulna-9220</p><p>Business Hours: Saturday - Thursday, 9:00 AM - 6:00 PM</p>',
                 'is_active' => true,
                 'meta_title' => 'Contact R M Fashion House',
                 'meta_description' => 'Contact R M Fashion House for men\'s fashion inquiries',
@@ -31,7 +31,7 @@ class PageSeeder extends Seeder
             [
                 'slug' => 'delivery-info',
                 'title' => 'Delivery Information',
-                'body' => '<h3>Delivery Zones & Charges</h3><p><strong>Inside Dhaka:</strong> ৳70 (1-2 business days)</p><p><strong>Outside Dhaka:</strong> ৳130 (2-5 business days)</p><h3>Free Delivery</h3><p>Free delivery on orders over ৳0 (threshold configurable)</p><h3>Courier Partners</h3><p>We work with trusted courier services including Steadfast, Pathao, RedX, and Paperfly.</p><h3>Cash on Delivery</h3><p>Pay when you receive your order. Available everywhere we deliver.</p>',
+                'body' => '<h3>Delivery Zones & Charges</h3><p><strong>Inside Dhaka:</strong> ৳70 (1-2 business days)</p><p><strong>Inside Khulna:</strong> ৳70 (1-2 business days)</p><p><strong>Outside Dhaka:</strong> ৳130 (2-5 business days)</p><h3>Free Delivery</h3><p>Free delivery threshold can be configured from admin settings.</p><h3>Courier Partners</h3><p>We work with trusted courier services including Steadfast, Pathao, RedX, and Paperfly.</p><h3>Cash on Delivery</h3><p>Pay when you receive your order. Available everywhere we deliver.</p>',
                 'is_active' => true,
                 'meta_title' => 'Delivery Information - R M Fashion House',
                 'meta_description' => 'Delivery charges, zones, and courier information for R M Fashion House',

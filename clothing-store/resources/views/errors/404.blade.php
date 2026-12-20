@@ -8,7 +8,9 @@
 @section('actions')
     <a href="/" class="btn btn-primary">Back to Home</a>
     <a href="/shop" class="btn btn-outline">Browse Shop</a>
-    <a href="/offers" class="btn btn-accent">Products &amp; Combos</a>
+    @if((bool) settings('offers_landing_enabled', false))
+        <a href="/offers" class="btn btn-accent">Products &amp; Combos</a>
+    @endif
 @endsection
 
 @section('links')

@@ -24,7 +24,7 @@ class CouponResource extends Resource
 
     protected static \UnitEnum|string|null $navigationGroup = NavigationGroup::Marketing;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $recordTitleAttribute = 'code';
 

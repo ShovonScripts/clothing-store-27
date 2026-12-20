@@ -167,12 +167,17 @@ class SettingsService
 
     public function deliveryInsideDhaka(): int
     {
-        return $this->get('delivery_inside_dhaka', 70);
+        return (int) $this->get('delivery_inside_dhaka', 70);
+    }
+
+    public function deliveryInsideKhulna(): int
+    {
+        return (int) $this->get('delivery_inside_khulna', 70);
     }
 
     public function deliveryOutsideDhaka(): int
     {
-        return $this->get('delivery_outside_dhaka', 130);
+        return (int) $this->get('delivery_outside_dhaka', 130);
     }
 
     public function freeDeliveryOver(): int

@@ -30,7 +30,11 @@ class CartController extends Controller
         }
 
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true]);
+            return response()->json([
+                'ok' => true,
+                'count' => app(CartService::class)->count(),
+                'message' => __('messages.added_to_cart'),
+            ]);
         }
 
         return back()->with('status', __('messages.added_to_cart'));

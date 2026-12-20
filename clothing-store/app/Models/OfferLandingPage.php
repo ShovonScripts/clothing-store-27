@@ -65,6 +65,17 @@ class OfferLandingPage extends Model
                 $landing->product_id = null;
             }
         });
+
+        $syncVisibility = static function (): void {
+            $current = self::query()->with(['product', 'combo'])->latest('id')->first();
+            $enabled = $current?->isPublishedAndReady() ?? false;
+            $settings = app(\App\Services\SettingsService::class);
+            $settings->set('offers_landing_enabled', $enabled ? '1' : '0', 'bool', 'marketing');
+            $settings->clearCache();
+        };
+
+        static::saved($syncVisibility);
+        static::deleted($syncVisibility);
     }
 
     public function product(): BelongsTo

@@ -57,7 +57,7 @@ class Checkout extends Component
 
     public function mount(): void
     {
-        $this->districts = District::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn'])->toArray();
+        $this->districts = District::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn', 'zone'])->toArray();
         $this->form['idempotency_token'] = Str::random(8);
 
         // If bKash is not configured, force COD only
@@ -357,6 +357,31 @@ class Checkout extends Component
         return $this->form['payment_method'] === PaymentMethod::BkashSendMoney->value;
     }
 
+    public function fillBkashAmount(): void
+    {
+        if ($this->pricing && isset($this->pricing['total'])) {
+            $this->form['bkash_amount'] = number_format($this->pricing['total'] / 100, 2, '.', '');
+        }
+    }
+
+    public function getDeliveryZoneLabelProperty(): ?string
+    {
+        if (! $this->form['district_id']) {
+            return null;
+        }
+
+        $district = collect($this->districts)->firstWhere('id', (int) $this->form['district_id']);
+        if (! $district) {
+            return null;
+        }
+
+        return match ($district['zone'] ?? 'outside_dhaka') {
+            'inside_dhaka' => __('Inside Dhaka'),
+            'inside_khulna' => __('Inside Khulna'),
+            default => __('Outside Dhaka'),
+        };
+    }
+
     public function getCartItemsProperty()
     {
         return app(CartService::class)->get();
@@ -367,13 +392,22 @@ class Checkout extends Component
         return app(CartService::class)->count();
     }
 
+    public function getCartSubtotalProperty(): int
+    {
+        return app(CartService::class)->subtotal();
+    }
+
     public function render()
     {
+        $items = $this->cartItems;
+
         return view('livewire.storefront.checkout', [
-            'items' => $this->cartItems,
+            'items' => $items,
             'pricing' => $this->pricing,
             'districts' => $this->districts,
-            'cartCount' => $this->cartCount,
+            'cartCount' => $items->sum('qty'),
+            'cartSubtotal' => (int) $items->sum(fn (array $item): int => ((int) $item['price']) * ((int) $item['qty'])),
+            'deliveryZoneLabel' => $this->deliveryZoneLabel,
         ]);
     }
 }

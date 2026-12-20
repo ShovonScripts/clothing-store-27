@@ -29,8 +29,9 @@ class ProductsTable
 
                         return str_starts_with($url, '/') ? asset(ltrim($url, '/')) : $url;
                     })
-                    ->circular()
-                    ->size(40),
+                    ->imageWidth(44)
+                    ->imageHeight(54)
+                    ->extraImgAttributes(['class' => 'object-cover']),
 
                 TextColumn::make('name')
                     ->label(__('Name (EN)'))

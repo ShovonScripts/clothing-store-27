@@ -3,7 +3,7 @@
 @section('title', settings('store_name', config('store.name')))
 
 @section('content')
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-[#f8f8f7]">
 
     @if($primaryBanner || $supportBanners->isNotEmpty())
         <section class="home-banners {{ $supportBanners->isNotEmpty() ? 'home-banners--with-support' : '' }}" aria-label="{{ __('Featured collections') }}">
@@ -19,9 +19,75 @@
             @endif
         </section>
     @endif
+
+    @php
+        $paymentMethods = collect([
+            settings('cod_enabled', true) ? __('Cash on delivery') : null,
+            settings('bkash_enabled', true) ? 'bKash' : null,
+        ])->filter()->implode(' / ');
+        $trustEnabled = (bool) settings('home_trust_enabled', true);
+        $trust1Title = settings('home_trust_1_title') ?: __('100% Colour Guarantee');
+        $trust1Subtitle = settings('home_trust_1_subtitle') ?: __('Core denim collection');
+        $trust2Title = settings('home_trust_2_title') ?: __('6-Month Guarantee');
+        $trust2Subtitle = settings('home_trust_2_subtitle') ?: __('Subject to warranty terms');
+        $spotlightEnabled = (bool) settings('home_spotlight_enabled', true);
+        $spotlightEyebrow = settings('home_spotlight_eyebrow') ?: __('Limited-time offers');
+        $spotlightTitle = settings('home_spotlight_title') ?: __('Multi-brand denim from ৳990 · Winter hoodies up to 52% off');
+        $spotlightSubtitle = settings('home_spotlight_subtitle') ?: __('Browse American Eagle, Woodland, Nostrum, Kingfisher & Tommy Jeans in waist sizes 30–40, plus warm fleece tees, hoodies, and windbreakers.');
+        $spotlightCtaLabel = settings('home_spotlight_cta_label') ?: __('Shop Denim');
+        $spotlightCtaUrl = settings('home_spotlight_cta_url') ?: route('shop', ['category' => 'jeans']);
+        $spotlightSecLabel = settings('home_spotlight_secondary_label') ?: __('Shop Hoodies');
+        $spotlightSecUrl = settings('home_spotlight_secondary_url') ?: route('shop', ['category' => 'hoodies-sweatshirts']);
+    @endphp
+
+    @if($trustEnabled)
+        <section class="border-y border-gray-200 bg-white" aria-label="{{ __('Store guarantees') }}">
+            <div class="home-content container mx-auto px-4 py-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2.5 text-gray-800">
+                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold leading-tight">{{ $trust1Title }}</p>
+                            <p class="text-[11px] text-gray-500">{{ $trust1Subtitle }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-gray-800">
+                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold leading-tight">{{ $trust2Title }}</p>
+                            <p class="text-[11px] text-gray-500">{{ $trust2Subtitle }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-gray-800">
+                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold leading-tight">{{ $paymentMethods ? $paymentMethods.' '.__('Accepted') : __('Safe Checkout') }}</p>
+                            <p class="text-[11px] text-gray-500">{{ __('Safe & easy checkout') }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-gray-800">
+                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-800" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linejoin="round" d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold leading-tight">{{ __('Nationwide Delivery') }}</p>
+                            <p class="text-[11px] text-gray-500">{{ $freeDeliveryOver > 0 ? __('Free over :amount', ['amount' => moneyShort((int) ceil($freeDeliveryOver / 100))]) : __('Fast delivery across Bangladesh') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+
     <div class="home-content container mx-auto px-4 py-10 md:py-14">
         @if($categories->isNotEmpty())
-            <section class="home-section home-category-section" aria-label="{{ __('Shop by Category') }}">
+            <section class="home-section home-category-section !mt-0" aria-label="{{ __('Shop by Category') }}">
                 <div class="home-section__heading">
                     <div>
                         <p class="home-section__eyebrow">{{ __('Find your fit') }}</p>
@@ -30,7 +96,19 @@
                     <a href="{{ route('categories') }}" class="home-section__link">{{ __('Explore all') }}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 </div>
                 <div class="home-category-grid">
+                    @php
+                        $categoryTones = ['#1a1a2e', '#1f3a5f', '#2f4538', '#4a3b32', '#334155', '#3b2f4a'];
+                    @endphp
                     @foreach($categories as $category)
+                        @php
+                            $catName = $category->getDisplayNameAttribute();
+                            $catInitials = collect(explode(' ', trim($catName)))
+                                ->filter()
+                                ->take(2)
+                                ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
+                                ->implode('');
+                            $tone = $categoryTones[$loop->index % count($categoryTones)];
+                        @endphp
                         <a href="{{ route('shop', ['category' => $category->slug]) }}" class="home-category-card group">
                             <div class="home-category-card__media">
                                 @if($category->image_path)
@@ -39,11 +117,19 @@
                                          class="home-category-card__image"
                                          loading="lazy">
                                 @else
-                                    <div class="home-category-card__placeholder" aria-hidden="true"></div>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center select-none" style="background-color: {{ $tone }};">
+                                        <span class="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white/95">{{ $catInitials }}</span>
+                                        <span class="mt-2 h-0.5 w-8 rounded-full bg-[#e8a838]"></span>
+                                        @if($category->activeChildren->isNotEmpty())
+                                            <span class="mt-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white/70">
+                                                {{ $category->activeChildren->count() }} {{ __('styles') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 @endif
                             </div>
                             <div class="home-category-card__details">
-                                <h3>{{ $category->getDisplayNameAttribute() }}</h3>
+                                <h3>{{ $catName }}</h3>
                                 <span>{{ $category->activeChildren->isNotEmpty() ? $category->activeChildren->count() . ' ' . ($category->activeChildren->count() === 1 ? __('subcategory') : __('subcategories')) : __('Explore the collection') }}</span>
                                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </div>
@@ -67,6 +153,38 @@
             </section>
         @endif
 
+        @if($spotlightEnabled)
+            <section class="home-section mt-16 md:mt-20" aria-label="{{ __('Promotional spotlight') }}">
+                <div class="rounded-2xl bg-[#1a1a2e] text-white p-6 sm:p-10 md:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div class="max-w-2xl">
+                        @if($spotlightEyebrow)
+                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#e8a838]">{{ $spotlightEyebrow }}</p>
+                        @endif
+                        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+                            {{ $spotlightTitle }}
+                        </h2>
+                        @if($spotlightSubtitle)
+                            <p class="mt-3 text-sm sm:text-base text-gray-300 leading-relaxed">
+                                {{ $spotlightSubtitle }}
+                            </p>
+                        @endif
+                    </div>
+                    <div class="flex flex-wrap gap-3 shrink-0">
+                        @if($spotlightCtaLabel && $spotlightCtaUrl)
+                            <a href="{{ $spotlightCtaUrl }}" class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#e8a838] px-5 text-sm font-bold text-[#1a1a2e] hover:bg-[#d4952e] transition">
+                                {{ $spotlightCtaLabel }}
+                            </a>
+                        @endif
+                        @if($spotlightSecLabel && $spotlightSecUrl)
+                            <a href="{{ $spotlightSecUrl }}" class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/25 bg-white/5 px-5 text-sm font-semibold text-white hover:bg-white/10 transition">
+                                {{ $spotlightSecLabel }}
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </section>
+        @endif
+
         @if($newProducts->isNotEmpty())
             <section aria-label="{{ __('New Arrivals') }}" class="home-section mt-16 md:mt-20">
                 <div class="home-section__heading">
@@ -81,12 +199,6 @@
             </section>
         @endif
 
-        @php
-            $paymentMethods = collect([
-                settings('cod_enabled', true) ? __('Cash on delivery') : null,
-                settings('bkash_enabled', true) ? 'bKash' : null,
-            ])->filter()->implode(' / ');
-        @endphp
         <section class="home-benefits mt-16 md:mt-20" aria-label="{{ __('Shopping with confidence') }}">
             <div class="home-benefits__grid">
                 <div class="home-benefits__item">
@@ -99,7 +211,7 @@
                 </div>
                 <div class="home-benefits__item">
                     <span class="home-benefits__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8m0-5v5h5m4-1v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    <div><h3>{{ __('Know where your order is') }}</h3><p><a href="{{ route('track.order') }}">{{ __('Track your order') }}</a> {{ __('with your phone number and order number.') }}</p></div>
+                    <div><h3>{{ __('Know where your order is') }}</h3><p><a href="{{ route('track.order') }}">{{ __('Track your order') }}</a> {{ __('with your phone number and order number.') }}@if(settings('whatsapp_api_number')) · <a href="https://wa.me/{{ settings('whatsapp_api_number') }}" target="_blank" rel="noopener noreferrer">{{ __('WhatsApp Support') }}</a>@endif</p></div>
                 </div>
             </div>
         </section>

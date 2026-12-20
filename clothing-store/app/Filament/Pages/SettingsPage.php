@@ -54,6 +54,9 @@ class SettingsPage extends Page implements HasForms
         $state['invoice_paper_size'] = filled($state['invoice_paper_size'] ?? null) ? $state['invoice_paper_size'] : 'A4';
         $state['invoice_auto_email_on'] = filled($state['invoice_auto_email_on'] ?? null) ? $state['invoice_auto_email_on'] : 'placed';
         $state['bkash_verify_hours'] = ((int) ($state['bkash_verify_hours'] ?? 0)) > 0 ? (int) $state['bkash_verify_hours'] : 24;
+        $state['delivery_inside_dhaka'] = isset($state['delivery_inside_dhaka']) && is_numeric($state['delivery_inside_dhaka']) ? (int) $state['delivery_inside_dhaka'] : 70;
+        $state['delivery_inside_khulna'] = isset($state['delivery_inside_khulna']) && is_numeric($state['delivery_inside_khulna']) ? (int) $state['delivery_inside_khulna'] : 70;
+        $state['delivery_outside_dhaka'] = isset($state['delivery_outside_dhaka']) && is_numeric($state['delivery_outside_dhaka']) ? (int) $state['delivery_outside_dhaka'] : 130;
         $state['max_pending_orders_per_phone_per_day'] = ((int) ($state['max_pending_orders_per_phone_per_day'] ?? 0)) > 0 ? (int) $state['max_pending_orders_per_phone_per_day'] : 3;
         $state['low_stock_threshold'] = ((int) ($state['low_stock_threshold'] ?? 0)) > 0 ? (int) $state['low_stock_threshold'] : 5;
         $state['header_menu'] = is_array($state['header_menu'] ?? null) ? $state['header_menu'] : [];
@@ -235,9 +238,16 @@ class SettingsPage extends Page implements HasForms
                             ->icon('heroicon-o-truck')
                             ->schema([
                                 Section::make(__('Delivery Charges'))
+                                    ->description(__('Changes here automatically sync with Delivery Zones (Inside Dhaka, Inside Khulna, Outside Dhaka).'))
                                     ->schema([
                                         TextInput::make('delivery_inside_dhaka')
                                             ->label(__('Inside Dhaka (৳)'))
+                                            ->required()
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->default(70),
+                                        TextInput::make('delivery_inside_khulna')
+                                            ->label(__('Inside Khulna (৳)'))
                                             ->required()
                                             ->numeric()
                                             ->minValue(0)
@@ -254,7 +264,7 @@ class SettingsPage extends Page implements HasForms
                                             ->minValue(0)
                                             ->default(0)
                                             ->helperText(__('0 to disable')),
-                                    ])->columns(3),
+                                    ])->columns(4),
 
                                 Section::make(__('Order Limits'))
                                     ->schema([
@@ -403,6 +413,74 @@ class SettingsPage extends Page implements HasForms
                                             ->itemLabel(fn (array $state): ?string => $state['label'] ?? null),
                                     ]),
                             ]),
+
+                        Tab::make(__('Homepage'))
+                            ->icon('heroicon-o-home')
+                            ->schema([
+                                Section::make(__('Trust & Guarantee Strip'))
+                                    ->description(__('Four trust highlights shown directly under the homepage hero banners.'))
+                                    ->schema([
+                                        Toggle::make('home_trust_enabled')
+                                            ->label(__('Show Trust & Guarantee Strip'))
+                                            ->default(true)
+                                            ->columnSpanFull(),
+                                        TextInput::make('home_trust_1_title')
+                                            ->label(__('Guarantee 1 Title'))
+                                            ->maxLength(80)
+                                            ->placeholder(__('100% Colour Guarantee')),
+                                        TextInput::make('home_trust_1_subtitle')
+                                            ->label(__('Guarantee 1 Subtitle'))
+                                            ->maxLength(120)
+                                            ->placeholder(__('Core denim collection')),
+                                        TextInput::make('home_trust_2_title')
+                                            ->label(__('Guarantee 2 Title'))
+                                            ->maxLength(80)
+                                            ->placeholder(__('6-Month Guarantee')),
+                                        TextInput::make('home_trust_2_subtitle')
+                                            ->label(__('Guarantee 2 Subtitle'))
+                                            ->maxLength(120)
+                                            ->placeholder(__('Subject to warranty terms')),
+                                    ])->columns(2),
+
+                                Section::make(__('Promotional Spotlight Band'))
+                                    ->description(__('Dark highlight banner shown between Featured Products and New Arrivals.'))
+                                    ->schema([
+                                        Toggle::make('home_spotlight_enabled')
+                                            ->label(__('Show Spotlight Band'))
+                                            ->default(true)
+                                            ->columnSpanFull(),
+                                        TextInput::make('home_spotlight_eyebrow')
+                                            ->label(__('Eyebrow Label'))
+                                            ->maxLength(60)
+                                            ->placeholder(__('Limited-time offers')),
+                                        TextInput::make('home_spotlight_title')
+                                            ->label(__('Headline'))
+                                            ->maxLength(160)
+                                            ->placeholder(__('Multi-brand denim from ৳990 · Winter hoodies up to 52% off')),
+                                        Textarea::make('home_spotlight_subtitle')
+                                            ->label(__('Description'))
+                                            ->rows(2)
+                                            ->maxLength(400)
+                                            ->placeholder(__('Browse American Eagle, Woodland, Nostrum, Kingfisher & Tommy Jeans in waist sizes 30–40, plus warm fleece tees, hoodies, and windbreakers.'))
+                                            ->columnSpanFull(),
+                                        TextInput::make('home_spotlight_cta_label')
+                                            ->label(__('Primary Button Label'))
+                                            ->maxLength(50)
+                                            ->placeholder(__('Shop Denim')),
+                                        TextInput::make('home_spotlight_cta_url')
+                                            ->label(__('Primary Button URL'))
+                                            ->maxLength(255)
+                                            ->placeholder('/shop?category=jeans'),
+                                        TextInput::make('home_spotlight_secondary_label')
+                                            ->label(__('Secondary Button Label'))
+                                            ->maxLength(50)
+                                            ->placeholder(__('Shop Hoodies')),
+                                        TextInput::make('home_spotlight_secondary_url')
+                                            ->label(__('Secondary Button URL'))
+                                            ->maxLength(255)
+                                            ->placeholder('/shop?category=hoodies-sweatshirts'),
+                                    ])->columns(2),
+                            ]),
                     ]),
             ])
             ->columns(1);
@@ -416,8 +494,13 @@ class SettingsPage extends Page implements HasForms
 
         $typeMap = [
             'announcement_enabled' => 'bool',
+            'home_trust_enabled' => 'bool',
+            'home_spotlight_enabled' => 'bool',
             'invoice_show_logo' => 'bool',
             'invoice_show_payment_details' => 'bool',
+            'delivery_inside_dhaka' => 'int',
+            'delivery_inside_khulna' => 'int',
+            'delivery_outside_dhaka' => 'int',
             'header_menu' => 'json',
             'footer_menu' => 'json',
         ];
@@ -427,10 +510,26 @@ class SettingsPage extends Page implements HasForms
             'store_favicon' => 'branding',
             'header_menu' => 'navigation',
             'footer_menu' => 'navigation',
+            'delivery_inside_dhaka' => 'delivery',
+            'delivery_inside_khulna' => 'delivery',
+            'delivery_outside_dhaka' => 'delivery',
             'announcement_enabled' => 'marketing',
             'announcement_text' => 'marketing',
             'announcement_link' => 'marketing',
             'announcement_speed' => 'marketing',
+            'home_trust_enabled' => 'homepage',
+            'home_trust_1_title' => 'homepage',
+            'home_trust_1_subtitle' => 'homepage',
+            'home_trust_2_title' => 'homepage',
+            'home_trust_2_subtitle' => 'homepage',
+            'home_spotlight_enabled' => 'homepage',
+            'home_spotlight_eyebrow' => 'homepage',
+            'home_spotlight_title' => 'homepage',
+            'home_spotlight_subtitle' => 'homepage',
+            'home_spotlight_cta_label' => 'homepage',
+            'home_spotlight_cta_url' => 'homepage',
+            'home_spotlight_secondary_label' => 'homepage',
+            'home_spotlight_secondary_url' => 'homepage',
             'invoice_prefix' => 'invoice',
             'invoice_paper_size' => 'invoice',
             'invoice_show_logo' => 'invoice',
@@ -456,6 +555,19 @@ class SettingsPage extends Page implements HasForms
 
             if (filled($oldFilePath) && $oldFilePath !== $value) {
                 Storage::disk('public')->delete($oldFilePath);
+            }
+        }
+
+        // Keep DeliveryZone charges in sync with Settings → Delivery Charges.
+        foreach ([
+            'inside_dhaka' => 'delivery_inside_dhaka',
+            'inside_khulna' => 'delivery_inside_khulna',
+            'outside_dhaka' => 'delivery_outside_dhaka',
+        ] as $zoneKey => $settingKey) {
+            if (array_key_exists($settingKey, $data) && is_numeric($data[$settingKey])) {
+                \App\Models\DeliveryZone::where('key', $zoneKey)->update([
+                    'charge' => max(0, (int) $data[$settingKey]),
+                ]);
             }
         }
 

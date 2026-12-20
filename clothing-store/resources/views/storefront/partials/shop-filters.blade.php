@@ -36,8 +36,18 @@
 
     <fieldset class="shop-filter-group">
         <legend class="shop-filter-group__label">{{ __('Size') }}</legend>
+        <p class="shop-filter-group__hint">{{ __('Waist (Denim & Chinos)') }}</p>
+        <div class="shop-filter-sizes mb-3">
+            @foreach(['30', '32', '34', '36', '38', '40'] as $size)
+                <label class="shop-size-option">
+                    <input class="peer sr-only" type="checkbox" wire:model.live="sizes" value="{{ $size }}">
+                    <span>{{ $size }}</span>
+                </label>
+            @endforeach
+        </div>
+        <p class="shop-filter-group__hint">{{ __('Tops & Joggers') }}</p>
         <div class="shop-filter-sizes">
-            @foreach(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'] as $size)
+            @foreach(['S', 'M', 'L', 'XL', 'XXL'] as $size)
                 <label class="shop-size-option">
                     <input class="peer sr-only" type="checkbox" wire:model.live="sizes" value="{{ $size }}">
                     <span>{{ $size }}</span>

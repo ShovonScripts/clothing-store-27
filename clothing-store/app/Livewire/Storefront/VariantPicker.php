@@ -35,7 +35,13 @@ class VariantPicker extends Component
         $active = $this->activeVariants();
 
         if ($active->isNotEmpty()) {
-            $this->selectedColorId = (int) $active->first()->color_id;
+            $requestedColorId = request()->integer('color');
+            $hasRequestedColor = $requestedColorId > 0
+                && $active->contains(fn (ProductVariant $v): bool => (int) $v->color_id === $requestedColorId);
+
+            $this->selectedColorId = $hasRequestedColor
+                ? $requestedColorId
+                : (int) $active->first()->color_id;
             $this->updateAvailableSizes();
         }
     }

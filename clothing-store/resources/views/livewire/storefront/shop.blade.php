@@ -18,11 +18,54 @@
             </aside>
 
             <div class="shop-results">
+                @php
+                    $selectedColorIds = array_map('intval', $colors);
+                    $cardsToRender = [];
+                    foreach ($products as $product) {
+                        if ($viewMode === 'color') {
+                            $productColorIds = $product->getActiveVariantsWithStock()
+                                ->when(! empty($selectedColorIds), fn ($c) => $c->whereIn('color_id', $selectedColorIds))
+                                ->when(! empty($sizes), fn ($c) => $c->whereIn('size', $sizes))
+                                ->pluck('color_id')
+                                ->filter()
+                                ->unique()
+                                ->values();
+
+                            if ($productColorIds->isNotEmpty()) {
+                                foreach ($productColorIds as $colorId) {
+                                    $cardsToRender[] = [
+                                        'product' => $product,
+                                        'cardColorId' => (int) $colorId,
+                                        'cardKey' => 'shop-product-'.$product->id.'-c-'.$colorId,
+                                    ];
+                                }
+                                continue;
+                            }
+                        }
+
+                        $cardsToRender[] = [
+                            'product' => $product,
+                            'cardColorId' => null,
+                            'cardKey' => 'shop-product-'.$product->id,
+                        ];
+                    }
+
+                    $featuredQuickCategories = $this->filterCategories
+                        ->flatMap(fn ($cat) => $cat->activeChildren)
+                        ->take(8);
+                @endphp
+
                 <header class="shop-results__header">
                     <div class="shop-results__title">
-                        <p class="shop-results__eyebrow">{{ __('Find your next favourite') }}</p>
+                        <p class="shop-results__eyebrow">{{ settings('store_name', config('store.name')) }} {{ __('Collection') }}</p>
                         <h1>{{ $this->activeCategory?->displayName() ?? __('Shop all products') }}</h1>
-                        <p class="shop-results__count">{{ number_format($products->total()) }} {{ $products->total() === 1 ? __('product') : __('products') }}</p>
+                        <p class="shop-results__count">
+                            {{ number_format($products->total()) }} {{ $products->total() === 1 ? 'product' : __('products') }}
+                            @if($viewMode === 'color' && count($cardsToRender) > $products->count())
+                                <span class="text-gray-400 mx-1">·</span>
+                                {{ number_format(count($cardsToRender)) }} {{ __('color styles shown') }}
+                            @endif
+                        </p>
                     </div>
 
                     <div class="shop-toolbar">
@@ -31,6 +74,26 @@
                             {{ __('Filters') }}
                             @if($this->hasActiveFilters())<span class="shop-toolbar__filter-count">{{ count($sizes) + count($colors) + (int) ($priceMin > 0) + (int) ($priceMax > 0) + (int) ($categorySlug !== '') }}</span>@endif
                         </button>
+
+                        <div class="hidden sm:inline-flex items-center rounded-lg border border-gray-200 bg-white p-0.5" role="group" aria-label="{{ __('Display mode') }}">
+                            <button
+                                type="button"
+                                wire:click="setViewMode('color')"
+                                class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'color' ? 'bg-primary text-white' : 'text-gray-600 hover:text-gray-900' }}"
+                                aria-pressed="{{ $viewMode === 'color' ? 'true' : 'false' }}"
+                            >
+                                {{ __('By Color') }}
+                            </button>
+                            <button
+                                type="button"
+                                wire:click="setViewMode('grouped')"
+                                class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'grouped' ? 'bg-primary text-white' : 'text-gray-600 hover:text-gray-900' }}"
+                                aria-pressed="{{ $viewMode === 'grouped' ? 'true' : 'false' }}"
+                            >
+                                {{ __('Grouped') }}
+                            </button>
+                        </div>
+
                         <label class="shop-toolbar__control">
                             <span>{{ __('Sort') }}</span>
                             <select wire:model.live="sort" aria-label="{{ __('Sort products') }}">
@@ -52,19 +115,73 @@
                     </div>
                 </header>
 
+                @if($featuredQuickCategories->isNotEmpty())
+                    <div class="mb-4 flex items-center gap-2 overflow-x-auto pb-1" aria-label="{{ __('Quick categories') }}">
+                        <button
+                            type="button"
+                            wire:click="$set('categorySlug', '')"
+                            class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer {{ $categorySlug === '' ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400' }}"
+                        >
+                            {{ __('All') }}
+                        </button>
+                        @foreach($featuredQuickCategories as $quickCat)
+                            <button
+                                type="button"
+                                wire:click="$set('categorySlug', '{{ $quickCat->slug }}')"
+                                class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer {{ $categorySlug === $quickCat->slug ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400' }}"
+                            >
+                                {{ $quickCat->displayName() }}
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+
                 @if($this->hasActiveFilters())
-                    <div class="shop-active-filters">
-                        <span>{{ __('Filters applied') }}</span>
-                        <button type="button" wire:click="clearFilters">{{ __('Clear all') }}</button>
+                    <div class="mb-4 flex flex-wrap items-center gap-2">
+                        @if($this->activeCategory)
+                            <button type="button" wire:click="$set('categorySlug', '')" class="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-800 hover:border-gray-900">
+                                <span>{{ $this->activeCategory->displayName() }}</span>
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        @endif
+                        @foreach($selectedColorIds as $cId)
+                            @php($chipColor = $this->filterColors->firstWhere('id', $cId))
+                            @if($chipColor)
+                                <button type="button" wire:click="removeColor({{ $cId }})" class="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-800 hover:border-gray-900">
+                                    <span class="h-2.5 w-2.5 rounded-full border border-black/15" style="background-color: {{ $chipColor->hex }}"></span>
+                                    <span>{{ $chipColor->display_name }}</span>
+                                    <span aria-hidden="true">×</span>
+                                </button>
+                            @endif
+                        @endforeach
+                        @foreach($sizes as $sizeChip)
+                            <button type="button" wire:click="removeSize('{{ $sizeChip }}')" class="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-800 hover:border-gray-900">
+                                <span>{{ __('Size') }}: {{ $sizeChip }}</span>
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        @endforeach
+                        @if($priceMin > 0 || $priceMax > 0)
+                            <button type="button" wire:click="clearPriceFilter" class="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-800 hover:border-gray-900">
+                                <span>৳{{ number_format($priceMin) }} – {{ $priceMax > 0 ? '৳'.number_format($priceMax) : __('Any') }}</span>
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        @endif
+                        <button type="button" wire:click="clearFilters" class="text-xs font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-900 ml-1">
+                            {{ __('Clear all') }}
+                        </button>
                     </div>
                 @endif
 
                 <div class="shop-loading" wire:loading role="status" aria-live="polite">{{ __('Updating products...') }}</div>
 
-                @if($products->isNotEmpty())
+                @if(count($cardsToRender) > 0)
                     <div class="shop-product-grid" id="product-grid" wire:loading.class="is-updating">
-                        @foreach($products as $product)
-                            @include('storefront.partials.product-card', ['product' => $product, 'cardKey' => 'shop-product-'.$product->id])
+                        @foreach($cardsToRender as $entry)
+                            @include('storefront.partials.product-card', [
+                                'product' => $entry['product'],
+                                'cardColorId' => $entry['cardColorId'],
+                                'cardKey' => $entry['cardKey'],
+                            ])
                         @endforeach
                     </div>
                     <div class="shop-pagination">

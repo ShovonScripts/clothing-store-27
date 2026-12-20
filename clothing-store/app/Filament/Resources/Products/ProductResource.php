@@ -21,7 +21,7 @@ class ProductResource extends Resource
 {
     protected static ?string $model = Product::class;
 
-    protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedShoppingBag;
+    protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static \UnitEnum|string|null $navigationGroup = NavigationGroup::Catalog;
 

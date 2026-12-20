@@ -7,13 +7,14 @@ namespace App\Filament\Widgets;
 use App\Models\ProductVariant;
 use App\Services\SettingsService;
 use Filament\Actions\Action;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 
 class LowStockAlertsWidget extends BaseWidget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
 
     protected static ?string $heading = 'Low Stock Alerts';
 
@@ -31,11 +32,26 @@ class LowStockAlertsWidget extends BaseWidget
                     ->where('is_active', true)
                     ->where('stock', '<=', $threshold)
                     ->where('stock', '>', 0)
-                    ->with('product:id,name,slug,price', 'color:id,name')
+                    ->with('product.media', 'color:id,name,hex')
                     ->orderBy('stock')
                     ->limit(10)
             )
             ->columns([
+                ImageColumn::make('productImage')
+                    ->label(__('Image'))
+                    ->getStateUsing(function (ProductVariant $record): ?string {
+                        $url = $record->product?->getFirstImageUrl('thumb') ?: $record->product?->getFirstImageUrl('');
+
+                        if (! filled($url)) {
+                            return null;
+                        }
+
+                        return str_starts_with($url, '/') ? asset(ltrim($url, '/')) : $url;
+                    })
+                    ->imageWidth(38)
+                    ->imageHeight(46)
+                    ->extraImgAttributes(['class' => 'object-cover']),
+
                 TextColumn::make('product.name')
                     ->label(__('global.product'))
                     ->searchable()

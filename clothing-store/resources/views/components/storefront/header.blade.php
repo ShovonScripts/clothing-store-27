@@ -28,18 +28,23 @@
                 <span class="store-header__name">{{ $storeName }}</span>
             </a>
 
+            @php($offersEnabled = (bool) settings('offers_landing_enabled', false))
             <nav class="store-header__primary hidden lg:flex" aria-label="{{ __('Main navigation') }}">
                 @if(!empty($customHeaderMenu))
                     @foreach($customHeaderMenu as $menuItem)
+                        @php($isOffersLink = str_contains(parse_url($menuItem['url'], PHP_URL_PATH) ?? '', '/offers'))
+                        @continue($isOffersLink && ! $offersEnabled)
                         @php($isActiveLink = request()->fullUrlIs($menuItem['url']) || request()->is(ltrim($menuItem['url'], '/')))
                         <a href="{{ $menuItem['url'] }}" @if($menuItem['open_in_new_tab']) target="_blank" rel="noopener noreferrer" @endif @if($isActiveLink) aria-current="page" @endif>{{ $menuItem['label'] }}</a>
                     @endforeach
                 @else
                     <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}</a>
-                    <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif class="store-header__offers-link">
-                        <span>{{ __('Products & Combos') }}</span>
-                        <span class="store-header__offers-badge">{{ __('HOT') }}</span>
-                    </a>
+                    @if($offersEnabled)
+                        <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif class="store-header__offers-link">
+                            <span>{{ __('Products & Combos') }}</span>
+                            <span class="store-header__offers-badge">{{ __('HOT') }}</span>
+                        </a>
+                    @endif
                     <a href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif>{{ __('Shop') }}</a>
                     <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif>{{ __('Categories') }}</a>
                     <a href="{{ route('pages.show', 'size-guide') }}" @if(request()->is('page/size-guide')) aria-current="page" @endif>{{ __('Size Guide') }}</a>
@@ -99,12 +104,16 @@
             <div class="store-header__mobile-main">
                 @if(!empty($customHeaderMenu))
                     @foreach($customHeaderMenu as $menuItem)
+                        @php($isOffersLink = str_contains(parse_url($menuItem['url'], PHP_URL_PATH) ?? '', '/offers'))
+                        @continue($isOffersLink && ! $offersEnabled)
                         @php($isActiveLink = request()->fullUrlIs($menuItem['url']) || request()->is(ltrim($menuItem['url'], '/')))
                         <a href="{{ $menuItem['url'] }}" @if($menuItem['open_in_new_tab']) target="_blank" rel="noopener noreferrer" @endif @if($isActiveLink) aria-current="page" @endif>{{ $menuItem['label'] }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                     @endforeach
                 @else
                     <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('Home') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                    <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif>{{ __('Products & Combos') }}<span class="store-header__offers-badge">{{ __('HOT') }}</span></a>
+                    @if($offersEnabled)
+                        <a href="{{ route('offers.index') }}" @if(request()->routeIs('offers.*')) aria-current="page" @endif>{{ __('Products & Combos') }}<span class="store-header__offers-badge">{{ __('HOT') }}</span></a>
+                    @endif
                     <a href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif>{{ __('Shop') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                     <a href="{{ route('categories') }}" @if(request()->routeIs('categories')) aria-current="page" @endif>{{ __('Categories') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                     <a href="{{ route('pages.show', 'size-guide') }}" @if(request()->is('page/size-guide')) aria-current="page" @endif>{{ __('Size Guide') }}<svg class="store-header__link-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

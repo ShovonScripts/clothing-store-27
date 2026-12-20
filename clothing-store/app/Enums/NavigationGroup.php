@@ -7,11 +7,11 @@ namespace App\Enums;
 enum NavigationGroup: string
 {
     case Orders = 'Orders';
-    case Customers = 'Customers';
     case Catalog = 'Catalog';
+    case Customers = 'Customers';
     case Marketing = 'Marketing';
     case Content = 'Content';
     case Delivery = 'Delivery';
-    case Settings = 'Settings';
     case SEO = 'SEO';
+    case Settings = 'Settings';
 }

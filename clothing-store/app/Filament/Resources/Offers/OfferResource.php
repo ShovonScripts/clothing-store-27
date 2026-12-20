@@ -21,11 +21,11 @@ class OfferResource extends Resource
 {
     protected static ?string $model = Offer::class;
 
-    protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedGift;
+    protected static \BackedEnum|string|null $navigationIcon = Heroicon::OutlinedTag;
 
     protected static \UnitEnum|string|null $navigationGroup = NavigationGroup::Marketing;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'name';
 

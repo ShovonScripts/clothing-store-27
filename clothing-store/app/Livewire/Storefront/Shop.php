@@ -36,6 +36,9 @@ class Shop extends Component
     #[Url(history: true)]
     public string $sort = 'newest';
 
+    #[Url(history: true)]
+    public string $viewMode = 'color';
+
     public int $perPage = 12;
 
     protected static ?Collection $filterCategoriesStaticCache = null;
@@ -95,6 +98,36 @@ class Shop extends Component
         if (! in_array($this->sort, ['newest', 'oldest', 'price_asc', 'price_desc', 'popular'], true)) {
             $this->sort = 'newest';
         }
+    }
+
+    public function setViewMode(string $mode): void
+    {
+        $this->viewMode = in_array($mode, ['color', 'grouped'], true) ? $mode : 'color';
+    }
+
+    public function removeColor(int $colorId): void
+    {
+        $this->colors = array_values(array_filter(
+            $this->colors,
+            fn ($id): bool => (int) $id !== $colorId,
+        ));
+        $this->resetPage();
+    }
+
+    public function removeSize(string $size): void
+    {
+        $this->sizes = array_values(array_filter(
+            $this->sizes,
+            fn ($s): bool => (string) $s !== $size,
+        ));
+        $this->resetPage();
+    }
+
+    public function clearPriceFilter(): void
+    {
+        $this->priceMin = 0;
+        $this->priceMax = 0;
+        $this->resetPage();
     }
 
     public function updatedCategorySlug(string $value): void

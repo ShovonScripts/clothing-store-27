@@ -27,9 +27,14 @@ class DeliveryChargeService
         $zone = $this->resolveZone($district, $area);
         $deliveryZone = DeliveryZone::where('key', $zone)->where('is_active', true)->first();
 
-        $charge = $deliveryZone?->charge ?? ($zone === 'inside_dhaka' ? $this->settings->deliveryInsideDhaka() : $this->settings->deliveryOutsideDhaka());
+        $charge = $deliveryZone?->charge ?? match ($zone) {
+            'inside_dhaka' => $this->settings->deliveryInsideDhaka(),
+            'inside_khulna' => $this->settings->deliveryInsideKhulna(),
+            default => $this->settings->deliveryOutsideDhaka(),
+        };
 
-        if ($subtotal >= $this->settings->freeDeliveryOver()) {
+        $freeOver = $this->settings->freeDeliveryOver();
+        if ($freeOver > 0 && $subtotal >= $freeOver) {
             return 0;
         }
 
@@ -56,21 +61,22 @@ class DeliveryChargeService
             return 'inside_khulna';
         }
 
-        if (! $area) {
-            return $district?->zone === 'inside_dhaka' ? 'inside_dhaka' : 'outside_dhaka';
+        if ($district?->zone === 'inside_dhaka') {
+            return ($area && ! $area->is_inside_city) ? 'outside_dhaka' : 'inside_dhaka';
         }
 
-        return $area->is_inside_city ? 'inside_dhaka' : 'outside_dhaka';
+        return 'outside_dhaka';
     }
 
     public function getEstimatedDays(int $districtId, int $areaId): array
     {
         $zone = $this->getZone($districtId, $areaId);
         $deliveryZone = DeliveryZone::where('key', $zone)->where('is_active', true)->first();
+        $isCityZone = in_array($zone, ['inside_dhaka', 'inside_khulna'], true);
 
         return [
-            'min' => $deliveryZone?->est_days_min ?? ($zone === 'inside_dhaka' ? 1 : 2),
-            'max' => $deliveryZone?->est_days_max ?? ($zone === 'inside_dhaka' ? 2 : 5),
+            'min' => $deliveryZone?->est_days_min ?? ($isCityZone ? 1 : 2),
+            'max' => $deliveryZone?->est_days_max ?? ($isCityZone ? 2 : 5),
         ];
     }
 }

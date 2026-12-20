@@ -41,7 +41,10 @@
                 @php($customFooterMenu = app(\App\Services\SettingsService::class)->footerMenu())
                 <ul class="space-y-2 text-sm text-gray-600">
                     @if(!empty($customFooterMenu))
+                        @php($offersEnabled = (bool) settings('offers_landing_enabled', false))
                         @foreach($customFooterMenu as $menuItem)
+                            @php($isOffersLink = str_contains(parse_url($menuItem['url'], PHP_URL_PATH) ?? '', '/offers'))
+                            @continue($isOffersLink && ! $offersEnabled)
                             <li><a href="{{ $menuItem['url'] }}" @if($menuItem['open_in_new_tab']) target="_blank" rel="noopener noreferrer" @endif class="hover:text-primary transition-colors">{{ $menuItem['label'] }}</a></li>
                         @endforeach
                     @else

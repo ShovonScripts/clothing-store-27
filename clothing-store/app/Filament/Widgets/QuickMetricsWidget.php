@@ -14,7 +14,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class QuickMetricsWidget extends BaseWidget
 {
-    protected static ?int $sort = 6;
+    protected static ?int $sort = 4;
 
     protected ?string $heading = 'Store Performance';
 

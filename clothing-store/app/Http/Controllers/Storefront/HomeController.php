@@ -31,8 +31,8 @@ class HomeController extends Controller
 
         // Keep the new layout polished from day one; each fallback is replaced by its admin slot.
         $primaryBanner ??= new Banner([
-            'title' => __('Made for the way you move'),
-            'subtitle' => __('Easy fits and everyday pieces, made to wear on repeat.'),
+            'title' => __("Multi-Brand Men's Denim & Winter Edit"),
+            'subtitle' => __('American Eagle, Woodland, Nostrum & Kingfisher denim alongside winter layers — delivered nationwide across Bangladesh.'),
             'button_text' => __('Shop the collection'),
             'button_link' => route('shop'),
         ]);
@@ -40,14 +40,14 @@ class HomeController extends Controller
 
         $supportBanners = collect([
             $supportBanners->get(0) ?? new Banner([
-                'title' => __('The everyday edit'),
-                'subtitle' => __('The pieces your week is built around.'),
-                'button_text' => __('Shop essentials'),
-                'button_link' => route('shop'),
+                'title' => __('Signature denim collection'),
+                'subtitle' => __('Waist 30–40 · 100% colour guarantee · 6-month guarantee.'),
+                'button_text' => __('Shop jeans'),
+                'button_link' => route('shop', ['category' => 'jeans']),
             ]),
             $supportBanners->get(1) ?? new Banner([
-                'title' => __('Fresh fits, just in'),
-                'subtitle' => __('Meet your next favorite.'),
+                'title' => __('Winter essentials'),
+                'subtitle' => __('Windbreakers, hoodies & fleece tees — up to 52% off.'),
                 'button_text' => __('See new arrivals'),
                 'button_link' => route('shop').'?sort=newest',
             ]),

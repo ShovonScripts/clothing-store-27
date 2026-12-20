@@ -15,7 +15,7 @@ use Filament\Widgets\TableWidget as BaseWidget;
 
 class RecentOrders extends BaseWidget
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 5;
 
     protected static ?string $heading = 'Recent Orders';
 

@@ -20,8 +20,9 @@ class BannersTable
                 ImageColumn::make('image_path')
                     ->label(__('Image'))
                     ->disk('public')
-                    ->square()
-                    ->size(60),
+                    ->imageWidth(112)
+                    ->imageHeight(56)
+                    ->extraImgAttributes(['class' => 'object-cover']),
 
                 TextColumn::make('title')
                     ->label(__('Title'))

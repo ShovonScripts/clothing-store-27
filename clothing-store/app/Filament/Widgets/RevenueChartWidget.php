@@ -49,8 +49,8 @@ class RevenueChartWidget extends ChartWidget
                 [
                     'label' => __('Revenue (BDT)'),
                     'data' => $data,
-                    'borderColor' => '#d97706',
-                    'backgroundColor' => 'rgba(217, 119, 6, 0.12)',
+                    'borderColor' => '#059669',
+                    'backgroundColor' => 'rgba(5, 150, 105, 0.10)',
                     'borderWidth' => 2,
                     'pointRadius' => 2,
                     'pointHoverRadius' => 5,

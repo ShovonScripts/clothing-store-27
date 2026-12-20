@@ -24,7 +24,7 @@ class SizeChartResource extends Resource
 
     protected static \UnitEnum|string|null $navigationGroup = NavigationGroup::Catalog;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $recordTitleAttribute = 'name';
 
