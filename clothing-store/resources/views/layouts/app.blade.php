@@ -192,6 +192,9 @@
         {!! $slot ?? '' !!}
     </main>
 
+    @if(!in_array($routeName, ['cart.page', 'checkout', 'order.success', 'track.order'], true))
+        @include('components.storefront.facebook-banner')
+    @endif
     @include('components.storefront.footer')
     @include('components.storefront.whatsapp-float')
     @if(!in_array($routeName, ['cart.page', 'checkout', 'order.success', 'track.order'], true))

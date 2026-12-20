@@ -223,6 +223,30 @@
             </section>
         @endif
 
+        @if (!empty($bottomBanner))
+            @php($bottomImg = $bottomBanner->getImageUrl())
+            <section class="home-section mt-16 md:mt-20" aria-label="{{ $bottomBanner->title }}">
+                <div class="relative overflow-hidden rounded-2xl bg-[#1a1a2e] text-white">
+                    @if ($bottomImg)
+                        <img src="{{ $bottomImg }}" alt="{{ $bottomBanner->title }}" class="h-52 sm:h-64 w-full object-cover opacity-80" loading="lazy">
+                    @endif
+                    <div class="{{ $bottomImg ? 'absolute inset-0 bg-black/45 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-6 sm:px-12' : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 p-8 sm:p-12' }}">
+                        <div class="max-w-2xl">
+                            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">{{ $bottomBanner->title }}</h2>
+                            @if ($bottomBanner->subtitle)
+                                <p class="mt-2 text-sm sm:text-base text-gray-200">{{ $bottomBanner->subtitle }}</p>
+                            @endif
+                        </div>
+                        @if ($bottomBanner->button_link)
+                            <a href="{{ $bottomBanner->button_link }}" class="shrink-0 inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#e8a838] px-6 text-sm font-bold text-[#1a1a2e] hover:bg-[#d4952e] transition">
+                                {{ $bottomBanner->button_text ?: __('Shop Now') }}
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </section>
+        @endif
+
         <section class="home-benefits mt-16 md:mt-20" aria-label="{{ __('Shopping with confidence') }}">
             <div class="home-benefits__grid">
                 <div class="home-benefits__item">

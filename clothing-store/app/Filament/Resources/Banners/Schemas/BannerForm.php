@@ -44,7 +44,7 @@ class BannerForm
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->helperText(fn (Get $get): string => match ($get('placement')) {
                                 'popup' => __('Recommended size: 900×1000px (portrait or square modal image).'),
-                                'shop_top', 'home_mid' => __('Recommended size: 1600×400px (wide banner).'),
+                                'shop_top', 'home_mid', 'home_bottom', 'facebook_cta' => __('Recommended size: 1600×400px (wide banner).'),
                                 default => __('Recommended size: 1920×1080px for Hero, or 1200×800px for Supporting cards.'),
                             })
                             ->columnSpanFull(),

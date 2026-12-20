@@ -48,7 +48,8 @@ class BannersTable
                         'home_support_1', 'home_support_2' => 'primary',
                         'popup' => 'danger',
                         'shop_top' => 'success',
-                        'home_mid' => 'warning',
+                        'home_mid', 'home_bottom' => 'warning',
+                        'facebook_cta' => 'info',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => Banner::placementLabel($state)),

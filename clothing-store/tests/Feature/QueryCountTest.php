@@ -103,8 +103,8 @@ class QueryCountTest extends TestCase
         $queryCount = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        // Exact target: 13 queries (stable: 11 baseline + 1 popup banner + 1 shop_top banner on cold cache)
-        $this->assertSame(13, $queryCount, "Category listing executed {$queryCount} queries, expected exactly 13");
+        // Exact target: 14 queries (stable: 11 baseline + popup + shop_top + facebook_cta on cold cache)
+        $this->assertSame(14, $queryCount, "Category listing executed {$queryCount} queries, expected exactly 14");
     }
 
     #[Test]
@@ -177,8 +177,8 @@ class QueryCountTest extends TestCase
         // - 0 SettingsService queries (static cache hit)
         // - 0 duplicate variant/colour lookups (VariantPicker reuses loaded relations)
         // - 2 extra queries (eager loading overhead)
-        // Exact target: 11 queries (10 baseline + 1 cached popup banner on cold cache)
-        $this->assertSame(11, $queryCount, "Product detail executed {$queryCount} queries, expected exactly 11");
+        // Exact target: 12 queries (10 baseline + popup + facebook_cta cached banners on cold cache)
+        $this->assertSame(12, $queryCount, "Product detail executed {$queryCount} queries, expected exactly 12");
     }
 
     #[Test]
@@ -239,8 +239,8 @@ class QueryCountTest extends TestCase
         // - 0 SettingsService queries (static cache hit)
         // - 0 per-card variant queries (product card reuses eager-loaded variants)
         // - 2 extra queries (eager loading overhead)
-        // Exact target: 14 queries (13 baseline + 1 cached popup banner on cold cache)
-        $this->assertSame(14, $queryCount, "Home page executed {$queryCount} queries, expected exactly 14");
+        // Exact target: 15 queries (13 baseline + popup + facebook_cta cached banners on cold cache)
+        $this->assertSame(15, $queryCount, "Home page executed {$queryCount} queries, expected exactly 15");
     }
 
     #[Test]

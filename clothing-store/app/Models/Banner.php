@@ -19,6 +19,8 @@ class Banner extends Model implements HasMedia
         'home_support_1' => 'Homepage — Supporting Banner 1',
         'home_support_2' => 'Homepage — Supporting Banner 2',
         'home_mid' => 'Homepage — Mid-Page Promo Banner',
+        'home_bottom' => 'Homepage — Bottom Banner',
+        'facebook_cta' => 'Visit Our Facebook Banner (Above Footer)',
         'popup' => 'Pop-up Banner (Sitewide Modal)',
         'shop_top' => 'Shop Page — Top Banner',
         'other' => 'Other / Custom Campaign Banner',
@@ -27,7 +29,7 @@ class Banner extends Model implements HasMedia
 
     public const HOMEPAGE_PLACEMENTS = ['home_primary', 'home_support_1', 'home_support_2', 'hero'];
 
-    public const PROMO_PLACEMENTS = ['shop_top', 'home_mid'];
+    public const PROMO_PLACEMENTS = ['shop_top', 'home_mid', 'home_bottom', 'facebook_cta'];
 
     protected $fillable = [
         'title',
@@ -55,6 +57,8 @@ class Banner extends Model implements HasMedia
             Cache::forget('storefront.active_popup_banner');
             Cache::forget('storefront.active_shop_banner');
             Cache::forget('storefront.active_home_mid_banner');
+            Cache::forget('storefront.active_home_bottom_banner');
+            Cache::forget('storefront.active_facebook_banner');
         };
 
         static::saved($clear);
@@ -72,6 +76,8 @@ class Banner extends Model implements HasMedia
             'popup' => 'storefront.active_popup_banner',
             'shop_top' => 'storefront.active_shop_banner',
             'home_mid' => 'storefront.active_home_mid_banner',
+            'home_bottom' => 'storefront.active_home_bottom_banner',
+            'facebook_cta' => 'storefront.active_facebook_banner',
             default => "storefront.active_banner_{$placement}",
         };
 

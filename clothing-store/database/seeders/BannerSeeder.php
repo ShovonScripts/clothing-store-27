@@ -66,6 +66,24 @@ class BannerSeeder extends Seeder
                 'sort_order' => 6,
                 'is_active' => false,
             ],
+            [
+                'placement' => 'home_bottom',
+                'title' => 'Upgrade Your Everyday Wardrobe',
+                'subtitle' => 'Quality men\'s denim, chinos, joggers & winter essentials — delivered nationwide with COD & bKash.',
+                'button_text' => 'Browse All Products',
+                'button_link' => '/shop',
+                'sort_order' => 7,
+                'is_active' => true,
+            ],
+            [
+                'placement' => 'facebook_cta',
+                'title' => 'Visit Our Facebook Page',
+                'subtitle' => 'Follow R M Fashion House for live drops, new arrivals, customer reviews & instant inbox support.',
+                'button_text' => 'Visit Facebook',
+                'button_link' => 'https://www.facebook.com/',
+                'sort_order' => 8,
+                'is_active' => true,
+            ],
         ];
 
         foreach ($banners as $data) {
