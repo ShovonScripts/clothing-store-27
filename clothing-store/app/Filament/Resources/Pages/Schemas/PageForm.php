@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Models\Page;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -36,11 +36,17 @@ class PageForm
                                             ->label(__('Title'))
                                             ->required()
                                             ->maxLength(255),
-                                        Textarea::make('body')
+                                        RichEditor::make('body')
                                             ->label(__('Body'))
                                             ->required()
-                                            ->columnSpanFull()
-                                            ->rows(15),
+                                            ->placeholder(__('Write page content here...'))
+                                            ->toolbarButtons([
+                                                ['bold', 'italic', 'underline', 'strike', 'link'],
+                                                ['h2', 'h3', 'blockquote'],
+                                                ['bulletList', 'orderedList'],
+                                                ['undo', 'redo'],
+                                            ])
+                                            ->columnSpanFull(),
                                         TextInput::make('meta_title')
                                             ->label(__('Meta Title'))
                                             ->maxLength(255)

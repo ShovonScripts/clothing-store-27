@@ -189,9 +189,16 @@ class EditProduct extends EditRecord
                 static fn (string $path): bool => $path !== ''
             ));
 
-            foreach ($existingMedia as $media) {
-                if (! in_array($media->getPathRelativeToRoot(), $keptPaths, true)) {
-                    $media->delete();
+            // Validate every new image exists BEFORE deleting any existing media on disk.
+            foreach ($keptPaths as $galleryPath) {
+                if ($existingMediaByPath->has($galleryPath)) {
+                    continue;
+                }
+
+                if (! Storage::disk('public')->exists($galleryPath)) {
+                    throw ValidationException::withMessages([
+                        'data.gallery' => __('One of the selected product images could not be found. Please upload it again.'),
+                    ]);
                 }
             }
 
@@ -205,12 +212,6 @@ class EditProduct extends EditRecord
                     continue;
                 }
 
-                if (! Storage::disk('public')->exists($galleryPath)) {
-                    throw ValidationException::withMessages([
-                        'data.gallery' => __('One of the selected product images could not be found. Please upload it again.'),
-                    ]);
-                }
-
                 $optimizedPath = $optimizer->optimizeToJpeg($galleryPath, 'public', 1600, 358400);
 
                 $added = $record
@@ -218,6 +219,12 @@ class EditProduct extends EditRecord
                     ->toMediaCollection('gallery');
 
                 $orderedMediaIds[] = $added->id;
+            }
+
+            foreach ($existingMedia as $media) {
+                if (! in_array($media->getPathRelativeToRoot(), $keptPaths, true)) {
+                    $media->delete();
+                }
             }
 
             if (! empty($orderedMediaIds)) {
@@ -253,9 +260,17 @@ class EditProduct extends EditRecord
     {
         /** @var Product $product */
         $product = $this->record->refresh();
-        $this->data['gallery_tags'] = $product->getMedia('gallery')
+        $galleryMedia = $product->getMedia('gallery')
             ->filter(fn (Media $media): bool => $media->getPathRelativeToRoot() !== '' && Storage::disk('public')->exists($media->getPathRelativeToRoot()))
-            ->values()
+            ->values();
+
+        // Sync both gallery paths and tags so a subsequent Save doesn't reference
+        // the old pre-move upload path and accidentally delete the saved media.
+        $this->data['gallery'] = $galleryMedia
+            ->map(fn (Media $media): string => $media->getPathRelativeToRoot())
+            ->all();
+
+        $this->data['gallery_tags'] = $galleryMedia
             ->map(fn (Media $media): array => [
                 'media_id' => $media->id,
                 'preview_url' => $media->getUrl('thumb') ?: $media->getUrl(),

@@ -8,7 +8,6 @@ use App\Events\OrderPlaced;
 use App\Models\User;
 use App\Notifications\NewOrderNotification;
 use App\Services\MailConfigService;
-use App\Services\TelegramOrderNotifier;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
@@ -58,7 +57,5 @@ class NotifyAdminsOfNewOrder implements ShouldQueue
                 Log::info('Skipping admin order email notification because mail delivery is not configured.');
             }
         }
-
-        app(TelegramOrderNotifier::class)->sendNewOrder($order);
     }
 }

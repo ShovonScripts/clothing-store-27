@@ -12,6 +12,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -142,22 +143,44 @@ class ProductForm
                                     ->schema([
                                         TextInput::make('fabric')
                                             ->label(__('Fabric'))
+                                            ->placeholder(__('e.g., Soft Cotton Fleece Blend'))
+                                            ->formatStateUsing(fn (?string $state): ?string => $state !== null ? trim(strip_tags($state)) : null)
+                                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim(strip_tags($state)) : null)
                                             ->maxLength(255),
                                         TextInput::make('fit')
                                             ->label(__('Fit'))
+                                            ->placeholder(__('e.g., Relaxed Comfort Fit'))
+                                            ->formatStateUsing(fn (?string $state): ?string => $state !== null ? trim(strip_tags($state)) : null)
+                                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim(strip_tags($state)) : null)
                                             ->maxLength(50),
-                                        Textarea::make('short_description')
+                                        RichEditor::make('short_description')
                                             ->label(__('Short Description'))
-                                            ->columnSpanFull()
-                                            ->rows(3),
-                                        Textarea::make('description')
+                                            ->placeholder(__('Write a brief summary shown near the price...'))
+                                            ->toolbarButtons([
+                                                ['bold', 'italic', 'underline', 'link'],
+                                                ['bulletList', 'orderedList'],
+                                                ['undo', 'redo'],
+                                            ])
+                                            ->columnSpanFull(),
+                                        RichEditor::make('description')
                                             ->label(__('Full Description'))
-                                            ->columnSpanFull()
-                                            ->rows(6),
-                                        Textarea::make('care')
+                                            ->placeholder(__('Write product details, specifications, highlights...'))
+                                            ->toolbarButtons([
+                                                ['bold', 'italic', 'underline', 'strike', 'link'],
+                                                ['h2', 'h3', 'blockquote'],
+                                                ['bulletList', 'orderedList'],
+                                                ['undo', 'redo'],
+                                            ])
+                                            ->columnSpanFull(),
+                                        RichEditor::make('care')
                                             ->label(__('Care Instructions'))
-                                            ->columnSpanFull()
-                                            ->rows(3),
+                                            ->placeholder(__('e.g., Wash cold inside out. Do not bleach. Hang to dry.'))
+                                            ->toolbarButtons([
+                                                ['bold', 'italic', 'underline'],
+                                                ['bulletList', 'orderedList'],
+                                                ['undo', 'redo'],
+                                            ])
+                                            ->columnSpanFull(),
                                     ])->columns(2),
 
                             ]),
